@@ -1,0 +1,680 @@
+{
+ "fotos": {
+  "validacao_pagantes": 14032,
+  "validacao_caminho_a": 2344,
+  "score_pagantes": 14753,
+  "score_caminho_a": 2250
+ },
+ "validacao": {
+  "caminho_b": 11688,
+  "saidas": 711,
+  "taxa": 0.0608,
+  "prob_media": 0.0858,
+  "auc": 0.8336
+ },
+ "score_por_segmento": [
+  {
+   "segmento": "Rua · constante",
+   "alto": 766,
+   "médio": 1149,
+   "baixo": 2424,
+   "caminho_b": 4339,
+   "prob_media": 0.098,
+   "prob_mediana": 0.065,
+   "caminho_a": 156,
+   "pagantes": 4495
+  },
+  {
+   "segmento": "Vídeo · constante",
+   "alto": 169,
+   "médio": 871,
+   "baixo": 3114,
+   "caminho_b": 4154,
+   "prob_media": 0.064,
+   "prob_mediana": 0.046,
+   "caminho_a": 501,
+   "pagantes": 4655
+  },
+  {
+   "segmento": "Chegando",
+   "alto": 664,
+   "médio": 709,
+   "baixo": 1123,
+   "caminho_b": 2496,
+   "prob_media": 0.125,
+   "prob_mediana": 0.135,
+   "caminho_a": 168,
+   "pagantes": 2664
+  },
+  {
+   "segmento": "Rua · quase parou",
+   "alto": 144,
+   "médio": 204,
+   "baixo": 683,
+   "caminho_b": 1031,
+   "prob_media": 0.078,
+   "prob_mediana": 0.003,
+   "caminho_a": 1171,
+   "pagantes": 2202
+  },
+  {
+   "segmento": "Sem treino no trimestre",
+   "alto": 52,
+   "médio": 28,
+   "baixo": 403,
+   "caminho_b": 483,
+   "prob_media": 0.053,
+   "prob_mediana": 0.002,
+   "caminho_a": 254,
+   "pagantes": 737
+  },
+  {
+   "segmento": "Total",
+   "alto": 1795,
+   "médio": 2961,
+   "baixo": 7747,
+   "caminho_b": 12503,
+   "prob_media": 0.089,
+   "prob_mediana": 0.054,
+   "caminho_a": 2250,
+   "pagantes": 14753
+  }
+ ],
+ "plano_30set": {
+  "contatos": {
+   "cs": 34,
+   "whatsapp": 1500,
+   "low_touch": 3142
+  },
+  "custo": {
+   "cs": 612.0,
+   "whatsapp": 600.0,
+   "low_touch": 31.42
+  },
+  "custo_total": 1243.42,
+  "alto_sem_vaga": 209,
+  "nao_contatar": 483,
+  "sem_contato": 7344,
+  "p_ultimo_whatsapp": 0.213
+ },
+ "erros_por_segmento": [
+  {
+   "segmento": "Rua · constante",
+   "assinantes": 4009,
+   "saidas": 226,
+   "auc": 0.821,
+   "taxa_real": 0.0564,
+   "taxa_prevista": 0.0957,
+   "previsto_sobre_real": 1.7,
+   "alto": 687,
+   "vp_alto": 110,
+   "fp_alto": 577,
+   "fn_alto": 116,
+   "fp_medio": 1524,
+   "fn_medio": 17,
+   "precisao_alto": 0.16,
+   "recall_alto": 0.487,
+   "recall_medio": 0.925
+  },
+  {
+   "segmento": "Vídeo · constante",
+   "assinantes": 3944,
+   "saidas": 194,
+   "auc": 0.847,
+   "taxa_real": 0.0492,
+   "taxa_prevista": 0.0627,
+   "previsto_sobre_real": 1.27,
+   "alto": 173,
+   "vp_alto": 63,
+   "fp_alto": 110,
+   "fn_alto": 131,
+   "fp_medio": 877,
+   "fn_medio": 54,
+   "precisao_alto": 0.364,
+   "recall_alto": 0.325,
+   "recall_medio": 0.722
+  },
+  {
+   "segmento": "Chegando",
+   "assinantes": 2084,
+   "saidas": 194,
+   "auc": 0.758,
+   "taxa_real": 0.0931,
+   "taxa_prevista": 0.122,
+   "previsto_sobre_real": 1.31,
+   "alto": 505,
+   "vp_alto": 101,
+   "fp_alto": 404,
+   "fn_alto": 93,
+   "fp_medio": 971,
+   "fn_medio": 20,
+   "precisao_alto": 0.2,
+   "recall_alto": 0.521,
+   "recall_medio": 0.897
+  },
+  {
+   "segmento": "Rua · quase parou",
+   "assinantes": 1121,
+   "saidas": 69,
+   "auc": 0.877,
+   "taxa_real": 0.0616,
+   "taxa_prevista": 0.0802,
+   "previsto_sobre_real": 1.3,
+   "alto": 156,
+   "vp_alto": 36,
+   "fp_alto": 120,
+   "fn_alto": 33,
+   "fp_medio": 297,
+   "fn_medio": 9,
+   "precisao_alto": 0.231,
+   "recall_alto": 0.522,
+   "recall_medio": 0.87
+  },
+  {
+   "segmento": "Sem treino no trimestre",
+   "assinantes": 530,
+   "saidas": 28,
+   "auc": 0.902,
+   "taxa_real": 0.0528,
+   "taxa_prevista": 0.0521,
+   "previsto_sobre_real": 0.99,
+   "alto": 59,
+   "vp_alto": 17,
+   "fp_alto": 42,
+   "fn_alto": 11,
+   "fp_medio": 66,
+   "fn_medio": 4,
+   "precisao_alto": 0.288,
+   "recall_alto": 0.607,
+   "recall_medio": 0.857
+  },
+  {
+   "segmento": "Total",
+   "assinantes": 11688,
+   "saidas": 711,
+   "auc": 0.834,
+   "taxa_real": 0.0608,
+   "taxa_prevista": 0.0858,
+   "previsto_sobre_real": 1.41,
+   "alto": 1580,
+   "vp_alto": 327,
+   "fp_alto": 1253,
+   "fn_alto": 384,
+   "fp_medio": 3735,
+   "fn_medio": 104,
+   "precisao_alto": 0.207,
+   "recall_alto": 0.46,
+   "recall_medio": 0.854
+  }
+ ],
+ "calibracao": {
+  "[0.0, 0.05)": {
+   "assinantes": 5883,
+   "taxa_real": 0.004,
+   "taxa_prevista": 0.004
+  },
+  "[0.05, 0.1)": {
+   "assinantes": 1463,
+   "taxa_real": 0.054,
+   "taxa_prevista": 0.077
+  },
+  "[0.1, 0.2)": {
+   "assinantes": 2762,
+   "taxa_real": 0.101,
+   "taxa_prevista": 0.144
+  },
+  "[0.2, 0.3)": {
+   "assinantes": 1079,
+   "taxa_real": 0.148,
+   "taxa_prevista": 0.238
+  },
+  "[0.3, 0.4)": {
+   "assinantes": 282,
+   "taxa_real": 0.248,
+   "taxa_prevista": 0.336
+  },
+  "[0.4, 0.55)": {
+   "assinantes": 143,
+   "taxa_real": 0.371,
+   "taxa_prevista": 0.458
+  },
+  "[0.55, 0.7)": {
+   "assinantes": 48,
+   "taxa_real": 0.375,
+   "taxa_prevista": 0.6
+  },
+  "[0.7, 1.0)": {
+   "assinantes": 28,
+   "taxa_real": 0.929,
+   "taxa_prevista": 0.94
+  }
+ },
+ "topo_070": {
+  "n": 28,
+  "taxa_real": 0.929,
+  "carencia": 0.786,
+  "mensal": 0.821
+ },
+ "saida_rua_video": {
+  "treino_31mai": {
+   "rua": 0.1017,
+   "video": 0.0635
+  },
+  "validacao_31jul": {
+   "rua": 0.0668,
+   "video": 0.0533
+  }
+ },
+ "tabela_por_limite": [
+  {
+   "limite": 0.7,
+   "contatados": 26,
+   "pct_base": 0.002,
+   "saem": 24,
+   "precisao": 0.923,
+   "recall": 0.035,
+   "custo_low_touch": 0.26,
+   "custo_whatsapp": 10.4,
+   "custo_cs": 468.0,
+   "cabe_whatsapp": true,
+   "cabe_cs": true,
+   "no_30set": 34
+  },
+  {
+   "limite": 0.55,
+   "contatados": 72,
+   "pct_base": 0.006,
+   "saem": 42,
+   "precisao": 0.583,
+   "recall": 0.061,
+   "custo_low_touch": 0.72,
+   "custo_whatsapp": 28.8,
+   "custo_cs": 1296.0,
+   "cabe_whatsapp": true,
+   "cabe_cs": true,
+   "no_30set": 78
+  },
+  {
+   "limite": 0.4,
+   "contatados": 204,
+   "pct_base": 0.018,
+   "saem": 92,
+   "precisao": 0.451,
+   "recall": 0.135,
+   "custo_low_touch": 2.04,
+   "custo_whatsapp": 81.6,
+   "custo_cs": 3672.0,
+   "cabe_whatsapp": true,
+   "cabe_cs": true,
+   "no_30set": 225
+  },
+  {
+   "limite": 0.3,
+   "contatados": 458,
+   "pct_base": 0.041,
+   "saem": 154,
+   "precisao": 0.336,
+   "recall": 0.225,
+   "custo_low_touch": 4.58,
+   "custo_whatsapp": 183.2,
+   "custo_cs": 8244.0,
+   "cabe_whatsapp": true,
+   "cabe_cs": false,
+   "no_30set": 563
+  },
+  {
+   "limite": 0.25,
+   "contatados": 760,
+   "pct_base": 0.068,
+   "saem": 208,
+   "precisao": 0.274,
+   "recall": 0.305,
+   "custo_low_touch": 7.6,
+   "custo_whatsapp": 304.0,
+   "custo_cs": 13680.0,
+   "cabe_whatsapp": true,
+   "cabe_cs": false,
+   "no_30set": 915
+  },
+  {
+   "limite": 0.2,
+   "contatados": 1521,
+   "pct_base": 0.136,
+   "saem": 310,
+   "precisao": 0.204,
+   "recall": 0.454,
+   "custo_low_touch": 15.21,
+   "custo_whatsapp": 608.4,
+   "custo_cs": 27378.0,
+   "cabe_whatsapp": false,
+   "cabe_cs": false,
+   "no_30set": 1743
+  },
+  {
+   "limite": 0.15,
+   "contatados": 2516,
+   "pct_base": 0.225,
+   "saem": 414,
+   "precisao": 0.165,
+   "recall": 0.606,
+   "custo_low_touch": 25.16,
+   "custo_whatsapp": 1006.4,
+   "custo_cs": 45288.0,
+   "cabe_whatsapp": false,
+   "cabe_cs": false,
+   "no_30set": 2769
+  },
+  {
+   "limite": 0.1,
+   "contatados": 4252,
+   "pct_base": 0.381,
+   "saem": 583,
+   "precisao": 0.137,
+   "recall": 0.854,
+   "custo_low_touch": 42.52,
+   "custo_whatsapp": 1700.8,
+   "custo_cs": 76536.0,
+   "cabe_whatsapp": false,
+   "cabe_cs": false,
+   "no_30set": 4676
+  },
+  {
+   "limite": 0.05,
+   "contatados": 5707,
+   "pct_base": 0.511,
+   "saem": 660,
+   "precisao": 0.116,
+   "recall": 0.966,
+   "custo_low_touch": 57.07,
+   "custo_whatsapp": 2282.8,
+   "custo_cs": 102726.0,
+   "cabe_whatsapp": false,
+   "cabe_cs": false,
+   "no_30set": 6247
+  }
+ ],
+ "equilibrio": {
+  "cs": 0.20188,
+  "whatsapp": 0.00449,
+  "low_touch": 0.00011
+ },
+ "metricas_aula": {
+  "tabela": [
+   {
+    "limite": "alto (≥ 0,20)",
+    "vp": 310,
+    "fp": 1211,
+    "fn": 373,
+    "vn": 9264,
+    "contatados": 1521,
+    "precisao": 0.204,
+    "recall": 0.454,
+    "f1": 0.281,
+    "acuracia": 0.858
+   },
+   {
+    "limite": "médio (≥ 0,10)",
+    "vp": 583,
+    "fp": 3669,
+    "fn": 100,
+    "vn": 6806,
+    "contatados": 4252,
+    "precisao": 0.137,
+    "recall": 0.854,
+    "f1": 0.236,
+    "acuracia": 0.662
+   },
+   {
+    "limite": "ninguém sai (ninguém contatado)",
+    "vp": 0,
+    "fp": 0,
+    "fn": 683,
+    "vn": 10475,
+    "contatados": 0,
+    "precisao": NaN,
+    "recall": 0.0,
+    "f1": NaN,
+    "acuracia": 0.939
+   }
+  ],
+  "auc_pr": 0.2666,
+  "taxa_base": 0.0612,
+  "auc_roc": 0.8283,
+  "ganho_auc_pr": 4.36
+ },
+ "decisao": {
+  "1_limite_alto": {
+   "alto ≥ 0,70": {
+    "pessimista": 261,
+    "base": 574,
+    "otimista": 1158,
+    "maximin (pior)": 261,
+    "Laplace (média)": 664.0,
+    "maximax (melhor)": 1158
+   },
+   "alto ≥ 0,55": {
+    "pessimista": 283,
+    "base": 636,
+    "otimista": 1269,
+    "maximin (pior)": 283,
+    "Laplace (média)": 729.0,
+    "maximax (melhor)": 1269
+   },
+   "alto ≥ 0,40": {
+    "pessimista": 343,
+    "base": 808,
+    "otimista": 1574,
+    "maximin (pior)": 343,
+    "Laplace (média)": 908.0,
+    "maximax (melhor)": 1574
+   },
+   "alto ≥ 0,30": {
+    "pessimista": 382,
+    "base": 985,
+    "otimista": 1917,
+    "maximin (pior)": 382,
+    "Laplace (média)": 1095.0,
+    "maximax (melhor)": 1917
+   },
+   "alto ≥ 0,20": {
+    "pessimista": 314,
+    "base": 1256,
+    "otimista": 2595,
+    "maximin (pior)": 314,
+    "Laplace (média)": 1388.0,
+    "maximax (melhor)": 2595
+   }
+  },
+  "2_cs": {
+   "sem CS": {
+    "pessimista": 314,
+    "base": 1256,
+    "otimista": 2595,
+    "maximin (pior)": 314,
+    "Laplace (média)": 1388.0,
+    "maximax (melhor)": 2595
+   },
+   "CS ≥ 0,70": {
+    "pessimista": 7,
+    "base": 1108,
+    "otimista": 2692,
+    "maximin (pior)": 7,
+    "Laplace (média)": 1269.0,
+    "maximax (melhor)": 2692
+   },
+   "CS ≥ 0,55": {
+    "pessimista": -690,
+    "base": 523,
+    "otimista": 2284,
+    "maximin (pior)": -690,
+    "Laplace (média)": 706.0,
+    "maximax (melhor)": 2284
+   },
+   "CS ≥ 0,40": {
+    "pessimista": -2701,
+    "base": -1176,
+    "otimista": 1075,
+    "maximin (pior)": -2701,
+    "Laplace (média)": -934.0,
+    "maximax (melhor)": 1075
+   },
+   "CS = 300 maiores": {
+    "pessimista": -4253,
+    "base": -2591,
+    "otimista": -124,
+    "maximin (pior)": -4253,
+    "Laplace (média)": -2323.0,
+    "maximax (melhor)": -124
+   }
+  },
+  "3_limite_medio": {
+   "médio ≥ 0,20": {
+    "pessimista": 220,
+    "base": 1040,
+    "otimista": 2135,
+    "maximin (pior)": 220,
+    "Laplace (média)": 1132.0,
+    "maximax (melhor)": 2135,
+    "contatos_low_touch": 21
+   },
+   "médio ≥ 0,15": {
+    "pessimista": 256,
+    "base": 1123,
+    "otimista": 2311,
+    "maximin (pior)": 256,
+    "Laplace (média)": 1230.0,
+    "maximax (melhor)": 2311,
+    "contatos_low_touch": 1016
+   },
+   "médio ≥ 0,10": {
+    "pessimista": 314,
+    "base": 1256,
+    "otimista": 2595,
+    "maximin (pior)": 314,
+    "Laplace (média)": 1388.0,
+    "maximax (melhor)": 2595,
+    "contatos_low_touch": 2752
+   },
+   "médio ≥ 0,05": {
+    "pessimista": 334,
+    "base": 1311,
+    "otimista": 2717,
+    "maximin (pior)": 334,
+    "Laplace (média)": 1454.0,
+    "maximax (melhor)": 2717,
+    "contatos_low_touch": 4207
+   },
+   "médio ≥ 0,00": {
+    "pessimista": 290,
+    "base": 1277,
+    "otimista": 2704,
+    "maximin (pior)": 290,
+    "Laplace (média)": 1424.0,
+    "maximax (melhor)": 2704,
+    "contatos_low_touch": 9658
+   }
+  }
+ },
+ "escolhido_validacao": {
+  "contatos": {
+   "cs": 26,
+   "whatsapp": 1495,
+   "low_touch": 2731
+  },
+  "resultado": {
+   "pessimista": {
+    "contatos": 4252,
+    "custo": 1093.31,
+    "evitadas": 12.345,
+    "valor_retido": 1100.6802,
+    "liquido": 7.370200000000068
+   },
+   "base": {
+    "contatos": 4252,
+    "custo": 1093.31,
+    "evitadas": 24.69,
+    "valor_retido": 2201.3604,
+    "liquido": 1108.0504
+   },
+   "otimista": {
+    "contatos": 4252,
+    "custo": 1093.31,
+    "evitadas": 42.46,
+    "valor_retido": 3785.7336,
+    "liquido": 2692.4236
+   }
+  },
+  "vp": {
+   "cs": 24,
+   "whatsapp": 286,
+   "low_touch": 273
+  }
+ },
+ "tres_clientes": [
+  {
+   "id": "u_f34f63b3",
+   "segmento": "Chegando",
+   "faixa": "alto",
+   "probabilidade": 0.312,
+   "canal": "WhatsApp",
+   "motivos": [
+    "muitos dias sem treinar"
+   ],
+   "acao": "convite para voltar com um treino curto de 20 minutos",
+   "mensal": 1,
+   "anual_na_janela": 0,
+   "tempo_casa_d": 57,
+   "android": 1,
+   "ar_livre_share": 0.92,
+   "obj_evento_com_data": 0,
+   "dias_desde_treino": 12,
+   "carencia_60d": 0,
+   "post_meta_cumprida": 0,
+   "post_vida_mudou": 0
+  },
+  {
+   "id": "u_7d248ee4",
+   "segmento": "Rua · constante",
+   "faixa": "médio",
+   "probabilidade": 0.155,
+   "canal": "Low-touch (app/e-mail)",
+   "motivos": [
+    "postou que cumpriu a meta",
+    "muitos dias sem treinar"
+   ],
+   "acao": "parabéns pela meta e proposta da próxima",
+   "mensal": 1,
+   "anual_na_janela": 0,
+   "tempo_casa_d": 1699,
+   "android": 0,
+   "ar_livre_share": 0.86,
+   "obj_evento_com_data": 0,
+   "dias_desde_treino": 24,
+   "carencia_60d": 0,
+   "post_meta_cumprida": 1,
+   "post_vida_mudou": 0
+  },
+  {
+   "id": "u_f3ad9969",
+   "segmento": "Vídeo · constante",
+   "faixa": "baixo",
+   "probabilidade": 0.001,
+   "canal": "Nenhum contato",
+   "motivos": [
+    "postou que cumpriu a meta",
+    "muitos dias sem treinar"
+   ],
+   "acao": "nenhuma ação: risco baixo, só a comunicação normal do app",
+   "mensal": 0,
+   "anual_na_janela": 0,
+   "tempo_casa_d": 636,
+   "android": 0,
+   "ar_livre_share": 0.22,
+   "obj_evento_com_data": 0,
+   "dias_desde_treino": 13,
+   "carencia_60d": 0,
+   "post_meta_cumprida": 1,
+   "post_vida_mudou": 0
+  }
+ ]
+}

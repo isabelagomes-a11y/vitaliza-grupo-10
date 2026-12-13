@@ -1,0 +1,102 @@
+"""Mensagem de retenção para o /prever: gerada pelo Gemini (GenAI, Google) ou, na falta dele, um texto pronto.
+
+O prompt segue os 7 campos do briefing da Aula 8: persona (o segmento), dados de entrada, objetivo, tom, canal,
+comprimento e restrições. Vai para o Gemini só o necessário: segmento, faixa de risco, motivos de ação, plano e
+canal. Nada que identifique a pessoa (nome, e-mail, idade, sexo) nem o score. Minimização (LGPD): no plano
+gratuito, o Google pode usar o conteúdo enviado para melhorar os produtos dele.
+
+Credencial: `genai.Client()` lê GEMINI_API_KEY do ambiente (a API carrega o .env ao ligar). Sem chave, com erro,
+com limite do plano gratuito estourado, com tempo esgotado ou com resposta bloqueada, a mensagem vem do texto
+pronto (`mensagem_origem` = "padrão (sem GenAI)"). A API nunca quebra por causa da GenAI.
+"""
+import sys
+
+from google import genai
+from google.genai import errors, types
+
+# Modelo do Gemini, do plano gratuito ("Free of charge" em https://aistudio.google.com/docs/pricing; "Stable" em
+# https://aistudio.google.com/docs/models, consultado em 13/12/2026). Trocar aqui se o Google mudar o modelo.
+MODELO_GENAI = "gemini-3.5-flash-lite"  # 13/12: o 3.8-flash levou 15 s a mais de 30 s (504); o lite responde em ~1 s
+TEMPO_LIMITE_MS = 15_000  # tempo limite da chamada (o SDK usa milissegundos)
+
+SEGMENTOS = ["Rua · constante", "Vídeo · constante", "Chegando", "Rua · quase parou", "Sem treino no trimestre"]
+NAO_CONTATAR = "Sem treino no trimestre"  # na campanha de agosto, o contato aumentou o desligamento (decisoes.md, 09/12)
+
+PERSONA = {
+    "Rua · constante": "treina com regularidade, sobretudo ao ar livre (corrida, caminhada, pedal)",
+    "Vídeo · constante": "treina com regularidade, sobretudo com os vídeos do app, em casa",
+    "Chegando": "chegou há pouco tempo e ainda está criando o hábito",
+    "Rua · quase parou": "treinava ao ar livre e quase parou de treinar",
+    None: "segmento não informado",
+}
+MOTIVO_TEXTO = {
+    "dias_desde_treino": "está há muitos dias sem treinar",
+    "carencia_60d": "a última cobrança falhou e a assinatura está em carência",
+    "post_meta_cumprida": "postou que cumpriu a meta e pode estar sem próximo objetivo",
+    "post_vida_mudou": "postou uma mudança de rotina (menos tempo)",
+}
+# texto pronto (reserva), pelo motivo principal
+PADRAO = {
+    "carencia_60d": "Oi! Não conseguimos processar o pagamento da sua assinatura Vitaliza. Atualize a forma de "
+                    "pagamento no app para seguir treinando sem interrupção.",
+    "dias_desde_treino": "Oi! Sentimos sua falta por aqui. Que tal voltar com um treino curto hoje? Separamos "
+                         "algumas opções de 20 minutos no app para você retomar no seu ritmo.",
+    "post_meta_cumprida": "Parabéns pela meta cumprida! Que tal escolher o próximo desafio? No app você monta "
+                          "uma nova meta em poucos minutos.",
+    "post_vida_mudou": "Rotina nova? A gente se adapta: no app há treinos curtos para encaixar nos dias corridos, "
+                       "e você pode ajustar sua meta quando quiser.",
+    None: "Oi! Tem novidade no app para o seu próximo treino. Dá uma olhada quando puder.",
+}
+ORIGEM_GENAI, ORIGEM_PADRAO = "genai (Gemini)", "padrão (sem GenAI)"
+
+
+def canal_sugerido(motivos):
+    return "e-mail" if "carencia_60d" in motivos else "notificação no app"
+
+
+def mensagem_padrao(motivos):
+    return PADRAO[motivos[0] if motivos else None]
+
+
+def montar_prompt(segmento, faixa, motivos, plano, canal):
+    motivos_txt = "; ".join(MOTIVO_TEXTO[m] for m in motivos) or "nenhum sinal específico"
+    return f"""Escreva uma mensagem de retenção para um assinante da Vitaliza, um app de assinatura para quem treina.
+
+1. Persona: assinante do segmento "{segmento or 'não informado'}" ({PERSONA.get(segmento, PERSONA[None])}).
+2. Dados de entrada: risco de cancelar {faixa}; plano {plano}; sinais recentes: {motivos_txt}.
+3. Objetivo: que a pessoa volte a usar o app e continue assinando, agindo sobre o sinal principal.
+4. Tom: próximo, positivo e respeitoso, como um treinador que incentiva.
+5. Canal: {canal}.
+6. Comprimento: no máximo 3 frases curtas.
+7. Restrições: português do Brasil; não cite score, probabilidade, risco nem que a pessoa pode cancelar; não use
+   nem suponha dado de saúde (lesão, doença, peso); não prometa desconto, brinde ou condição que não foi dada;
+   sem tom de culpa ou cobrança pessoal; sem nome da pessoa nem placeholders.
+
+Responda só com o texto da mensagem."""
+
+
+def _cliente():
+    # sem novas tentativas: com o limite do plano gratuito estourado, a reserva responde na hora
+    return genai.Client(http_options=types.HttpOptions(
+        timeout=TEMPO_LIMITE_MS, retry_options=types.HttpRetryOptions(attempts=1)))
+
+
+def gerar_mensagem(segmento, faixa, motivos, plano):
+    """Devolve (mensagem, origem, canal). Nunca levanta exceção."""
+    canal = canal_sugerido(motivos)
+    try:
+        cliente = _cliente()  # guardar o cliente: criado e descartado na mesma linha, ele fecha antes de enviar
+        resp = cliente.models.generate_content(
+            model=MODELO_GENAI,
+            contents=montar_prompt(segmento, faixa, motivos, plano, canal),
+        )
+        bloqueada = resp.prompt_feedback is not None and resp.prompt_feedback.block_reason is not None
+        fim = resp.candidates[0].finish_reason if resp.candidates else None
+        texto = (resp.text or "").strip() if not bloqueada else ""
+        if bloqueada or fim not in (None, types.FinishReason.STOP) or not texto:
+            return mensagem_padrao(motivos), ORIGEM_PADRAO, canal
+        return texto, ORIGEM_GENAI, canal
+    except Exception as e:  # noqa: BLE001 - chave inválida, limite do plano (429), Google fora do ar (503),
+        # sem GEMINI_API_KEY, sem rede ou tempo esgotado: a API não pode quebrar; o motivo aparece no terminal
+        print(f"[mensagem] reserva usada: {type(e).__name__}: {str(e)[:150]}", file=sys.stderr)
+    return mensagem_padrao(motivos), ORIGEM_PADRAO, canal

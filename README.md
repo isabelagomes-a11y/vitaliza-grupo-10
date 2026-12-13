@@ -39,6 +39,39 @@ repositório; nos notebooks mudam só os ids das células e os horários de exec
    `src/entrega/apresentacao.py`. O `entrega/dados.py` para se algum total não bater com a soma das partes.
 4. Os PDFs saem pelo Word e pelo PowerPoint (Salvar como PDF).
 
+## Como rodar a API (modelo de churn)
+
+A API recebe os dados de um assinante e responde a chance de ele sair nos próximos 60 dias, a faixa de risco e
+os principais motivos. Quem desligou a renovação automática recebe "Caminho A: oferta na hora da cobrança".
+
+1. **Instalar** (uma vez): `python -m venv .venv` e `.venv\Scripts\python -m pip install -r requirements.txt`.
+2. **O modelo já vem pronto** em `saidas/modelo/logistica_enxuta.joblib`: a API não precisa dos dados. Só para
+   refazer o modelo (precisa dos dados em `dados/brutos/`): `.venv\Scripts\python src\build_modelo.py`.
+3. **Criar o `.env`:** copie o `.env.example` com o nome `.env` (`copy .env.example .env`). Para testar, o
+   usuário e a senha de exemplo já funcionam; para apresentar, troque `API_SENHA`. O `.env` não vai para o GitHub.
+4. **Ligar a API:** `.venv\Scripts\uvicorn src.api:app --host 127.0.0.1 --port 8000`. Espere aparecer
+   "Uvicorn running on http://127.0.0.1:8000" e deixe esse terminal aberto (Ctrl+C desliga a API).
+   A API lê o `.env` só ao ligar: se mudar o `.env`, desligue e ligue de novo.
+5. **Abrir** http://127.0.0.1:8000/docs no navegador (se der "conexão recusada", a API ainda não ligou: recarregue).
+6. **Informar a senha:** clique em **Authorize** (cadeado, canto superior direito), digite o usuário e a senha
+   do `.env`, clique em **Authorize** e depois em **Close**. O navegador não pede a senha sozinho.
+7. **Testar:** em `POST /prever`, clique em **Try it out** (o exemplo já vem preenchido) e em **Execute**.
+   A resposta **200** traz a probabilidade, a faixa de risco e os motivos. **401** quer dizer usuário ou senha
+   errados (ou passo 6 pulado). Para ver o Caminho A, troque `"renovacao_desligada"` para `"sim"` e execute de novo.
+
+**Mensagem por GenAI (Gemini, Google):** o `/prever` também devolve uma mensagem de retenção e o canal
+sugerido. Sem chave, a mensagem vem do modelo de texto pronto (`"mensagem_origem": "padrão (sem GenAI)"`); para
+usar o Gemini, coloque `GEMINI_API_KEY` no `.env` (`"mensagem_origem": "genai (Gemini)"`). Para criar a chave:
+Google AI Studio → Get API key (plano gratuito). **LGPD:** no plano gratuito o Google pode usar o que for enviado
+para melhorar os produtos dele; por isso só vão segmento, faixa de risco, motivo, plano e canal, nada que
+identifique a pessoa. Quem é do segmento "Sem treino no trimestre" não recebe mensagem (não contatar). Modelo em
+`MODELO_GENAI` (`src/vitaliza/mensagem.py`).
+
+As faixas de risco (baixo < 0,10 ≤ médio < 0,20 ≤ alto; `FAIXAS` em `src/api.py`) vêm do corte de 13/12,
+em `docs/modelo.md`, seção 10 ("O ponto de corte"): alto vai para o WhatsApp (CS só a partir de 0,70), médio
+recebe low-touch (notificação ou e-mail) e baixo não é contatado. Para testar sem ligar o servidor:
+`.venv\Scripts\python src\testar_api.py`. Detalhes do modelo em `docs/modelo.md`.
+
 ## Entrega final (revisão da semana 5)
 
 | Onde | O quê |
@@ -49,6 +82,8 @@ repositório; nos notebooks mudam só os ids das células e os horários de exec
 | `src/build_eda.py` → `notebooks/eda.ipynb` | exploração da base, sem saída nem valor (`saidas/graficos_eda/`, `docs/exploracao.md`) |
 | `src/build_segmentacao.py` → `notebooks/segmentacao.ipynb` | K-Means com k = 4 e o grupo sem treino (`saidas/graficos_segmentacao/`, `docs/segmentacao.md`) |
 | `src/build_caracterizacao.py` → `notebooks/caracterizacao.ipynb` | personas, saída, valor e campanha por segmento (`saidas/graficos_caracterizacao/`, `docs/caracterizacao.md`) |
+| `src/build_modelo.py` → `notebooks/modelo.ipynb` · `src/api.py` | modelo de churn (logística com 10 variáveis) e a API (`saidas/graficos_modelo/`, `saidas/modelo/`, `docs/modelo.md`) |
+| `src/build_corte.py` | corte do score (CS, WhatsApp, low-touch), score de 30/09 e erros por segmento, matriz de confusão e três clientes reais (`saidas/graficos_modelo/corte*`, `docs/modelo.md` seções 9.2 a 12) |
 | `src/recontagem_treinos.py` | treinos com todas as origens (app, Garmin, Apple Watch) (`saidas/recontagem_treinos/`) |
 | `src/vitaliza/` | código: leitura, limpeza, status de cada assinatura, variáveis, segmentação e caracterização |
 | `src/montar_entrega_final.py` | monta a pasta para o Google Drive só com o que vai ser entregue |

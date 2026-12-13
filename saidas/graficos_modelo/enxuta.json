@@ -1,0 +1,172 @@
+{
+ "data": "2026-12-12",
+ "base": "fotos 31/05/2026 (treino) e 31/07/2026 (validação), sem quem desligou a renovação (Caminho A)",
+ "linhas": {
+  "treino": 11965,
+  "saidas_treino": 1022,
+  "validacao": 11688,
+  "saidas_validacao": 711
+ },
+ "candidatas": 46,
+ "completa_variaveis": 44,
+ "repetidas": [
+  [
+   "seguindo",
+   "seguidores",
+   0.79
+  ],
+  [
+   "treinos_90d",
+   "treinos_30d",
+   0.81
+  ]
+ ],
+ "regra": "enxuta vira o modelo da API se perder menos de 0,01 de AUC na validação contra a completa (fixada antes de medir)",
+ "selecao": "só no treino, validação cruzada de 5 dobras (semente 42): lasso L1, permutação e perda de AUC sem cada variável; C = 1",
+ "completa": {
+  "auc_treino": 0.8635,
+  "auc_validacao": 0.8407,
+  "auc_cv": 0.8564,
+  "auc_pr_validacao": 0.2809,
+  "gap": 0.0228,
+  "n": 44
+ },
+ "enxuta": {
+  "auc_treino": 0.856,
+  "auc_validacao": 0.8392,
+  "auc_cv": 0.8546,
+  "auc_pr_validacao": 0.2757,
+  "gap": 0.0168,
+  "n": 12
+ },
+ "diferenca_auc_validacao": -0.0015,
+ "enxuta_vira_api": true,
+ "variaveis_enxuta": [
+  "mensal",
+  "anual_na_janela",
+  "tempo_casa_d",
+  "dias_desde_treino",
+  "carencia_60d",
+  "gps_falha_90d",
+  "post_meta_cumprida",
+  "post_vida_mudou",
+  "post_lesao",
+  "android",
+  "ar_livre_share",
+  "obj_saude"
+ ],
+ "curva_topk_cv": {
+  "3": 0.7985,
+  "4": 0.8135,
+  "5": 0.8212,
+  "6": 0.8308,
+  "7": 0.8391,
+  "8": 0.8445,
+  "9": 0.8484,
+  "10": 0.8515,
+  "11": 0.8537,
+  "12": 0.8549,
+  "13": 0.8554,
+  "14": 0.8562,
+  "15": 0.8559,
+  "16": 0.8554,
+  "17": 0.8561,
+  "18": 0.8568,
+  "19": 0.8575,
+  "20": 0.8574,
+  "21": 0.8573,
+  "22": 0.8574,
+  "23": 0.8578,
+  "24": 0.858,
+  "25": 0.8581,
+  "26": 0.8584,
+  "27": 0.8585,
+  "28": 0.8587,
+  "29": 0.8587,
+  "30": 0.8589,
+  "31": 0.859,
+  "32": 0.8588,
+  "33": 0.8587,
+  "34": 0.8586,
+  "35": 0.8586,
+  "36": 0.8582,
+  "37": 0.8579,
+  "38": 0.8579,
+  "39": 0.8579,
+  "40": 0.8576,
+  "41": 0.8574,
+  "42": 0.8573,
+  "43": 0.857,
+  "44": 0.8564
+ },
+ "idade_sexo": {
+  "idade": {
+   "auc_cv": -0.0002,
+   "auc_validacao": 0.0002
+  },
+  "mulher": {
+   "auc_cv": -0.0002,
+   "auc_validacao": 0.0002
+  },
+  "idade+mulher": {
+   "auc_cv": -0.0005,
+   "auc_validacao": 0.0002
+  },
+  "sozinha": {
+   "idade": {
+    "auc_treino": 0.483667815774786,
+    "auc_validacao": 0.4893272559284232
+   },
+   "mulher": {
+    "auc_treino": 0.5045975650734557,
+    "auc_validacao": 0.4921888843915683
+   }
+  }
+ },
+ "sem_obj_saude_e_post_lesao_auc_cv": 0.8489,
+ "sem_saude": {
+  "variaveis_enxuta": [
+   "mensal",
+   "anual_na_janela",
+   "tempo_casa_d",
+   "dias_desde_treino",
+   "carencia_60d",
+   "gps_falha_90d",
+   "post_meta_cumprida",
+   "post_vida_mudou",
+   "android",
+   "ar_livre_share"
+  ],
+  "enxuta_10": {
+   "auc_treino": 0.8504,
+   "auc_cv": 0.8489,
+   "auc_validacao": 0.8296,
+   "auc_pr_validacao": 0.2542,
+   "treino_menos_validacao": 0.0208
+  },
+  "completa_42": {
+   "auc_treino": 0.8596,
+   "auc_cv": 0.8524,
+   "auc_validacao": 0.8341,
+   "auc_pr_validacao": 0.2637,
+   "treino_menos_validacao": 0.0255
+  },
+  "diferenca_auc_validacao": -0.0045,
+  "enxuta_vira_api": true
+ },
+ "troca_13_12": {
+  "sai": "gps_falha_90d",
+  "entra": "obj_evento_com_data",
+  "papel": "contexto",
+  "motivo": "a regra 'número + defesa de negócio' foi aplicada por omissão; corrigido",
+  "logistica_antes": {
+   "auc_cv": 0.8489,
+   "auc_validacao": 0.8296
+  },
+  "logistica_depois": {
+   "auc_cv": 0.8502,
+   "auc_validacao": 0.8336
+  },
+  "fonte": "notebooks/modelo.ipynb (§3 e §5) e saidas/graficos_modelo/modelo.json"
+ }
+}
