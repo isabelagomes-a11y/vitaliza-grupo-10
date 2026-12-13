@@ -371,7 +371,10 @@ Cada integrante registra o próprio uso. A Isabela preencheu o dela; os outros t
 | Isabela | Claude Code | Slide 4 (frase de 24/11) | Sem registro da frase no chat, a IA recusou criar uma como se tivesse sido postada e propôs dizer que não houve registro e qual seria a frase | **Mantido:** o slide diz que não registramos; o corte de antes vem do registro real de 03/12 |
 | Isabela | Gemini (Google), dentro do produto | Escrever a mensagem de retenção na API `/prever` | O texto da mensagem, pelo briefing de 7 campos | Plano gratuito, com dados mínimos; texto de reserva quando falha. Trocamos o `gemini-3.8-flash` pelo `gemini-3.5-flash-lite`, que respondia em ~1 s em vez de 15 a 30 s (`decisoes.md`, 13/12) |
 | Igor | [A PREENCHER] | | | |
-| Lucas | [A PREENCHER] | | | |
+| Lucas | NotebookLM | Resumir os PDFs das aulas e as transcrições, para montar o checklist da entrega final | "O desfecho real (quem saiu depois de 30/09) foi liberado em 10/12 para validar o modelo" | **Descartado:** conferi com o grupo e no data room, que termina em 30/09; o arquivo não existe. A validação ficou fora do tempo: treino até 31/05 e teste na foto de 31/07 |
+| Lucas | Claude (chat) | Ler a correção da semana 5 e o repositório para organizar a minha frente (F1) | "O guia de Negócios cita '14.753 assinantes' como erro que custa nota; confirmar com o professor antes de usar essa base no deck" | **Mantido o alerta; decisão do grupo:** seguir com a base de 14.753 do data room (não existe case v2 para o grupo), citando a fonte de cada número no deck |
+| Lucas | Claude (chat) | Revisar o PR #13 (modelo de churn) | "Escolher pela AUC de validação e checar a diferença entre treino e validação, que indica overfit" | **Mantido, com o critério definido por mim:** vence a maior AUC-ROC na validação e quem mostrar overfit é descartado. Conferi na tabela: logística 0,834 na validação, 0,018 abaixo do treino; árvore sem limite cai de 1,000 para 0,590. Aprovei o PR |
+| Lucas | Claude (chat) | Revisar o corte do PR #13 | "No corte de 0,20, precisão de 20,4% é cerca do dobro da taxa de saída geral, adequada a um canal barato" | **Mantido:** concordei com o corte de 0,20 para o WhatsApp (recall de 45,4%) e registrei a concordância na revisão do PR |
 | Roberto | [A PREENCHER] | | | |
 
 ---
