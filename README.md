@@ -87,6 +87,7 @@ cada chamada da API. Para testar sem ligar o servidor:
 | `src/build_caracterizacao.py` → `notebooks/caracterizacao.ipynb` | personas, saída, valor e campanha por segmento (`saidas/graficos_caracterizacao/`, `docs/caracterizacao.md`) |
 | `src/build_modelo.py` → `notebooks/modelo.ipynb` · `src/api.py` | modelo de churn (logística com 10 variáveis) e a API (`saidas/graficos_modelo/`, `saidas/modelo/`, `docs/modelo.md`) |
 | `src/build_corte.py` | corte do score (CS, WhatsApp, low-touch), score de 30/09 e erros por segmento, matriz de confusão e três clientes reais (`saidas/graficos_modelo/corte*`, `docs/modelo.md` seções 9.2 a 12) |
+| `src/entrega/dados_negocios.py` → `planilha_roi.py` → `apresentacao_negocios.py` | plano de Negócios da semana 10: playbook, ROI com fórmulas e board deck (`saidas/negocios/`, `docs/negocios.md`) |
 | `src/recontagem_treinos.py` | treinos com todas as origens (app, Garmin, Apple Watch) (`saidas/recontagem_treinos/`) |
 | `src/vitaliza/` | código: leitura, limpeza, status de cada assinatura, variáveis, segmentação e caracterização |
 | `src/montar_entrega_final.py` | monta a pasta para o Google Drive só com o que vai ser entregue |

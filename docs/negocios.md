@@ -1,0 +1,371 @@
+# Negócios · semana 10 · Vitaliza · G10
+
+Board deck de retenção, playbook, briefing da GenAI, ROI, LGPD, plano B e recalibração. Base: assinantes pagantes
+em 30/09/2026 (14.753) e validação de 31/07/2026. Nenhum número usa informação posterior a 30/09.
+
+Arquivos desta entrega (gerados, não editar à mão):
+
+| Arquivo | O que é | Como gerar |
+| --- | --- | --- |
+| `saidas/negocios/numeros_negocios.json` | todos os números, com 31 conferências contra o corte de Tecnologia | `src/entrega/dados_negocios.py` (~4 min) |
+| `saidas/negocios/Vitaliza_G10_ROI.xlsx` | planilha do ROI com fórmulas abertas (premissas em azul) | `src/entrega/planilha_roi.py` |
+| `saidas/negocios/Vitaliza_G10_Board_Deck.pptx` | deck de 6 slides para o Conselho | `src/entrega/apresentacao_negocios.py` |
+
+Premissas de preço, custo e oferta: `docs/Vitaliza - Enunciado do case.pdf`, seção 03. Modelo e corte:
+`docs/modelo.md` e `saidas/graficos_modelo/corte.json`. Segmentos e campanha: `docs/caracterizacao.md`.
+
+---
+
+## 1. A decisão em uma frase
+
+**Começar pelo Caminho A (oferta na cobrança para quem desligou a renovação) e usar o modelo (Caminho B) no ponto
+cego, com o WhatsApp primeiro para quem já avisou.** No cenário base, o plano custa R$ 2.313 por mês, retém R$ 4.802
+e deixa R$ 2.489 líquidos (retorno de 1,08 sobre o custo). No pessimista, ainda fica positivo (R$ 497 por mês).
+
+**Por que essa e não outra (a nossa tese, tirada dos dados):** metade das saídas avisa antes. Na validação de 31/07,
+758 das 1.469 saídas (52%) foram de quem já tinha desligado a renovação, e 96% (anual) a 99% (mensal) dessas pessoas
+saem. 69% delas pagam pela loja e cancelam fora do app, então a oferta na tela de cancelamento não chega a elas: a
+oferta tem que ir no intervalo entre o aviso da loja e a cobrança. Com uma precisão de 97%, uma mensagem de WhatsApp
+vale R$ 5,91 no Caminho A, contra R$ 1,11 no Caminho B (precisão de 21%). Por isso o A fica com 300 das 1.500 vagas
+do WhatsApp, e o B fica com as 1.200 restantes.
+
+**A objeção mais forte, respondida.** "Quem desligou a renovação já decidiu; a oferta é desconto jogado fora."
+Só 3% dessa turma ficariam de qualquer jeito. Mesmo dando a oferta a todos eles, o Caminho A se paga com um uplift
+de 2,1%. Se o uplift for zero, a perda é de R$ 369 por mês. A objeção do outro lado é: "o modelo é a aposta
+estratégica contra o Strava; o A é paliativo". O B sozinho dá R$ 1.084 por mês no cenário base e −R$ 21 no
+pessimista. Além disso, um uplift de 6% no WhatsApp não é mensurável em menos de seis meses (seção 6). O B entra,
+mas em segundo lugar e com teste.
+
+---
+
+## 2. Playbook por segmento
+
+Escada de custos (enunciado, canais): low-touch (push sem custo, 1 por semana; e-mail R$ 0,01), WhatsApp R$ 0,40 (até
+1.500 por mês), CS R$ 18 (até 300 por mês), teto do CRM de R$ 40 mil por mês, incluídos os descontos e a GenAI. Corte
+do score (Tecnologia, `corte.json`): CS a partir de 0,70 (como teste); WhatsApp a partir de 0,20; low-touch de 0,10 a
+0,20; abaixo de 0,10, nenhum contato.
+
+Contatos de 30/09 com o WhatsApp dividido (`numeros_negocios.json`, `caminho_b.por_segmento`; Caminho A:
+`caminho_a`):
+
+| Segmento | CS | WhatsApp (B) | Low-touch | Não contatar | Caminho A (total) |
+| --- | --- | --- | --- | --- | --- |
+| Rua · constante | 12 | 490 | 1.413 | 0 | 156 |
+| Vídeo · constante | 9 | 115 | 916 | 0 | 501 |
+| Chegando | 10 | 487 | 876 | 0 | 168 |
+| Rua · quase parou | 3 | 108 | 237 | 0 | 1.171 |
+| Sem treino no trimestre | 0 | 0 | 0 | 483 | 254 (fora) |
+| **Total** | **34** | **1.200** | **3.442** | **483** | **2.250** |
+
+Com 1.200 vagas no WhatsApp, a última vaga vai para o score 0,229, e 509 pessoas acima de 0,20 recebem low-touch (no
+corte original, com 1.500 vagas, eram 209).
+
+### 2.1 Chegando · "Quem está chegando" (2.664; 18% da base)
+
+- **Quem é:** está no primeiro ou no segundo mês de casa e treina um terço do que pretendia. Veio mais por
+  influenciador. É o maior risco médio no modelo (12,5%), e 19,3% dos mensais saem em 60 dias.
+- **Gatilho (motivo do modelo):** `dias_desde_treino` acima da média, o motivo de ação do Cliente A (`u_f34f63b3`,
+  score 31,2%).
+- **Canal:** WhatsApp a partir de 0,20 (487 pessoas); low-touch de 0,10 a 0,20 (876); CS só a partir de 0,70 (10).
+- **Oferta:** nenhuma com custo. Um plano de início com uma meta realista e um treino de 20 minutos. Na campanha de
+  agosto, o desafio tirou 5,9 pontos da saída do mensal e 7,6 pontos do desligamento do anual, sem custo
+  (`docs/caracterizacao.md`, seção 4).
+- **Momento:** nas primeiras semanas, assim que o treino falha.
+- **Mensagem real do app** (Gemini, Cliente A, WhatsApp; `saidas/negocios/mensagem_cliente_a.json`): "Passando para
+  saber se está tudo bem por aí e te lembrar que qualquer treino de 15 minutinhos hoje já te ajuda a retomar o pique.
+  Bora voltar juntos?" Se a GenAI falhar, vai o texto de reserva: "Oi! Sentimos sua falta por aqui. Que
+  tal voltar com um treino curto hoje? Separamos algumas opções de 20 minutos no app para você retomar no seu ritmo."
+- **Quando não agir:** abaixo de 0,10. **Cuidado:** é o segmento onde o modelo ordena pior (AUC 0,758), então parte do
+  alto é ruído. O grupo de controle diz se vale a pena.
+
+### 2.2 Rua · constante · "Quem corre com rotina" (4.495; 30%)
+
+- **Quem é:** corre, caminha ou pedala cerca de 3 vezes por semana e chega perto da meta. É 31% da receita.
+- **Gatilho:** `post_meta_cumprida`. Quem cumpriu a meta fica sem motivo para continuar (Cliente B, `u_7d248ee4`,
+  score 15,5%, low-touch).
+- **Canal:** WhatsApp a partir de 0,20 (490); low-touch de 0,10 a 0,20 (1.413).
+- **Oferta:** sem custo. A próxima prova ou um desafio de distância. O cupom funcionou no mensal (−5,4 pontos), mas
+  aqui 80% dos contatados ficariam de qualquer jeito, então não usamos.
+- **Momento:** logo depois do post da meta.
+- **Mensagem de exemplo:** "Parabéns pela meta cumprida! Que tal escolher o próximo desafio? No app você monta uma
+  nova meta em poucos minutos."
+- **Quando não agir:** no anual fora da janela de renovação (o anual só sai na renovação). **Cuidado:** aqui o modelo
+  mais superestima o risco (1,70 vez o real), porque o treino olhou junho e julho, quando quem corre na rua saiu mais.
+  É o primeiro segmento a recalibrar (seção 6).
+
+### 2.3 Rua · quase parou + Caminho A · "Quem corria e desacelerou" (2.202; 15%)
+
+- **Quem é:** treina na rua de 1 a 2 vezes por mês, há quase um ano. É 13% da receita e 19% do que saiu. **53% já
+  desligaram a renovação**: são 1.171 dos 2.250 do Caminho A.
+- **Gatilho:** o aviso da loja de "renovação desligada" (Caminho A). Não é um score: é uma regra.
+- **Canal:** WhatsApp + e-mail, antes da cobrança. No mês, são cerca de 300 pessoas de todos os segmentos (84 mensais
+  e 216 anuais), tiradas das 600 com cobrança nos próximos 60 dias, já sem "Sem treino".
+- **Oferta (enunciado, seção 03):** no mensal, 30% de desconto por 3 meses (R$ 35,91); no anual, 1 mês grátis no fim
+  do ciclo (R$ 25). É **o único lugar do plano com desconto**, porque é onde 97% sairiam sem ação. Dar o cupom às 1.200
+  pessoas do WhatsApp do B custaria R$ 34 mil por mês, quase o teto do CRM, e 79% delas ficariam de qualquer jeito.
+- **Momento:** entre o aviso da loja e a cobrança. No mensal, é a próxima cobrança; no anual, a renovação.
+- **Mensagem de exemplo** (precisa de um briefing próprio; ver a seção 7): "Vimos que sua renovação está desligada.
+  Se quiser continuar treinando com a gente, liberamos 1 mês grátis no fim do seu plano: é só religar a renovação no
+  app."
+- **Quando não agir:** "Sem treino no trimestre", mesmo dentro do Caminho A (101 das 701 cobranças em 60 dias).
+  **Cuidado:** no anual, o mês grátis não mudou o desligamento em agosto (+0,3 a +2,6 pontos, intervalos cruzando o
+  zero). Por isso o uplift do A é a premissa mais frágil e a primeira a ser medida.
+
+### 2.4 Quando não agir: "Sem treino no trimestre" (737; 5%)
+
+Nunca é contatado, qualquer que seja o score ou o caminho. Na campanha de agosto, o contato fez de +18 a +21 pontos
+dos anuais desligarem a renovação (controle: 5,1%) nas três ações, com os intervalos acima de zero (`decisoes.md`,
+09/12). É o caso clássico dos sleeping dogs: o contato lembra a pessoa de que paga por algo que não usa. O grupo tem
+R$ 16.376 por mês de receita.
+
+**Vídeo · constante** (4.655; 32%) fica fora do playbook agora. Tem o menor risco no modelo (6,4%), mas um terço dos
+anuais não renova (38%), e nenhuma ação de agosto mudou isso. Vai para investigação de produto, não para o CRM.
+
+---
+
+## 3. Briefing da GenAI (7 campos)
+
+É o briefing que já está no prompt (`src/vitaliza/mensagem.py`, `montar_prompt`), documentado aqui para o Caminho B:
+
+| Campo | O que vai |
+| --- | --- |
+| 1. Persona | O segmento e uma frase de comportamento (por exemplo, "chegou há pouco tempo e ainda está criando o hábito") |
+| 2. Dados de entrada | A faixa de risco (alto ou médio), o plano (mensal ou anual) e os motivos de ação do modelo (dias sem treinar, carência, meta cumprida, mudança de rotina). **Sem score, nome, e-mail, idade ou sexo** |
+| 3. Objetivo | Que a pessoa volte a usar o app e continue assinando, agindo sobre o sinal principal |
+| 4. Tom | Próximo, positivo e respeitoso, como um treinador que incentiva; o jeito muda com o canal (WhatsApp: pessoal e direto, como uma conversa) |
+| 5. Canal | O da escada (WhatsApp, e-mail ou notificação) |
+| 6. Comprimento | Pelo canal: WhatsApp até 2 frases curtas; e-mail e CS até 3; notificação 1 frase de até 120 caracteres |
+| 7. Restrições | Português do Brasil; não citar score, probabilidade, risco nem que a pessoa pode cancelar; não usar nem supor dado de saúde; não prometer desconto, brinde ou condição que não foi dada; sem culpa ou cobrança pessoal; sem nome nem placeholders |
+
+**Para o Caminho A**, o campo 7 muda: a oferta foi dada, então a mensagem pode citá-la, mas só a oferta do plano da
+pessoa (30% por 3 meses no mensal; 1 mês grátis no anual), sem prazo inventado. A API já faz isso
+(`montar_prompt_caminho_a` em `src/vitaliza/mensagem.py`).
+
+---
+
+## 4. ROI em três números (por mês, cenário base)
+
+| | Custo | Valor retido | Líquido | Retorno (líquido ÷ custo) |
+| --- | --- | --- | --- | --- |
+| **Plano (A + B)** | **R$ 2.313** | **R$ 4.802** | **R$ 2.489** | **1,08** |
+
+Por cenário (só o uplift muda; `Vitaliza_G10_ROI.xlsx`, aba ROI):
+
+| Cenário | Caminho A, líquido | Caminho B, líquido | Total, líquido | Retorno |
+| --- | --- | --- | --- | --- |
+| pessimista | R$ 518 | −R$ 21 | R$ 497 | 0,26 |
+| base | R$ 1.405 | R$ 1.084 | R$ 2.489 | 1,08 |
+| otimista | R$ 3.179 | R$ 2.709 | R$ 5.888 | 1,88 |
+
+**Como a conta é feita** (dá para refazer na planilha):
+
+- **Valor retido por saída evitada: R$ 89,16** = 3 × (R$ 33,92 líquidos pela loja − R$ 4,20 de custo de servir). O
+  horizonte é de 3 meses porque o modelo olha 60 dias. É a mesma conta do corte de Tecnologia (`src/build_corte.py`).
+  Para o anual que renova, é uma conta conservadora: um ano de margem valeria mais.
+- **Caminho B:** saídas evitadas = Σ (contatos do canal × precisão do canal na validação × uplift do canal). As
+  precisões são 92% no CS, 21% no WhatsApp e 10% no low-touch. Usamos a precisão medida, e não a probabilidade do
+  modelo, porque o modelo superestima o risco. Custo = contatos × preço do canal, sem oferta com custo.
+- **Caminho A:** recuperadas = alvo do mês × saída sem ação (98,7% no mensal; 96,2% no anual) × uplift. O custo da
+  oferta conta quem volta **e** quem ficaria de qualquer jeito (conservador: supõe que todos aceitam), mais WhatsApp
+  e e-mail.
+- **GenAI:** R$ 0 (Gemini, plano gratuito). São 4.976 mensagens por mês. Se o volume passar do limite gratuito, a API
+  usa o texto de reserva. Se o grupo passar ao plano pago, a célula "GenAI por mensagem" recebe o preço da tabela do
+  Google.
+- **Nunca 100% de conversão.** O uplift é uma hipótese em três cenários:
+
+| Uplift (premissa) | pessimista | base | otimista |
+| --- | --- | --- | --- |
+| B · low-touch / WhatsApp / CS | 0,5% / 3% / 10% | 1% / 6% / 20% | 2% / 10% / 35% |
+| A · oferta na cobrança | 5% | 10% | 20% |
+
+  Os cenários do B são os do corte de Tecnologia, para os números baterem com o `docs/modelo.md`. **Dado nosso que
+  apoia o cenário base:** na campanha sorteada de agosto, o cupom tirou de 5,2 a 7,3 pontos da saída do mensal em
+  Rua · constante, Vídeo · constante e Chegando. Isso é de 36% a 45% de quem sairia no controle, bem acima dos 6% que
+  supomos no WhatsApp. Usamos o número menor porque a campanha deu desconto, e o B não dá.
+
+**Ponto de equilíbrio (o uplift mínimo que paga a operação):**
+
+- **Caminho B:** um uplift médio de **2,0%**: 12,6 saídas evitadas por mês pagam os R$ 1.126 de contatos, entre as 633
+  pessoas contatadas que iam sair. Só no WhatsApp, 2,2%.
+- **Caminho A:** um uplift de **2,1%**.
+- **Se o uplift for zero:** a perda é de R$ 369 por mês no A e R$ 1.126 no B, ou seja, R$ 1,5 mil por mês. É o pior
+  caso do plano.
+- **Sensibilidade: custo fixo do B.** O guia do professor cita R$ 18 mil por mês de infraestrutura mais 1 engenheiro
+  (cerca de R$ 240 mil por ano), ou seja, R$ 38 mil por mês para o Caminho B. No nosso case esse custo não existe (o
+  modelo, a API e o Gemini custam R$ 0; célula "Custo fixo do Caminho B" zerada na planilha). Se existisse, o B daria
+  −R$ 36.916 por mês no cenário base (−R$ 35.291 no otimista) e precisaria de um uplift médio de cerca de 69% para
+  empatar, mais de dez vezes o cenário base. É mais um motivo para começar pelo A, que é barato, e decidir sobre o B
+  pelo teste com grupo de controle.
+- **Payback:** não há investimento inicial novo (o modelo, a API e a GenAI já existem e custam R$ 0). No cenário base,
+  o plano se paga no primeiro mês. O custo é 6% do teto do CRM: o orçamento não é o que limita, e sim a capacidade do
+  WhatsApp e a precisão.
+
+---
+
+## 5. LGPD
+
+- **Dado de saúde fora do modelo (art. 5º, II, e art. 11).** `post_lesao` (lesão deduzida de posts, sem a pessoa
+  declarar) e `obj_saude` (objetivo de saúde do cadastro) saíram do modelo em 12/12. O modelo ficou com 10 variáveis.
+  O briefing proíbe a mensagem de usar ou supor dado de saúde.
+- **A GenAI recebe só o necessário (princípio da necessidade, art. 6º, III).** O prompt leva o segmento, a faixa, os
+  motivos de ação, o plano e o canal. Não leva nome, e-mail, idade, sexo nem o score. O Gemini está no plano gratuito,
+  em que o Google pode usar o conteúdo enviado para melhorar os produtos dele. Esse é mais um motivo para não mandar
+  nada que identifique a pessoa (`decisoes.md`, 13/12).
+- **Idade e sexo ficam fora por necessidade e não discriminação (art. 6º, III e IX), e não porque a lei proíbe.**
+  Idade e sexo não são dados sensíveis no art. 5º, II. Ficam fora porque não separam quem sai (AUC 0,50) e porque
+  tratar pessoas de forma diferente por idade ou sexo, sem necessidade, seria discriminação. Servem só para descrever
+  a persona (`decisoes.md`, 07/11, com a redação substituída em 12/12).
+- **Direito de revisão de decisão automatizada (art. 20).** A escada decide sozinha quem recebe desconto, WhatsApp ou
+  nada. Quem pedir pode ter a decisão revista por uma pessoa do CS, e a Vitaliza explica os critérios: o plano, o aviso
+  de renovação desligada e os motivos de ação. O score nunca é citado na mensagem.
+
+---
+
+## 6. Plano B, teste e recalibração
+
+**O teste A/B com grupo de controle é o que transforma a premissa em número.** Em cada caminho, uma parte sorteada da
+lista não recebe nada, e o uplift é a diferença de saída (ou de renovação religada) entre os dois grupos.
+
+| | Caminho A | Caminho B (WhatsApp) |
+| --- | --- | --- |
+| Controle sorteado | 20% (cerca de 60 pessoas por mês) | 10% (cerca de 120 pessoas por mês) |
+| Saída sem ação | 96,9% | 20,8% |
+| Pessoas por grupo para ver o uplift base (95%, poder 80%) | 119 | 16.178 |
+| Quando dá para ler | **cerca de 2 meses (semana 10)** | em 6 meses, só um uplift de 28% ou mais aparece |
+
+**Leitura:** o uplift do A é mensurável dentro das 10 semanas, e o do B não é. Para o B, o teste de 6 meses só confirma
+efeitos grandes, da ordem dos que a campanha de agosto mostrou (36% a 45% com cupom). É por isso que o B entra com o
+custo mais baixo possível (R$ 1.126 por mês) e sem desconto.
+
+**Plano B por risco:**
+
+- **O uplift do A fica abaixo de 2,1% na semana 10:** trocar a oferta (por exemplo, a pausa de 60 dias no lugar do
+  desconto) e medir de novo. Se nada funcionar, ficar só com o e-mail (R$ 0,01).
+- **O uplift do B fica abaixo de 2,0% no mês 6:** subir o WhatsApp para 0,30, o melhor pior caso (maximin) no corte de
+  Tecnologia, e manter o low-touch.
+- **O modelo superestima o risco** (1,41 vez no total; 1,70 em Rua · constante; `corte.json`, `erros_por_segmento`):
+  recalibrar na semana 10 com os dados de agosto e setembro, que já têm o rótulo. O sinal de alerta é a relação
+  prevista ÷ real por segmento, todo mês, acima de 1,3. Enquanto isso, o ROI já usa a precisão medida, e não a
+  probabilidade.
+- **A GenAI falha** (sem chave, limite do plano gratuito, tempo esgotado ou resposta bloqueada): a API já devolve o
+  texto de reserva pelo motivo principal (`mensagem_origem = "padrão (sem GenAI)"`). O custo é R$ 0, e a operação não
+  para. O sinal de alerta é a parcela de mensagens com essa origem.
+- **Sleeping dogs:** "Sem treino" fica fora por regra. Nos outros segmentos, o sinal de alerta é o desligamento da
+  renovação maior no grupo contatado do que no controle. Se isso acontecer, o canal para naquele segmento.
+
+**Marcos das 10 semanas:**
+
+- **Semana 4:** o Caminho A entra no ar. O aviso de renovação desligada que chega da loja dispara o WhatsApp e o
+  e-mail, com 20% de controle.
+- **Semana 6:** o Caminho B entra no ar. A lista mensal sai pelo score, com o CS a partir de 0,70 em teste e 10% de
+  controle.
+- **Semana 10:** primeira leitura do A, com cerca de 119 por grupo: manter ou trocar a oferta. O modelo é recalibrado
+  com agosto e setembro.
+
+---
+
+## 7. Alinhamento com Tecnologia (o que conferir no app)
+
+O que já está alinhado: os mesmos segmentos (o K-Means de 30/09), o mesmo corte (0,20 e 0,10; `FAIXAS` sugeridas em
+`corte_texto_para_docs.md`), o mesmo briefing de 7 campos, a mesma regra "Sem treino não recebe mensagem" e a mesma
+minimização de dados.
+
+**Lacunas com Tecnologia: resolvidas na API em 13/12** (conferido em `src/api.py` e `src/vitaliza/mensagem.py`):
+
+1. ~~`canal_sugerido` escolhia só entre e-mail e notificação.~~ **Resolvido:** agora segue a faixa: alto → WhatsApp (CS a
+   partir de 0,70); médio → e-mail se o motivo for a carência, senão notificação; baixo → nenhum. O tom e o
+   comprimento mudam com o canal (WhatsApp: até 2 frases curtas).
+2. ~~A API não tratava o Caminho A.~~ **Resolvido:** com `renovacao_desligada = "sim"`, o `/prever` não usa o modelo e
+   gera a mensagem da oferta do plano (30% de desconto por 3 meses no mensal; 1 mês grátis no anual), pelo WhatsApp.
+   "Sem treino no trimestre" não recebe mensagem também no Caminho A.
+3. A capacidade do WhatsApp (300 para o A e 1.200 para o B) é da lista do mês, não de uma chamada da API. Não é
+   lacuna: é a regra do CRM, que monta a lista mensal.
+4. ~~Captura da mensagem do Gemini para o Cliente A.~~ **Resolvido:** `saidas/negocios/mensagem_cliente_a.json`. Entrou
+   no prompt: segmento Chegando, plano mensal, faixa alto, canal WhatsApp, motivo "está há muitos dias sem treinar"
+   (sem id, score, idade ou sexo). O Gemini (`gemini-3.5-flash-lite`) respondeu: "Passando para saber se está tudo bem
+   por aí e te lembrar que qualquer treino de 15 minutinhos hoje já te ajuda a retomar o pique. Bora voltar juntos?"
+   A API dá 0,313 de score, e o corte dá 0,312, porque a API arredonda o % de treinos ao ar livre.
+
+---
+
+## 8. A frase de 24/11 e o corte antes e depois
+
+O texto abaixo é o mesmo do slide 4 (lá, resumido para caber).
+
+- **24/11.** Não registramos a frase no chat. Se tivéssemos escrito, seria: preferimos errar contatando quem não ia
+  sair a deixar escapar quem vai sair, porque a mensagem custa centavos e um cliente perdido vale R$ 89. Ou seja,
+  priorizamos o recall.
+- **Antes.** O primeiro corte que registramos foi 0,25, o exemplo da aula de 26/11. A precisão era de 74% e o recall
+  de 62%. Mas o modelo ainda incluía quem já tinha desligado a renovação, um grupo que o modelo acerta quase sempre,
+  e isso inflava a precisão.
+- **Depois.** Tiramos esse grupo do modelo e ele virou o Caminho A, com uma oferta na hora da cobrança. No modelo que
+  sobrou, o Caminho B, usamos dois cortes: a partir de 0,20, WhatsApp (precisão de 20%, recall de 45%); a partir de
+  0,10, uma ação de baixo custo (recall de 85%). A precisão caiu, mas agora mede só quem ainda dá para convencer.
+- **A lição.** A precisão alta do começo era ilusão. Separar quem já tinha decidido sair mostrou onde o modelo ajuda
+  de verdade.
+
+Números de detalhe:
+
+| Corte | VP | FP | FN | VN | Precisão | Recall | Fonte |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 03/12 · 0,25 (com quem desligou a renovação) | 273 | 94 | 168 | 3.675 | 74,4% | 61,9% | registro do grupo de 03/12 |
+| 13/12 · alto ≥ 0,20 (Caminho B) | 310 | 1.211 | 373 | 9.264 | 20,4% | 45,4% | `corte_matriz_confusao_metricas.csv` |
+| 13/12 · médio ≥ 0,10 (Caminho B) | 583 | 3.669 | 100 | 6.806 | 13,7% | 85,4% | `corte_matriz_confusao_metricas.csv` |
+
+Em 03/12 a proposta era de dois níveis: a partir de 0,70, "já decidiu" (oferta na cobrança); de 0,10 a 0,70,
+"convencível" (ação barata); abaixo de 0,10, sem ação. A AUC no grupo de quem tinha desligado a renovação era de 0,992.
+
+Ainda falta:
+
+- **[A PREENCHER]** O Anexo B: Igor, Lucas e Roberto completam a linha de cada um (a da Isabela está feita).
+- O ensaio: cada integrante explica qualquer número do deck (a planilha tem a fonte de cada premissa).
+
+---
+
+## Anexo A · Diário de decisões (de `decisoes.md`, mais as decisões de Negócios de 13/12)
+
+| Data | Decisão | Alternativas descartadas | Evidência que decidiu | Quem |
+| --- | --- | --- | --- | --- |
+| 07/11 · **mudada em 12/12** | Idade e sexo fora do modelo e de qualquer gatilho | Usar como variável | AUC 0,936 sem as duas (0,935 com elas). Em 12/12, o motivo foi reescrito: não é proibição da LGPD, e sim necessidade e não discriminação (art. 6º, III e IX) | grupo; redação revista pela Isabela |
+| 09/12 · **depois da devolutiva do Artefato 1** | Personas só pelo comportamento; saída, valor e campanha só depois, como leitura | Personas que já falavam de saída (semana 5) | A correção pediu segmentos que não mudem com o calendário; 3 variáveis do K-Means | Isabela |
+| 09/12 · **mudada na revisão** | "Não contatar" só para "Sem treino no trimestre" (saiu "Rua · quase parou") | Manter a regra da semana 5 nos dois | Agosto: Sem treino de +18 a +21 pontos (intervalos acima de zero); Rua · quase parou de +0,6 a +2,6 (cruzam o zero) | Igor, na revisão do PR #9 |
+| 12/12 · **depois da conversa com o professor (10/12)** | Quem desligou a renovação sai do modelo e vai para a regra do Caminho A | Deixar a variável no modelo (AUC 0,93, mas lendo uma decisão já tomada) | 96% a 99% desses saem; são ações e custos diferentes | Isabela; aceito pelo professor |
+| 12/12 | Dados de saúde fora (`post_lesao`, `obj_saude`); a logística fica com 10 variáveis | Manter (AUC na validação cruzada de 0,855 contra 0,849) | LGPD, art. 11; a lesão é deduzida de posts | Isabela |
+| 13/12 | Corte: WhatsApp a partir de 0,20, low-touch de 0,10 a 0,20, CS a partir de 0,70 como teste | Os cortes do curso (0,70, 0,55, 0,40); CS para os 300 maiores | Laplace sobre três cenários de uplift: 0,20 dá R$ 1.388 por rodada; o CS dos 300 maiores perde nos três cenários | Isabela, com Tecnologia |
+| 13/12 | O WhatsApp atende o Caminho A primeiro (300 por mês); o B fica com 1.200 | Todo o WhatsApp para o B (corte original) | Uma mensagem vale R$ 5,91 no A contra R$ 1,11 no B | Isabela (este documento) |
+| 13/12 | Desconto só no Caminho A; no B, só ofertas sem custo | Cupom para todos os contatados | No B, 79% ficariam de qualquer jeito; o cupom custaria R$ 34 mil por mês | Isabela (este documento) |
+
+---
+
+## Anexo B · Registro de uso de IA
+
+Cada integrante registra o próprio uso. A Isabela preencheu o dela; os outros três completam no PR de Negócios.
+
+| Quem | Ferramenta | Para quê | O que a IA propôs (trecho) | O que o grupo fez e por quê |
+| --- | --- | --- | --- | --- |
+| Isabela | Claude Code (agente no repositório) | Preparação da base, segmentação, modelo, corte, API, resumo de Tecnologia e o deck, sempre com o plano aprovado antes | "Usar os números do case v2 (27.901 assinantes, R$ 39,90, LTV de R$ 287) para escalar o impacto" | **Descartado:** não existe case v2 para o grupo; a base é a de 14.753 e o valor retido é o do corte (R$ 89,16) |
+| Isabela | Claude Code | Escolha das variáveis do modelo | "Idade e sexo ficam fora porque a LGPD proíbe" | **Corrigido pela Isabela:** a LGPD não proíbe. Testamos as duas (AUC sozinhas de 0,48 a 0,51) e elas ficam fora por necessidade e não discriminação (art. 6º, III e IX) |
+| Isabela | Claude Code | Revisão das variáveis do modelo | "`post_lesao` e `obj_saude` são dado de saúde (art. 11)" | **Mantido:** saíram em 12/12 |
+| Isabela | Claude Code | Desenho do plano de Negócios | "O WhatsApp atende o Caminho A primeiro, porque a precisão é de 97% contra 21%" | **Mantido**, com o número no slide 4 |
+| Isabela | Claude Code | Desenho do plano de Negócios | "Tirar 'Sem treino' também do Caminho A" | **Mantido:** a mesma regra de sleeping dogs em todo o plano |
+| Isabela | Claude Code | Slide 4 (frase de 24/11) | Sem registro da frase no chat, a IA recusou criar uma como se tivesse sido postada e propôs dizer que não houve registro e qual seria a frase | **Mantido:** o slide diz que não registramos; o corte de antes vem do registro real de 03/12 |
+| Isabela | Gemini (Google), dentro do produto | Escrever a mensagem de retenção na API `/prever` | O texto da mensagem, pelo briefing de 7 campos | Plano gratuito, com dados mínimos; texto de reserva quando falha. Trocamos o `gemini-3.8-flash` pelo `gemini-3.5-flash-lite`, que respondia em ~1 s em vez de 15 a 30 s (`decisoes.md`, 13/12) |
+| Igor | [A PREENCHER] | | | |
+| Lucas | [A PREENCHER] | | | |
+| Roberto | [A PREENCHER] | | | |
+
+---
+
+## Para o decisoes.md
+
+As três decisões de Negócios de 13/12 (WhatsApp para o Caminho A primeiro, desconto só no A, premissas do ROI) estão no `decisoes.md`.
+
+## Como refazer
+
+Na raiz do projeto, com o ambiente ativado, depois do `src/build_corte.py`:
+
+```
+.venv\Scripts\python src\entrega\dados_negocios.py
+.venv\Scripts\python src\entrega\planilha_roi.py
+.venv\Scripts\python src\entrega\apresentacao_negocios.py
+```

@@ -1,0 +1,763 @@
+{
+ "premissas": {
+  "preco_mensal": 39.9,
+  "liquido_loja": 33.92,
+  "custo_servir": 4.2,
+  "margem_mes": 29.72,
+  "meses": 3,
+  "valor_retido": 89.16,
+  "cac": 118.0,
+  "oferta": {
+   "mensal": 35.91,
+   "anual": 25.0
+  },
+  "custo": {
+   "cs": 18.0,
+   "whatsapp": 0.4,
+   "low_touch": 0.01,
+   "email": 0.01
+  },
+  "capacidade": {
+   "cs": 300,
+   "whatsapp": 1500
+  },
+  "teto_crm": 40000,
+  "custo_fixo_b_guia": 38000.0,
+  "custo_genai_msg": 0.0,
+  "limites": {
+   "cs": 0.7,
+   "alto": 0.2,
+   "medio": 0.1
+  },
+  "uplift_b": {
+   "pessimista": {
+    "low_touch": 0.005,
+    "whatsapp": 0.03,
+    "cs": 0.1
+   },
+   "base": {
+    "low_touch": 0.01,
+    "whatsapp": 0.06,
+    "cs": 0.2
+   },
+   "otimista": {
+    "low_touch": 0.02,
+    "whatsapp": 0.1,
+    "cs": 0.35
+   }
+  },
+  "uplift_a": {
+   "pessimista": 0.05,
+   "base": 0.1,
+   "otimista": 0.2
+  },
+  "controle_a": 0.2,
+  "controle_b": 0.1
+ },
+ "diagnostico": {
+  "assinantes": 14753,
+  "anual_pct": 57.5,
+  "churn_2025": 5.6,
+  "churn_2026": 6.6,
+  "churn_abril": 8.1,
+  "churn_set": 5.0,
+  "receita_mensal": 409925,
+  "receita_saiu_60d": 43897,
+  "saida_60d_pct": 10.5,
+  "loja_pct": 70.2,
+  "meses_margem_paga_cac": 4.0
+ },
+ "segmentos": [
+  {
+   "segmento": "Rua · constante",
+   "assinantes": 4495,
+   "pct_base": 30.5,
+   "saida_60d_pct": 7.5,
+   "saida_mensal_pct": 13.9,
+   "saida_anual_pct": 2.0,
+   "pct_receita": 31.2,
+   "pct_receita_saiu": 24.9,
+   "receita_mensal": 127814.0,
+   "treinos_mes": 12.0,
+   "meses_casa": 11.01,
+   "risco_medio_b": 0.098,
+   "alto_b": 766,
+   "caminho_a": 156,
+   "renov_desligada_pct": 3.5
+  },
+  {
+   "segmento": "Vídeo · constante",
+   "assinantes": 4655,
+   "pct_base": 31.6,
+   "saida_60d_pct": 8.8,
+   "saida_mensal_pct": 11.8,
+   "saida_anual_pct": 6.3,
+   "pct_receita": 32.1,
+   "pct_receita_saiu": 27.4,
+   "receita_mensal": 131555.0,
+   "treinos_mes": 9.33,
+   "meses_casa": 10.81,
+   "risco_medio_b": 0.064,
+   "alto_b": 169,
+   "caminho_a": 501,
+   "renov_desligada_pct": 10.8
+  },
+  {
+   "segmento": "Chegando",
+   "assinantes": 2664,
+   "pct_base": 18.1,
+   "saida_60d_pct": 11.3,
+   "saida_mensal_pct": 19.3,
+   "saida_anual_pct": 0.3,
+   "pct_receita": 19.6,
+   "pct_receita_saiu": 21.1,
+   "receita_mensal": 80525.0,
+   "treinos_mes": 4.67,
+   "meses_casa": 1.18,
+   "risco_medio_b": 0.125,
+   "alto_b": 664,
+   "caminho_a": 168,
+   "renov_desligada_pct": 6.3
+  },
+  {
+   "segmento": "Rua · quase parou",
+   "assinantes": 2202,
+   "pct_base": 14.9,
+   "saida_60d_pct": 15.9,
+   "saida_mensal_pct": 18.0,
+   "saida_anual_pct": 15.5,
+   "pct_receita": 13.1,
+   "pct_receita_saiu": 19.3,
+   "receita_mensal": 53654.0,
+   "treinos_mes": 1.67,
+   "meses_casa": 11.37,
+   "risco_medio_b": 0.078,
+   "alto_b": 144,
+   "caminho_a": 1171,
+   "renov_desligada_pct": 53.2
+  },
+  {
+   "segmento": "Sem treino no trimestre",
+   "assinantes": 737,
+   "pct_base": 5.0,
+   "saida_60d_pct": 19.0,
+   "saida_mensal_pct": 28.6,
+   "saida_anual_pct": 18.9,
+   "pct_receita": 4.0,
+   "pct_receita_saiu": 7.3,
+   "receita_mensal": 16376.0,
+   "treinos_mes": 0.0,
+   "meses_casa": 15.74,
+   "risco_medio_b": 0.053,
+   "alto_b": 52,
+   "caminho_a": 254,
+   "renov_desligada_pct": 34.5
+  }
+ ],
+ "campanha_mensal": [
+  {
+   "segmento": "Rua · constante",
+   "tratamento": "desafio",
+   "efeito_pp": -1.9,
+   "ic_baixo": -6.1,
+   "ic_alto": 2.3,
+   "controle_pct": 13.7,
+   "uplift_relativo": 0.139,
+   "claro": false
+  },
+  {
+   "segmento": "Rua · constante",
+   "tratamento": "cupom",
+   "efeito_pp": -5.4,
+   "ic_baixo": -9.3,
+   "ic_alto": -1.4,
+   "controle_pct": 13.7,
+   "uplift_relativo": 0.394,
+   "claro": true
+  },
+  {
+   "segmento": "Rua · constante",
+   "tratamento": "conteudo",
+   "efeito_pp": -1.1,
+   "ic_baixo": -5.4,
+   "ic_alto": 3.2,
+   "controle_pct": 13.7,
+   "uplift_relativo": 0.08,
+   "claro": false
+  },
+  {
+   "segmento": "Vídeo · constante",
+   "tratamento": "desafio",
+   "efeito_pp": -4.1,
+   "ic_baixo": -7.7,
+   "ic_alto": -0.6,
+   "controle_pct": 11.6,
+   "uplift_relativo": 0.353,
+   "claro": true
+  },
+  {
+   "segmento": "Vídeo · constante",
+   "tratamento": "cupom",
+   "efeito_pp": -5.2,
+   "ic_baixo": -8.7,
+   "ic_alto": -1.6,
+   "controle_pct": 11.6,
+   "uplift_relativo": 0.448,
+   "claro": true
+  },
+  {
+   "segmento": "Vídeo · constante",
+   "tratamento": "conteudo",
+   "efeito_pp": 1.0,
+   "ic_baixo": -3.1,
+   "ic_alto": 5.0,
+   "controle_pct": 11.6,
+   "uplift_relativo": -0.086,
+   "claro": false
+  },
+  {
+   "segmento": "Chegando",
+   "tratamento": "desafio",
+   "efeito_pp": -5.9,
+   "ic_baixo": -11.8,
+   "ic_alto": -0.1,
+   "controle_pct": 20.0,
+   "uplift_relativo": 0.295,
+   "claro": true
+  },
+  {
+   "segmento": "Chegando",
+   "tratamento": "cupom",
+   "efeito_pp": -7.3,
+   "ic_baixo": -13.1,
+   "ic_alto": -1.6,
+   "controle_pct": 20.0,
+   "uplift_relativo": 0.365,
+   "claro": true
+  },
+  {
+   "segmento": "Chegando",
+   "tratamento": "conteudo",
+   "efeito_pp": -4.3,
+   "ic_baixo": -10.1,
+   "ic_alto": 1.5,
+   "controle_pct": 20.0,
+   "uplift_relativo": 0.215,
+   "claro": false
+  }
+ ],
+ "sleeping_dogs": {
+  "efeito_min": 18.3,
+  "efeito_max": 21.0,
+  "controle_pct": 5.1,
+  "pagantes": 737,
+  "caminho_b": 483,
+  "caminho_a": 254,
+  "receita_mensal": 16376.0
+ },
+ "anual_mes_gratis_efeito": [
+  {
+   "segmento": "Rua · constante",
+   "efeito_pp": 0.3,
+   "ic_baixo": -2.8,
+   "ic_alto": 3.3,
+   "claro": false
+  },
+  {
+   "segmento": "Vídeo · constante",
+   "efeito_pp": 2.3,
+   "ic_baixo": -0.3,
+   "ic_alto": 5.0,
+   "claro": false
+  },
+  {
+   "segmento": "Chegando",
+   "efeito_pp": 0.8,
+   "ic_baixo": -5.1,
+   "ic_alto": 6.6,
+   "claro": false
+  },
+  {
+   "segmento": "Rua · quase parou",
+   "efeito_pp": 2.6,
+   "ic_baixo": -0.6,
+   "ic_alto": 5.7,
+   "claro": false
+  },
+  {
+   "segmento": "Sem treino no trimestre",
+   "efeito_pp": 20.3,
+   "ic_baixo": 13.4,
+   "ic_alto": 27.1,
+   "claro": true
+  }
+ ],
+ "caminho_a": {
+  "total": 2250,
+  "anual": 2082,
+  "mensal": 168,
+  "cobranca_60d": 701,
+  "cobranca_60d_anual": 533,
+  "cobranca_60d_mensal": 168,
+  "sem_treino_60d": 101,
+  "alvo_60d": 600,
+  "alvo_60d_por_plano": {
+   "mensal": 168,
+   "anual": 432
+  },
+  "por_mes": {
+   "mensal": 84.0,
+   "anual": 216.0
+  },
+  "vagas_whatsapp_mes": 300,
+  "loja_pct": 69.0,
+  "por_segmento": {
+   "Rua · constante": 156,
+   "Vídeo · constante": 501,
+   "Chegando": 168,
+   "Rua · quase parou": 1171,
+   "Sem treino no trimestre": 254
+  },
+  "validacao": {
+   "caminho_a": 2344,
+   "saidas_A": 758,
+   "saidas_total": 1469,
+   "pct_saidas_A": 51.6,
+   "pct_saidas_B": 48.4,
+   "cobranca_60d": 781,
+   "saida_mensal": 0.9872340425531915,
+   "saida_anual": 0.9615384615384616
+  }
+ },
+ "caminho_b": {
+  "vagas_whatsapp": 1200,
+  "contatos": {
+   "cs": 34,
+   "whatsapp": 1200,
+   "low_touch": 3442
+  },
+  "precisao_validacao": {
+   "cs": 0.9230769230769231,
+   "whatsapp": 0.20833333333333334,
+   "low_touch": 0.10211500330469267
+  },
+  "saem_esperado": {
+   "cs": 31.4,
+   "whatsapp": 250.0,
+   "low_touch": 351.5
+  },
+  "alto_para_low_touch": 509,
+  "p_ultimo_whatsapp": 0.229,
+  "sem_contato": 7344,
+  "nao_contatar": 483,
+  "por_segmento": {
+   "Rua · constante": {
+    "cs": 12,
+    "whatsapp": 490,
+    "low_touch": 1413,
+    "nao_contatar": 0
+   },
+   "Vídeo · constante": {
+    "cs": 9,
+    "whatsapp": 115,
+    "low_touch": 916,
+    "nao_contatar": 0
+   },
+   "Chegando": {
+    "cs": 10,
+    "whatsapp": 487,
+    "low_touch": 876,
+    "nao_contatar": 0
+   },
+   "Rua · quase parou": {
+    "cs": 3,
+    "whatsapp": 108,
+    "low_touch": 237,
+    "nao_contatar": 0
+   },
+   "Sem treino no trimestre": {
+    "cs": 0,
+    "whatsapp": 0,
+    "low_touch": 0,
+    "nao_contatar": 483
+   }
+  },
+  "corte_original": {
+   "cs": 34,
+   "whatsapp": 1500,
+   "low_touch": 3142
+  },
+  "precisao_alto": 0.204,
+  "recall_alto": 0.454,
+  "precisao_medio": 0.137,
+  "recall_medio": 0.854,
+  "auc": 0.8336,
+  "superestima_total": 1.41,
+  "superestima_rua": 1.7,
+  "auc_chegando": 0.758
+ },
+ "roi": {
+  "pessimista": {
+   "B": {
+    "evitadas": 12.4,
+    "valor": 1105.21,
+    "custo": 1126.42,
+    "liquido": -21.21
+   },
+   "A": {
+    "evitadas": 14.53,
+    "valor": 1295.58,
+    "custo": 777.71,
+    "custo_oferta": 654.71,
+    "custo_contato": 123.0,
+    "liquido": 517.87
+   },
+   "total": {
+    "evitadas": 26.93,
+    "valor": 2400.8,
+    "custo": 1904.13,
+    "liquido": 496.67,
+    "retorno": 0.26
+   }
+  },
+  "base": {
+   "B": {
+    "evitadas": 24.79,
+    "valor": 2210.43,
+    "custo": 1126.42,
+    "liquido": 1084.01
+   },
+   "A": {
+    "evitadas": 29.06,
+    "valor": 2591.17,
+    "custo": 1186.22,
+    "custo_oferta": 1063.22,
+    "custo_contato": 123.0,
+    "liquido": 1404.94
+   },
+   "total": {
+    "evitadas": 53.85,
+    "valor": 4801.6,
+    "custo": 2312.64,
+    "liquido": 2488.95,
+    "retorno": 1.08
+   }
+  },
+  "otimista": {
+   "B": {
+    "evitadas": 43.01,
+    "valor": 3835.15,
+    "custo": 1126.42,
+    "liquido": 2708.73
+   },
+   "A": {
+    "evitadas": 58.12,
+    "valor": 5182.34,
+    "custo": 2003.25,
+    "custo_oferta": 1880.25,
+    "custo_contato": 123.0,
+    "liquido": 3179.09
+   },
+   "total": {
+    "evitadas": 101.14,
+    "valor": 9017.48,
+    "custo": 3129.67,
+    "liquido": 5887.81,
+    "retorno": 1.88
+   }
+  }
+ },
+ "equilibrio": {
+  "uplift_medio_B": 0.02,
+  "uplift_whatsapp_B": 0.0215,
+  "uplift_A": 0.0208,
+  "saem_contatados_B": 632.9,
+  "evitadas_para_pagar_B": 12.6,
+  "valor_msg_whatsapp_A": 5.91,
+  "valor_msg_whatsapp_B": 1.11,
+  "perda_se_uplift_zero": {
+   "A": 369.2,
+   "B": 1126.42
+  }
+ },
+ "sensibilidade_fixo_b": {
+  "custo_fixo_mes": 38000.0,
+  "liquido_B": {
+   "pessimista": -38021.21,
+   "base": -36915.99,
+   "otimista": -35291.27
+  },
+  "liquido_total": {
+   "pessimista": -37503.33,
+   "base": -35511.05,
+   "otimista": -32112.19
+  },
+  "uplift_medio_equilibrio": 0.6934,
+  "multiplo_do_base": 17.7
+ },
+ "custos": {
+  "mensagens_genai_mes": 4976,
+  "custo_genai": 0.0,
+  "cupom_b_para_todos_whatsapp": 34114.0
+ },
+ "teste": {
+  "saida_A": 0.969,
+  "por_grupo_A": 119,
+  "meses_controle_A": 2.0,
+  "controle_A_mes": 60.0,
+  "saida_B_whatsapp": 0.208,
+  "por_grupo_B": 16178,
+  "efeito_minimo_B_6meses": 0.28,
+  "controle_B_6meses": 720
+ },
+ "clientes": [
+  {
+   "id": "u_f34f63b3",
+   "segmento": "Chegando",
+   "faixa": "alto",
+   "probabilidade": 0.312,
+   "canal": "WhatsApp",
+   "motivos": "['muitos dias sem treinar']",
+   "acao": "convite para voltar com um treino curto de 20 minutos",
+   "mensal": 1,
+   "anual_na_janela": 0,
+   "tempo_casa_d": 57,
+   "android": 1,
+   "ar_livre_share": 0.92,
+   "obj_evento_com_data": 0,
+   "dias_desde_treino": 12,
+   "carencia_60d": 0,
+   "post_meta_cumprida": 0,
+   "post_vida_mudou": 0,
+   "canal_negocios": "WhatsApp"
+  },
+  {
+   "id": "u_7d248ee4",
+   "segmento": "Rua · constante",
+   "faixa": "médio",
+   "probabilidade": 0.155,
+   "canal": "Low-touch (app/e-mail)",
+   "motivos": "['postou que cumpriu a meta', 'muitos dias sem treinar']",
+   "acao": "parabéns pela meta e proposta da próxima",
+   "mensal": 1,
+   "anual_na_janela": 0,
+   "tempo_casa_d": 1699,
+   "android": 0,
+   "ar_livre_share": 0.86,
+   "obj_evento_com_data": 0,
+   "dias_desde_treino": 24,
+   "carencia_60d": 0,
+   "post_meta_cumprida": 1,
+   "post_vida_mudou": 0,
+   "canal_negocios": "Low-touch (app/e-mail)"
+  },
+  {
+   "id": "u_f3ad9969",
+   "segmento": "Vídeo · constante",
+   "faixa": "baixo",
+   "probabilidade": 0.001,
+   "canal": "Nenhum contato",
+   "motivos": "['postou que cumpriu a meta', 'muitos dias sem treinar']",
+   "acao": "nenhuma ação: risco baixo, só a comunicação normal do app",
+   "mensal": 0,
+   "anual_na_janela": 0,
+   "tempo_casa_d": 636,
+   "android": 0,
+   "ar_livre_share": 0.22,
+   "obj_evento_com_data": 0,
+   "dias_desde_treino": 13,
+   "carencia_60d": 0,
+   "post_meta_cumprida": 1,
+   "post_vida_mudou": 0,
+   "canal_negocios": "Nenhum contato"
+  }
+ ],
+ "conferencias": [
+  {
+   "conferencia": "pagantes 30/09",
+   "valor": 14753,
+   "esperado": 14753,
+   "ok": true
+  },
+  {
+   "conferencia": "Caminho A 30/09",
+   "valor": 2250,
+   "esperado": 2250,
+   "ok": true
+  },
+  {
+   "conferencia": "Caminho A 31/07",
+   "valor": 2344,
+   "esperado": 2344,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Rua · constante · Caminho B",
+   "valor": 4339,
+   "esperado": 4339,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Rua · constante · Caminho A",
+   "valor": 156,
+   "esperado": 156,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Vídeo · constante · Caminho B",
+   "valor": 4154,
+   "esperado": 4154,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Vídeo · constante · Caminho A",
+   "valor": 501,
+   "esperado": 501,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Chegando · Caminho B",
+   "valor": 2496,
+   "esperado": 2496,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Chegando · Caminho A",
+   "valor": 168,
+   "esperado": 168,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Rua · quase parou · Caminho B",
+   "valor": 1031,
+   "esperado": 1031,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Rua · quase parou · Caminho A",
+   "valor": 1171,
+   "esperado": 1171,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Sem treino no trimestre · Caminho B",
+   "valor": 483,
+   "esperado": 483,
+   "ok": true
+  },
+  {
+   "conferencia": "30/09 · Sem treino no trimestre · Caminho A",
+   "valor": 254,
+   "esperado": 254,
+   "ok": true
+  },
+  {
+   "conferencia": "corte 30/09 · cs",
+   "valor": 34,
+   "esperado": 34,
+   "ok": true
+  },
+  {
+   "conferencia": "corte 30/09 · whatsapp",
+   "valor": 1500,
+   "esperado": 1500,
+   "ok": true
+  },
+  {
+   "conferencia": "corte 30/09 · low_touch",
+   "valor": 3142,
+   "esperado": 3142,
+   "ok": true
+  },
+  {
+   "conferencia": "corte 30/09 · não contatar",
+   "valor": 483,
+   "esperado": 483,
+   "ok": true
+  },
+  {
+   "conferencia": "segmento Rua · constante: foto 30/09 = segmentação",
+   "valor": 4495,
+   "esperado": 4495,
+   "ok": true
+  },
+  {
+   "conferencia": "segmento Vídeo · constante: foto 30/09 = segmentação",
+   "valor": 4655,
+   "esperado": 4655,
+   "ok": true
+  },
+  {
+   "conferencia": "segmento Chegando: foto 30/09 = segmentação",
+   "valor": 2664,
+   "esperado": 2664,
+   "ok": true
+  },
+  {
+   "conferencia": "segmento Rua · quase parou: foto 30/09 = segmentação",
+   "valor": 2202,
+   "esperado": 2202,
+   "ok": true
+  },
+  {
+   "conferencia": "segmento Sem treino no trimestre: foto 30/09 = segmentação",
+   "valor": 737,
+   "esperado": 737,
+   "ok": true
+  },
+  {
+   "conferencia": "soma dos segmentos",
+   "valor": 14753,
+   "esperado": 14753,
+   "ok": true
+  },
+  {
+   "conferencia": "saídas na validação (A + B)",
+   "valor": 1469,
+   "esperado": 1469,
+   "ok": true
+  },
+  {
+   "conferencia": "Caminho A 30/09: anual + mensal",
+   "valor": 2250,
+   "esperado": 2250,
+   "ok": true
+  },
+  {
+   "conferencia": "B: WhatsApp = vagas que sobram",
+   "valor": 1200,
+   "esperado": 1200,
+   "ok": true
+  },
+  {
+   "conferencia": "B: contatos totais iguais ao corte",
+   "valor": 4676,
+   "esperado": 4676,
+   "ok": true
+  },
+  {
+   "conferencia": "corte na validação: saídas evitadas (base)",
+   "valor": 24.69,
+   "esperado": 24.69,
+   "ok": 1.0
+  },
+  {
+   "conferencia": "cliente u_f34f63b3: score refeito",
+   "valor": 0.312,
+   "esperado": 0.312,
+   "ok": true
+  },
+  {
+   "conferencia": "cliente u_7d248ee4: score refeito",
+   "valor": 0.155,
+   "esperado": 0.155,
+   "ok": true
+  },
+  {
+   "conferencia": "cliente u_f3ad9969: score refeito",
+   "valor": 0.001,
+   "esperado": 0.001,
+   "ok": true
+  }
+ ]
+}
