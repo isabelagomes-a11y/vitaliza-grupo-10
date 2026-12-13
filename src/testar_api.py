@@ -56,13 +56,42 @@ for nome, f, esperado in casos:
 
 v = list(resp.values())
 assert v[3]["mensagem_origem"] == "padrão (sem GenAI)" and v[3]["mensagem"]
-assert v[4]["caminho"] == "A" and v[4]["mensagem"] is None
-assert v[5]["faixa_de_risco"] == "alto" and v[5]["canal_sugerido"] == "e-mail"
+assert v[4]["caminho"] == "A" and v[4]["probabilidade_saida_60d"] is None  # Caminho A: sem score
+assert v[4]["canal_sugerido"] == "WhatsApp" and v[4]["mensagem_origem"] == "padrão (sem GenAI)"
+assert "30% de desconto por 3 meses" in v[4]["mensagem"]  # oferta do mensal (enunciado, seção 03)
+assert v[3]["faixa_de_risco"] == "alto" and v[3]["canal_sugerido"] == "WhatsApp"  # corte de 13/12
+assert v[5]["faixa_de_risco"] == "alto" and v[5]["canal_sugerido"] == (
+    "atendimento humano (CS)" if v[5]["probabilidade_saida_60d"] >= 0.70 else "WhatsApp")
 assert v[6]["mensagem"] is None and "não contatar" in v[6]["observacao"]
 assert v[7]["faixa_de_risco"] == "baixo" and v[7]["probabilidade_saida_60d"] < 0.10
 assert v[7]["mensagem"] is None and "sem contato" in v[7]["observacao"]  # baixo: sem contato pelo corte
 assert v[8]["faixa_de_risco"] == "médio" and 0.10 <= v[8]["probabilidade_saida_60d"] < 0.20
 assert c.get("/saude").json()["faixas_de_risco"].startswith("baixo < 0,10 ≤ médio < 0,20 ≤ alto")
+assert v[8]["canal_sugerido"] == "notificação no app"  # médio sem carência
+
+# canal pela faixa (docs/negocios.md, seção 7)
+from vitaliza.mensagem import canal_sugerido  # noqa: E402
+assert canal_sugerido("alto", [], 0.25) == "WhatsApp"
+assert canal_sugerido("alto", [], 0.75) == "atendimento humano (CS)"
+assert canal_sugerido("médio", ["carencia_60d"], 0.15) == "e-mail"
+assert canal_sugerido("médio", ["dias_desde_treino"], 0.15) == "notificação no app"
+assert canal_sugerido("baixo", [], 0.05) is None
+
+# Caminho A: anual sem chave, "Sem treino" sem mensagem, e com chave (Gemini simulado, sem rede)
+r = c.post("/prever", json={**ex, "renovacao_desligada": "sim", "plano": "anual"}, auth=ok).json()
+print("\nPOST /prever Caminho A anual, sem chave →", json.dumps(r, ensure_ascii=False))
+assert "1 mês grátis" in r["mensagem"] and r["canal_sugerido"] == "WhatsApp"
+r = c.post("/prever", json={**ex, "renovacao_desligada": "sim", "segmento": "Sem treino no trimestre"}, auth=ok).json()
+print("POST /prever Caminho A, Sem treino no trimestre →", json.dumps(r, ensure_ascii=False))
+assert r["mensagem"] is None and "não contatar" in r["observacao"]
+import vitaliza.mensagem as mensagem  # noqa: E402
+_real, mensagem._chamar_gemini = mensagem._chamar_gemini, lambda prompt: "texto simulado do Gemini"
+r = c.post("/prever", json={**ex, "renovacao_desligada": "sim"}, auth=ok).json()
+print("POST /prever Caminho A, com chave (Gemini simulado) →", json.dumps(r, ensure_ascii=False))
+assert r["mensagem_origem"] == "genai (Gemini)" and r["canal_sugerido"] == "WhatsApp"
+mensagem._chamar_gemini = _real
+p_a = mensagem.montar_prompt_caminho_a("Chegando", "mensal")
+assert "30% de desconto por 3 meses" in p_a and "WhatsApp" in p_a and "prazo de validade" in p_a
 print("\ntodos os testes passaram (sem chave, nenhuma chamada real ao Gemini)")
 
 if "--demo" in sys.argv:

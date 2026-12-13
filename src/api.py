@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 warnings.filterwarnings("ignore", category=FutureWarning)
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
-from vitaliza.mensagem import NAO_CONTATAR, SEGMENTOS, gerar_mensagem  # noqa: E402
+from vitaliza.mensagem import NAO_CONTATAR, SEGMENTOS, gerar_mensagem, gerar_mensagem_caminho_a  # noqa: E402
 from vitaliza.model import principais_motivos  # noqa: E402
 
 ARQUIVO_MODELO = RAIZ / "saidas" / "modelo" / "logistica_enxuta.joblib"
@@ -136,10 +136,15 @@ def saude():
 @app.post("/prever", dependencies=[Depends(conferir_senha)])
 def prever(a: Assinante):
     if a.renovacao_desligada == "sim":
-        return {"caminho": "A", "acao": "Caminho A: oferta na hora da cobrança",
-                "probabilidade_saida_60d": None, "faixa_de_risco": None, "principais_motivos": [],
-                "observacao": "desligou a renovação: já decidiu sair; o modelo não é usado",
-                "mensagem": None, "mensagem_origem": None, "canal_sugerido": None}
+        r = {"caminho": "A", "segmento": a.segmento, "acao": "Caminho A: oferta na hora da cobrança",
+             "probabilidade_saida_60d": None, "faixa_de_risco": None, "principais_motivos": [],
+             "observacao": "desligou a renovação: já decidiu sair; o modelo não é usado"}
+        if a.segmento == NAO_CONTATAR:
+            return {**r, "mensagem": None, "mensagem_origem": None, "canal_sugerido": None,
+                    "observacao": r["observacao"] + "; não contatar: no segmento \"Sem treino no trimestre\" o "
+                                  "contato aumentou o desligamento da renovação na campanha de agosto (decisoes.md, 09/12)"}
+        texto, origem, canal = gerar_mensagem_caminho_a(a.segmento, a.plano)
+        return {**r, "mensagem": texto, "mensagem_origem": origem, "canal_sugerido": canal}
     x = a.linha()
     p = float(MODELO.predict_proba(x)[0, 1])
     faixa = next(nome for limite, nome in FAIXAS if p >= limite)
@@ -155,5 +160,5 @@ def prever(a: Assinante):
         return {**r, "mensagem": None, "mensagem_origem": None, "canal_sugerido": None,
                 "observacao": "risco baixo: sem contato (corte de 13/12, docs/modelo.md seção 10); "
                               "contatar quem não ia sair só gasta e pode incomodar"}
-    texto, origem, canal = gerar_mensagem(a.segmento, faixa, chaves, a.plano)
+    texto, origem, canal = gerar_mensagem(a.segmento, faixa, chaves, a.plano, p)
     return {**r, "mensagem": texto, "mensagem_origem": origem, "canal_sugerido": canal}

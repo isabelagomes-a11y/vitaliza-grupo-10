@@ -42,7 +42,8 @@ repositório; nos notebooks mudam só os ids das células e os horários de exec
 ## Como rodar a API (modelo de churn)
 
 A API recebe os dados de um assinante e responde a chance de ele sair nos próximos 60 dias, a faixa de risco e
-os principais motivos. Quem desligou a renovação automática recebe "Caminho A: oferta na hora da cobrança".
+os principais motivos. Quem desligou a renovação automática recebe "Caminho A: oferta na hora da cobrança", sem
+score, com a mensagem da oferta do plano (mensal: 30% de desconto por 3 meses; anual: 1 mês grátis no fim do plano).
 
 1. **Instalar** (uma vez): `python -m venv .venv` e `.venv\Scripts\python -m pip install -r requirements.txt`.
 2. **O modelo já vem pronto** em `saidas/modelo/logistica_enxuta.joblib`: a API não precisa dos dados. Só para
@@ -69,7 +70,9 @@ identifique a pessoa. Quem é do segmento "Sem treino no trimestre" não recebe 
 
 As faixas de risco (baixo < 0,10 ≤ médio < 0,20 ≤ alto; `FAIXAS` em `src/api.py`) vêm do corte de 13/12,
 em `docs/modelo.md`, seção 10 ("O ponto de corte"): alto vai para o WhatsApp (CS só a partir de 0,70), médio
-recebe low-touch (notificação ou e-mail) e baixo não é contatado. Para testar sem ligar o servidor:
+recebe e-mail se o motivo for a carência e notificação no app nos outros casos, e baixo não é contatado. O canal
+muda o tom e o tamanho da mensagem. O limite de 1.500 WhatsApp e 300 CS por mês vale para a lista do mês, não para
+cada chamada da API. Para testar sem ligar o servidor:
 `.venv\Scripts\python src\testar_api.py`. Detalhes do modelo em `docs/modelo.md`.
 
 ## Entrega final (revisão da semana 5)

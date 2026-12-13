@@ -219,6 +219,22 @@ CS só a partir de 0,70, como teste com grupo de controle); de 0,10 a 0,20 → l
 abaixo de 0,10 → nenhum contato. "Sem treino no trimestre" nunca é contatado (`decisoes.md`, 09/12;
 `docs/caracterizacao.md`, seção 5). A API usa esses limites (`FAIXAS` em `src/api.py`).
 
+**Canal que a API devolve (`canal_sugerido`, `src/vitaliza/mensagem.py`):** alto (≥ 0,20) → WhatsApp; alto a partir
+de 0,70 → atendimento humano (CS); médio → e-mail quando o motivo principal é a carência (a cobrança falhou e o
+e-mail leva o link para atualizar o pagamento), senão notificação no app; baixo → nenhum canal e nenhuma mensagem.
+O canal entra no briefing da mensagem e muda o tom e o comprimento: WhatsApp curto e pessoal (até 2 frases), CS como
+roteiro de abertura, e-mail até 3 frases, notificação em 1 frase. **A capacidade é da lista do mês, não da chamada:**
+a API avalia um assinante por vez e não sabe quantos já foram chamados no mês. O limite de 1.500 WhatsApp e 300 CS
+por mês é aplicado na lista mensal (do maior score para o menor; quem não cabe no WhatsApp desce para low-touch,
+como na tabela da seção 11). Por isso uma chamada com score 0,21 sempre devolve WhatsApp, mesmo que essa pessoa
+fique fora das 1.500 vagas no mês.
+
+**Caminho A na API:** quem desligou a renovação (`renovacao_desligada="sim"`) continua sem score, mas recebe a
+mensagem da oferta do plano dele, com o mesmo briefing de 7 campos e pelo WhatsApp: mensal, 30% de desconto por 3
+meses; anual, 1 mês grátis no fim do plano (enunciado, seção 03; `docs/negocios.md`, seções 2.3 e 3). O prompt proíbe
+mudar o valor, inventar prazo de validade ou somar outra condição. Sem chave ou com erro, vem o texto de reserva da
+oferta. "Sem treino no trimestre" não recebe mensagem também no Caminho A.
+
 Fonte: `src/build_corte.py`; `corte_tabela_por_limite.csv`, `corte_curva_precisao_recall.csv`, `corte_matriz_confusao_metricas.csv`, `corte_maximin_laplace_maximax.csv`.
 
 ![O corte](../saidas/graficos_modelo/corte.png)
@@ -455,11 +471,12 @@ não um número fixo. No risco baixo os motivos aparecem, mas não geram contato
   isotônica numa foto mais recente) antes de usá-la como taxa esperada no ROI.
 - O uplift de cada canal é hipótese, não medida (três cenários, seção 10); o CS a partir de 0,70 entra como teste
   com grupo de controle para medi-lo.
-- A mensagem do `/prever` é gerada pelo Gemini (`gemini-3.8-flash`, plano gratuito; `src/vitaliza/mensagem.py`;
+- A mensagem do `/prever` é gerada pelo Gemini (`gemini-3.5-flash-lite`, plano gratuito; `src/vitaliza/mensagem.py`;
   briefing de 7 campos da Aula 8). No plano gratuito o Google pode usar o que for enviado: só vão segmento, faixa,
-  motivos de ação, plano e canal. Sem chave, com erro ou limite estourado, vem um texto pronto pelo motivo principal;
-  até 13/12 não houve chamada real, então o texto gerado ainda não foi revisado. "Sem treino no trimestre" não
-  recebe mensagem.
+  motivos de ação, plano e canal. Sem chave, com erro ou limite estourado, vem um texto pronto pelo motivo principal.
+  Em 13/12 houve uma chamada real, para o Cliente A da seção 12 (`saidas/negocios/mensagem_cliente_a.json`, com
+  entrada, prompt e resposta); as outras mensagens geradas ainda não foram revisadas por uma pessoa. "Sem treino no
+  trimestre" não recebe mensagem.
 
 ## Como refazer
 

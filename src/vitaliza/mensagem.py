@@ -50,8 +50,28 @@ PADRAO = {
 ORIGEM_GENAI, ORIGEM_PADRAO = "genai (Gemini)", "padrão (sem GenAI)"
 
 
-def canal_sugerido(motivos):
-    return "e-mail" if "carencia_60d" in motivos else "notificação no app"
+# Canal pela faixa (corte de 13/12, docs/modelo.md seção 10; docs/negocios.md seção 7). A capacidade de cada canal
+# (até 1.500 por mês no WhatsApp, 300 no CS) é aplicada na lista do mês, não em cada chamada da API.
+LIMITE_CS = 0.70  # atendimento humano só a partir de 0,70, como teste
+WHATSAPP, CS, EMAIL, NOTIFICACAO = "WhatsApp", "atendimento humano (CS)", "e-mail", "notificação no app"
+
+
+def canal_sugerido(faixa, motivos, prob=None):
+    """alto (>= 0,20) → WhatsApp; alto >= 0,70 → CS; médio → e-mail se for carência, senão notificação; baixo → nenhum."""
+    if faixa == "alto":
+        return CS if prob is not None and prob >= LIMITE_CS else WHATSAPP
+    if faixa == "médio":
+        return EMAIL if "carencia_60d" in motivos else NOTIFICACAO
+    return None
+
+
+# o canal muda o tom e o comprimento (campos 4 e 6 do briefing)
+ESTILO_CANAL = {
+    WHATSAPP: ("pessoal e direto, como uma conversa", "no máximo 2 frases curtas, sem assunto nem assinatura"),
+    CS: ("acolhedor; é o roteiro de abertura que a pessoa do atendimento vai usar", "no máximo 3 frases"),
+    EMAIL: ("próximo e claro", "no máximo 3 frases curtas, sem linha de assunto"),
+    NOTIFICACAO: ("leve e positivo", "1 frase de até 120 caracteres"),
+}
 
 
 def mensagem_padrao(motivos):
@@ -60,17 +80,46 @@ def mensagem_padrao(motivos):
 
 def montar_prompt(segmento, faixa, motivos, plano, canal):
     motivos_txt = "; ".join(MOTIVO_TEXTO[m] for m in motivos) or "nenhum sinal específico"
+    tom, comprimento = ESTILO_CANAL.get(canal, ESTILO_CANAL[EMAIL])
     return f"""Escreva uma mensagem de retenção para um assinante da Vitaliza, um app de assinatura para quem treina.
 
 1. Persona: assinante do segmento "{segmento or 'não informado'}" ({PERSONA.get(segmento, PERSONA[None])}).
 2. Dados de entrada: risco de cancelar {faixa}; plano {plano}; sinais recentes: {motivos_txt}.
 3. Objetivo: que a pessoa volte a usar o app e continue assinando, agindo sobre o sinal principal.
-4. Tom: próximo, positivo e respeitoso, como um treinador que incentiva.
+4. Tom: próximo, positivo e respeitoso, como um treinador que incentiva; {tom}.
 5. Canal: {canal}.
-6. Comprimento: no máximo 3 frases curtas.
+6. Comprimento: {comprimento}.
 7. Restrições: português do Brasil; não cite score, probabilidade, risco nem que a pessoa pode cancelar; não use
    nem suponha dado de saúde (lesão, doença, peso); não prometa desconto, brinde ou condição que não foi dada;
    sem tom de culpa ou cobrança pessoal; sem nome da pessoa nem placeholders.
+
+Responda só com o texto da mensagem."""
+
+
+# Caminho A: quem desligou a renovação recebe a oferta do plano dele (enunciado, seção 03; docs/negocios.md, 2.3 e 3).
+# Sem score. É o único lugar do plano com desconto. Canal: WhatsApp.
+OFERTA = {"mensal": "30% de desconto por 3 meses", "anual": "1 mês grátis no fim do plano"}
+PADRAO_CAMINHO_A = {
+    "mensal": "Vimos que sua renovação está desligada. Se quiser continuar treinando com a gente, liberamos 30% de "
+              "desconto por 3 meses: é só religar a renovação no app.",
+    "anual": "Vimos que sua renovação está desligada. Se quiser continuar treinando com a gente, liberamos 1 mês "
+             "grátis no fim do seu plano: é só religar a renovação no app.",
+}
+
+
+def montar_prompt_caminho_a(segmento, plano):
+    tom, comprimento = ESTILO_CANAL[WHATSAPP]
+    return f"""Escreva uma mensagem para um assinante da Vitaliza, um app de assinatura para quem treina, que desligou a renovação automática.
+
+1. Persona: assinante do segmento "{segmento or 'não informado'}" ({PERSONA.get(segmento, PERSONA[None])}).
+2. Dados de entrada: plano {plano}; desligou a renovação automática; oferta para o plano dele: {OFERTA[plano]}.
+3. Objetivo: que a pessoa religue a renovação automática no app, aproveitando a oferta, antes da próxima cobrança.
+4. Tom: próximo, positivo e respeitoso, sem pressão; {tom}.
+5. Canal: {WHATSAPP}.
+6. Comprimento: {comprimento}.
+7. Restrições: português do Brasil; cite só esta oferta ({OFERTA[plano]}), sem mudar o valor, sem prazo de validade
+   inventado e sem outro desconto, brinde ou condição; não cite score, probabilidade nem risco; não use nem suponha dado
+   de saúde; sem tom de culpa nem de cobrança; sem nome da pessoa nem placeholders.
 
 Responda só com o texto da mensagem."""
 
@@ -81,22 +130,32 @@ def _cliente():
         timeout=TEMPO_LIMITE_MS, retry_options=types.HttpRetryOptions(attempts=1)))
 
 
-def gerar_mensagem(segmento, faixa, motivos, plano):
-    """Devolve (mensagem, origem, canal). Nunca levanta exceção."""
-    canal = canal_sugerido(motivos)
+def _chamar_gemini(prompt):
+    """Texto do Gemini ou None (sem chave, erro, limite do plano, tempo esgotado, bloqueio). Nunca levanta exceção."""
     try:
         cliente = _cliente()  # guardar o cliente: criado e descartado na mesma linha, ele fecha antes de enviar
-        resp = cliente.models.generate_content(
-            model=MODELO_GENAI,
-            contents=montar_prompt(segmento, faixa, motivos, plano, canal),
-        )
+        resp = cliente.models.generate_content(model=MODELO_GENAI, contents=prompt)
         bloqueada = resp.prompt_feedback is not None and resp.prompt_feedback.block_reason is not None
         fim = resp.candidates[0].finish_reason if resp.candidates else None
         texto = (resp.text or "").strip() if not bloqueada else ""
         if bloqueada or fim not in (None, types.FinishReason.STOP) or not texto:
-            return mensagem_padrao(motivos), ORIGEM_PADRAO, canal
-        return texto, ORIGEM_GENAI, canal
+            print(f"[mensagem] reserva usada: resposta bloqueada ou incompleta ({fim})", file=sys.stderr)
+            return None
+        return texto
     except Exception as e:  # noqa: BLE001 - chave inválida, limite do plano (429), Google fora do ar (503),
         # sem GEMINI_API_KEY, sem rede ou tempo esgotado: a API não pode quebrar; o motivo aparece no terminal
         print(f"[mensagem] reserva usada: {type(e).__name__}: {str(e)[:150]}", file=sys.stderr)
-    return mensagem_padrao(motivos), ORIGEM_PADRAO, canal
+        return None
+
+
+def gerar_mensagem(segmento, faixa, motivos, plano, prob=None):
+    """Caminho B. Devolve (mensagem, origem, canal). Nunca levanta exceção."""
+    canal = canal_sugerido(faixa, motivos, prob)
+    texto = _chamar_gemini(montar_prompt(segmento, faixa, motivos, plano, canal))
+    return (texto, ORIGEM_GENAI, canal) if texto else (mensagem_padrao(motivos), ORIGEM_PADRAO, canal)
+
+
+def gerar_mensagem_caminho_a(segmento, plano):
+    """Caminho A (renovação desligada): oferta do plano, pelo WhatsApp. Devolve (mensagem, origem, canal)."""
+    texto = _chamar_gemini(montar_prompt_caminho_a(segmento, plano))
+    return (texto, ORIGEM_GENAI, WHATSAPP) if texto else (PADRAO_CAMINHO_A[plano], ORIGEM_PADRAO, WHATSAPP)
