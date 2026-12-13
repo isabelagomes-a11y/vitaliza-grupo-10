@@ -26,6 +26,7 @@ f_txt = wb.add_format({"text_wrap": True, "valign": "top", "font_color": "#66666
 f_lbl = wb.add_format({"valign": "top"})
 f_bold = wb.add_format({"bold": True})
 ent = {"rs": wb.add_format({"font_color": "#0000FF", "num_format": "R$ #,##0.00"}),
+       "usd": wb.add_format({"font_color": "#0000FF", "num_format": "\"US$\" #,##0.00"}),
        "pct": wb.add_format({"font_color": "#0000FF", "num_format": "0.0%"}),
        "n": wb.add_format({"font_color": "#0000FF", "num_format": "#,##0"})}
 calc = {"rs": wb.add_format({"num_format": "R$ #,##0;[Red]-R$ #,##0"}),
@@ -54,6 +55,11 @@ linhas = [
     ("cap_wa", "Teto do WhatsApp por mês", P["capacidade"]["whatsapp"], "n", "Enunciado, canais"),
     ("custo_lt", "Low-touch: e-mail ou push (R$)", P["custo"]["low_touch"], "rs", "Enunciado: e-mail R$ 0,01; push sem custo (1 por semana)"),
     ("custo_genai", "GenAI por mensagem (R$)", P["custo_genai_msg"], "rs", "Gemini, plano gratuito (decisoes.md, 13/12). Se passar ao pago, pôr o preço da tabela do Google"),
+    ("preco_in", "Gemini pago: US$ por 1 milhão de tokens de entrada", N["genai_pago"]["preco_usd_por_milhao"]["entrada"], "usd", "gemini-3.5-flash-lite, aba Standard: aistudio.google.com/docs/pricing, consultada em 13/12/2026"),
+    ("preco_out", "Gemini pago: US$ por 1 milhão de tokens de saída", N["genai_pago"]["preco_usd_por_milhao"]["saida"], "usd", "idem (inclui tokens de raciocínio)"),
+    ("tok_in", "Tokens de entrada por mensagem", N["genai_pago"]["tokens_entrada"], "n", f"Prompt real do Cliente A: {N['genai_pago']['caracteres_prompt']} caracteres ÷ 4 (saidas/negocios/mensagem_cliente_a.json)"),
+    ("tok_out", "Tokens de saída por mensagem", N["genai_pago"]["tokens_saida"], "n", f"Resposta real do Gemini: {N['genai_pago']['caracteres_resposta']} caracteres ÷ 4"),
+    ("cambio", "Câmbio (R$ por US$)", N["genai_pago"]["cambio"], "rs", "Premissa do grupo; trocar pela cotação do dia"),
     ("custo_fixo_b", "Custo fixo do Caminho B por mês (R$)", 0, "rs", "Cenário do grupo: R$ 0 (modelo, API e Gemini já existem e não têm custo mensal). Troque para testar"),
     ("custo_fixo_guia", "Sensibilidade: custo fixo do B no guia do professor (R$)", P["custo_fixo_b_guia"], "rs", "Guia do Artefato 2: R$ 18 mil/mês de infraestrutura + 1 engenheiro (~R$ 240 mil/ano ÷ 12). Não existe no nosso case"),
     ("teto_crm", "Orçamento de CRM por mês (R$)", P["teto_crm"], "rs", "Enunciado: inclui descontos e GenAI"),
@@ -161,7 +167,31 @@ w2.write(rs_ + 2, 4, "líquido total − custo fixo do guia", f_txt)
 w2.write(rs_ + 3, 0, "Caminho B: uplift médio para empatar com o custo do guia", f_lbl)
 w2.write_formula(rs_ + 3, 1, "=(cont_cs*custo_cs+cont_wa*custo_wa+cont_lt*custo_lt+custo_fixo_guia)/((cont_cs*prec_cs+cont_wa*prec_wa+cont_lt*prec_lt)*valor_retido)", calc["pct"])
 w2.write(rs_ + 3, 4, "(contatos + custo fixo) ÷ (quem ia sair entre os contatados × R$ 89,16)", f_txt)
-r = rs_ + 4 - 9
+w2.write(rs_ + 4, 0, "GenAI no plano pago (R$ por mês)", f_lbl)
+w2.write_formula(rs_ + 4, 2, "=(cont_cs+cont_wa+cont_lt+wa_a)*(tok_in*preco_in+tok_out*preco_out)/1000000*cambio", calc["rs2"])
+w2.write(rs_ + 4, 4, "mensagens × (tokens × preço) × câmbio; no piloto, plano gratuito (R$ 0). A API roda no computador: servidor R$ 0 no piloto; escalar está nos R$ 38 mil", f_txt)
+rk = rs_ + 6
+w2.write(rk, 0, "KPIs (valor esperado no cenário base)", f_cab); w2.write_row(rk, 1, ["Caminho A", "Caminho B", "Total", "Fórmula"], f_cab)
+kpis = [
+    ("Retenção em 60 dias sem ação", "=1-(alvo_a_m*saida_a_m+alvo_a_a*saida_a_a)/(alvo_a_m+alvo_a_a)",
+     "=1-(cont_cs*prec_cs+cont_wa*prec_wa+cont_lt*prec_lt)/(cont_cs+cont_wa+cont_lt)", None, "pct", "1 − quem ia sair ÷ tratados"),
+    ("Retenção em 60 dias com a ação", "=1-((alvo_a_m*saida_a_m+alvo_a_a*saida_a_a)-C8)/(alvo_a_m+alvo_a_a)",
+     "=1-((cont_cs*prec_cs+cont_wa*prec_wa+cont_lt*prec_lt)-C4)/(cont_cs+cont_wa+cont_lt)", None, "pct", "1 − (quem ia sair − saídas evitadas) ÷ tratados"),
+    ("Custo por saída evitada (R$)", "=(C10+C11)/C8", "=C6/C4", "=C14/(C4+C8)", "rs2", "custo ÷ saídas evitadas (comparar com R$ 89,16 retidos e o CAC de R$ 118)"),
+    ("Líquido por mês (R$)", "=C12", "=C7", "=C16", "rs", "valor retido − custo"),
+]
+for i, (rot, fa, fb, ft, fmt, expl) in enumerate(kpis):
+    w2.write(rk + 1 + i, 0, rot, f_lbl)
+    for j, f in enumerate([fa, fb, ft]):
+        if f:
+            w2.write_formula(rk + 1 + i, 1 + j, f, calc[fmt])
+    w2.write(rk + 1 + i, 4, expl, f_txt)
+w2.write(rk + 5, 0, "Uplift contra o controle (premissa do base)", f_lbl)
+w2.write_formula(rk + 5, 1, f"=Premissas!C{LIN_UP['a']}", calc["pct"]); w2.write_formula(rk + 5, 2, f"=Premissas!C{LIN_UP['wa']}", calc["pct"])
+w2.write(rk + 5, 4, "(saída do controle − saída do tratado) ÷ saída do controle; controle sorteado de 20% no A e 10% no B (B: valor do WhatsApp)", f_txt)
+w2.write(rk + 6, 0, "Payback", f_lbl); w2.write_string(rk + 6, 3, "1º mês", f_lbl)
+w2.write(rk + 6, 4, "sem investimento inicial: modelo, API e GenAI já existem", f_txt)
+r = rk + 8 - 9
 w2.write(r + 9, 0, "Fonte de cada premissa: aba Premissas. Números de origem: saidas/negocios/numeros_negocios.json "
          "(src/entrega/dados_negocios.py) e saidas/graficos_modelo/corte.json.", f_txt)
 wb.close()

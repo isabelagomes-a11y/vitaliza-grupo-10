@@ -168,9 +168,16 @@ Por cenário (só o uplift muda; `Vitaliza_G10_ROI.xlsx`, aba ROI):
 - **Caminho A:** recuperadas = alvo do mês × saída sem ação (98,7% no mensal; 96,2% no anual) × uplift. O custo da
   oferta conta quem volta **e** quem ficaria de qualquer jeito (conservador: supõe que todos aceitam), mais WhatsApp
   e e-mail.
-- **GenAI:** R$ 0 (Gemini, plano gratuito). São 4.976 mensagens por mês. Se o volume passar do limite gratuito, a API
-  usa o texto de reserva. Se o grupo passar ao plano pago, a célula "GenAI por mensagem" recebe o preço da tabela do
-  Google.
+- **GenAI:** R$ 0 no piloto (Gemini, plano gratuito; 4.976 mensagens por mês: 300 do Caminho A + 34 CS + 1.200
+  WhatsApp + 3.442 low-touch). **No plano pago**, o `gemini-3.5-flash-lite` custa US$ 0,30 por milhão de tokens de
+  entrada e US$ 2,50 por milhão de saída (aba Standard de https://aistudio.google.com/docs/pricing, para onde
+  ai.google.dev/gemini-api/docs/pricing redireciona; consultada em 13/12/2026). Medimos o prompt e a resposta reais do
+  Cliente A (`saidas/negocios/mensagem_cliente_a.json`): 952 e 149 caracteres, cerca de 238 e 38 tokens (4 caracteres
+  por token). Isso dá US$ 0,000166 por mensagem, US$ 0,83 por mês e **R$ 4,55 por mês** com o câmbio de R$ 5,50 (premissa
+  do grupo), ou 0,2% do custo do cenário base. O ROI não muda. Se o volume passar do limite gratuito, a API usa o texto
+  de reserva até o plano pago entrar.
+- **Infraestrutura:** no piloto, a API roda no computador do grupo, com custo de servidor zero. O custo de escalar
+  (servidor e engenheiro) já está na sensibilidade dos R$ 38 mil por mês abaixo.
 - **Nunca 100% de conversão.** O uplift é uma hipótese em três cenários:
 
 | Uplift (premissa) | pessimista | base | otimista |
@@ -201,6 +208,19 @@ Por cenário (só o uplift muda; `Vitaliza_G10_ROI.xlsx`, aba ROI):
   WhatsApp e a precisão.
 
 ---
+
+## 4.1 KPIs de acompanhamento
+
+Valores esperados no cenário base (`numeros_negocios.json`, chave `kpis`; aba ROI da planilha). O grupo de controle é
+sorteado: 20% no Caminho A e 10% no Caminho B.
+
+| KPI | Definição | Fórmula | Fonte do dado | Esperado (base) | Frequência |
+| --- | --- | --- | --- | --- | --- |
+| Retenção em 60 dias, por caminho e segmento | Parte dos tratados que continua assinante 60 dias depois do contato | 1 − saídas em 60 dias ÷ tratados | `eventos_assinatura` (assinatura ativa), lista do mês com caminho e segmento | A: 3,1% sem ação → 12,8% com a oferta. B (contatados): 86,5% → 87,0%. Linha de base da saída em 60 dias por segmento: Rua · constante 7,5%, Vídeo · constante 8,8%, Chegando 11,3%, Rua · quase parou 15,9% | mensal |
+| Uplift contra o controle | Quanto o contato reduz a saída, comparado com quem não recebeu nada | (saída do controle − saída do tratado) ÷ saída do controle | Grupos tratado e controle do mês, mesmo segmento e plano | A: 10%. B: 6% no WhatsApp, 1% no low-touch, 20% no CS. Equilíbrio: 2,1% (A) e 2,0% (B) | mensal; primeira leitura do A na semana 10, do B no mês 6 |
+| Custo por saída evitada | Quanto custa cada assinante que fica por causa da ação | custo do mês ÷ saídas evitadas | Planilha do ROI (custo) e uplift medido (evitadas) | cerca de R$ 43 no total (A R$ 40,82; B R$ 45,44), contra R$ 89,16 de valor retido e R$ 118 de CAC | mensal |
+| Payback | Em quantos meses o valor retido cobre o custo | meses até o líquido acumulado ≥ investimento inicial | Planilha do ROI | 1º mês: não há investimento inicial (o modelo, a API e a GenAI já existem) | trimestral |
+| Líquido por mês | O que sobra depois de pagar contatos, ofertas e GenAI | valor retido − custo | Planilha do ROI, com o uplift medido no lugar da premissa | R$ 2.489 (A R$ 1.405; B R$ 1.084) | mensal |
 
 ## 5. LGPD
 

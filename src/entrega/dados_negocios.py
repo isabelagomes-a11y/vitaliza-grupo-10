@@ -52,6 +52,13 @@ TETO_CRM = 40_000
 # Sensibilidade (não entra no plano): o guia do professor cita R$ 18 mil/mês de infraestrutura + 1 engenheiro
 # (~R$ 240 mil/ano) para o Caminho B. No nosso case esse custo não existe (modelo, API e Gemini custam R$ 0).
 CUSTO_FIXO_B_GUIA = 18_000 + 240_000 / 12      # R$ 38 mil por mês
+# GenAI no plano pago (sensibilidade): preço oficial do gemini-3.5-flash-lite, aba Standard, por 1 milhão de tokens,
+# em https://aistudio.google.com/docs/pricing (redirecionada de ai.google.dev/gemini-api/docs/pricing), consultada em
+# 13/12/2026. Tokens: ~4 caracteres por token (regra da documentação do Gemini), medidos no prompt e na resposta reais
+# do Cliente A (saidas/negocios/mensagem_cliente_a.json). Câmbio: premissa do grupo.
+PRECO_GEMINI_USD = {"entrada": 0.30, "saida": 2.50}
+CARACTERES_POR_TOKEN = 4
+CAMBIO = 5.50                                  # R$ por US$, premissa do grupo (trocar pela cotação do dia)
 CUSTO_GENAI_MSG = 0.0                # Gemini, plano gratuito (decisoes.md, 13/12); premissa trocável na planilha
 LIMITE_CS, LIMITE_ALTO, LIMITE_MEDIO = 0.70, 0.20, 0.10   # corte de Tecnologia (corte.json)
 # Uplift do Caminho B: os mesmos três cenários do corte (build_corte.py, UPLIFT), para os números baterem
@@ -66,7 +73,7 @@ CANAIS = ["cs", "whatsapp", "low_touch"]
 
 N = {"premissas": dict(preco_mensal=PRECO_MENSAL, liquido_loja=LIQUIDO_LOJA, custo_servir=CUSTO_SERVIR,
                        margem_mes=MARGEM_MES, meses=MESES, valor_retido=VALOR_RETIDO, cac=CAC, oferta=OFERTA,
-                       custo=CUSTO, capacidade=CAPACIDADE, teto_crm=TETO_CRM, custo_fixo_b_guia=CUSTO_FIXO_B_GUIA, custo_genai_msg=CUSTO_GENAI_MSG,
+                       custo=CUSTO, capacidade=CAPACIDADE, teto_crm=TETO_CRM, custo_fixo_b_guia=CUSTO_FIXO_B_GUIA, custo_genai_msg=CUSTO_GENAI_MSG, cambio=CAMBIO,
                        limites=dict(cs=LIMITE_CS, alto=LIMITE_ALTO, medio=LIMITE_MEDIO),
                        uplift_b=UPLIFT_B, uplift_a=UPLIFT_A, controle_a=CONTROLE_A, controle_b=CONTROLE_B)}
 CONF = []
@@ -299,6 +306,30 @@ N["sensibilidade_fixo_b"] = dict(
     uplift_medio_equilibrio=round((custo_B + CUSTO_FIXO_B_GUIA) / (saem_tot_B * VALOR_RETIDO), 4),
     multiplo_do_base=round((custo_B + CUSTO_FIXO_B_GUIA) / (roi["base"]["B"]["valor"]), 1))
 print("sensibilidade (custo fixo do B do guia):", N["sensibilidade_fixo_b"])
+MSG_A = json.loads((OUT / "mensagem_cliente_a.json").read_text(encoding="utf-8"))
+tok_in = math.ceil(len(MSG_A["prompt_enviado_ao_gemini"]) / CARACTERES_POR_TOKEN)
+tok_out = math.ceil(len(MSG_A["saida_prever"]["mensagem"]) / CARACTERES_POR_TOKEN)
+usd_msg = (tok_in * PRECO_GEMINI_USD["entrada"] + tok_out * PRECO_GEMINI_USD["saida"]) / 1e6
+N["genai_pago"] = dict(preco_usd_por_milhao=PRECO_GEMINI_USD, fonte="https://aistudio.google.com/docs/pricing (Standard), consultada em 13/12/2026",
+                       caracteres_prompt=len(MSG_A["prompt_enviado_ao_gemini"]), caracteres_resposta=len(MSG_A["saida_prever"]["mensagem"]),
+                       tokens_entrada=tok_in, tokens_saida=tok_out, cambio=CAMBIO, mensagens_mes=msgs,
+                       usd_por_mensagem=round(usd_msg, 6), usd_mes=round(usd_msg * msgs, 2), reais_mes=round(usd_msg * msgs * CAMBIO, 2),
+                       pct_do_custo_base=round(usd_msg * msgs * CAMBIO / roi["base"]["total"]["custo"], 4))
+print("GenAI no plano pago:", N["genai_pago"])
+
+# KPIs de acompanhamento (valores esperados no cenário base, todos derivados dos números acima)
+rb, ra, rt = roi["base"]["B"], roi["base"]["A"], roi["base"]["total"]
+pA = (saida_A["mensal"] * por_mes["mensal"] + saida_A["anual"] * por_mes["anual"]) / sum(por_mes.values())
+alvo_A = sum(por_mes.values()); cont_tot_B = sum(cont_B.values())
+N["kpis"] = dict(
+    retencao_60d=dict(A_sem_acao=round(1 - pA, 4), A_com_acao=round(1 - pA * (1 - UPLIFT_A["base"]), 4),
+                      B_sem_acao=round(1 - saem_tot_B / cont_tot_B, 4), B_com_acao=round(1 - (saem_tot_B - rb["evitadas"]) / cont_tot_B, 4),
+                      linha_base_segmento=car["saida_60d_pct"]["total"]),
+    uplift_base=dict(A=UPLIFT_A["base"], **{f"B_{c}": UPLIFT_B["base"][c] for c in CANAIS}),
+    custo_por_saida_evitada=dict(A=round(ra["custo"] / ra["evitadas"], 2), B=round(rb["custo"] / rb["evitadas"], 2),
+                                 total=round(rt["custo"] / rt["evitadas"], 2), valor_retido=VALOR_RETIDO, cac=CAC),
+    payback_meses=1, liquido_mes=dict(A=ra["liquido"], B=rb["liquido"], total=rt["liquido"]))
+print("KPIs:", N["kpis"])
 N["custos"] = dict(mensagens_genai_mes=msgs, custo_genai=custo_genai,
                    cupom_b_para_todos_whatsapp=round(cont_B["whatsapp"] * (1 - prec["whatsapp"]) * OFERTA["mensal"], 0))
 print(N["equilibrio"]); print(N["custos"])

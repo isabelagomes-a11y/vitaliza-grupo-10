@@ -135,6 +135,7 @@ def grafico_roi():
 def main():
     D, A, B, R, E, T = N["diagnostico"], N["caminho_a"], N["caminho_b"], N["roi"], N["equilibrio"], N["teste"]
     P, SD, SF = N["premissas"], N["sleeping_dogs"], N["sensibilidade_fixo_b"]
+    G, K = N["genai_pago"], N["kpis"]
     seg = {s["segmento"]: s for s in N["segmentos"]}
     base = R["base"]["total"]
     cupom = [-c["efeito_pp"] for c in N["campanha_mensal"] if c["tratamento"] == "cupom"]
@@ -307,7 +308,9 @@ def main():
         f"Valor retido: R$ {br(P['valor_retido'], 2)} = 3 × (R$ {br(P['liquido_loja'], 2)} − R$ {br(P['custo_servir'], 2)}).",
         f"Uplift B (WhatsApp): {pc(P['uplift_b']['pessimista']['whatsapp'])} · {pc(P['uplift_b']['base']['whatsapp'])} · {pc(P['uplift_b']['otimista']['whatsapp'])}.",
         f"Uplift A: {pc(P['uplift_a']['pessimista'])} · {pc(P['uplift_a']['base'])} · {pc(P['uplift_a']['otimista'])}.",
-        "GenAI: R$ 0 (Gemini, plano gratuito).",
+        f"GenAI: R$ 0 no piloto (plano gratuito); no pago, R$ {br(G['reais_mes'], 2)} por mês "
+        f"({inteiro(G['mensagens_mes'])} mensagens; US$ {br(G['preco_usd_por_milhao']['entrada'], 2)} e "
+        f"{br(G['preco_usd_por_milhao']['saida'], 2)} por milhão de tokens). API no computador: servidor R$ 0.",
         [("Equilíbrio: ", {"negrito": True}), (f"uplift de {pc(E['uplift_medio_B'], 1)} no B e {pc(E['uplift_A'], 1)} no A.", {})],
         [("Dado nosso: ", {"negrito": True}), (f"em agosto, o cupom cortou de {br(min(cupom), 1)} a {br(max(cupom), 1)} pontos da saída do mensal ({pc(min(rel))} a {pc(max(rel))} de quem sairia).", {})]],
         tam=10.5, espaco=3)
@@ -324,8 +327,13 @@ def main():
           f"{br(100 * MSG['saida_prever']['probabilidade_saida_60d'], 1)}% (31,2% no corte: a API arredonda o % ao ar livre).",
           {"tam": 9.5, "cor": TINTA_2})],
         [("KPIs e reavaliação", {"negrito": True, "tam": 12})],
-        "Churn por segmento · renovações religadas no A contra o controle · uplift contra o controle · custo por mês · "
-        "payback (no 1º mês no cenário base; sem investimento novo). Reavaliação na semana 10 (A) e no mês 6 (B)."],
+        [("Retenção 60 dias: ", {"negrito": True}),
+         (f"A {pc(K['retencao_60d']['A_sem_acao'])} → {pc(K['retencao_60d']['A_com_acao'])}; B {pc(K['retencao_60d']['B_sem_acao'], 1)} → "
+          f"{pc(K['retencao_60d']['B_com_acao'], 1)}.", {})],
+        [("Uplift contra o controle: ", {"negrito": True}), (f"A {pc(K['uplift_base']['A'])}; B {pc(K['uplift_base']['B_whatsapp'])} no WhatsApp.", {})],
+        [("Custo por saída evitada: ", {"negrito": True}), (f"R$ {br(K['custo_por_saida_evitada']['total'], 0)} (retém R$ {br(P['valor_retido'], 0)}).", {})],
+        [("Líquido: ", {"negrito": True}), (f"{rs(K['liquido_mes']['total'])} por mês. ", {}), ("Payback: ", {"negrito": True}), ("1º mês.", {})],
+        "Mensais; reavaliação na semana 10 (A) e no mês 6 (B)."],
         tam=10.5, espaco=4)
 
     # ------------------------------------------------------------------ 6 · riscos

@@ -24,6 +24,7 @@
   "teto_crm": 40000,
   "custo_fixo_b_guia": 38000.0,
   "custo_genai_msg": 0.0,
+  "cambio": 5.5,
   "limites": {
    "cs": 0.7,
    "alto": 0.2,
@@ -494,6 +495,57 @@
   },
   "uplift_medio_equilibrio": 0.6934,
   "multiplo_do_base": 17.7
+ },
+ "genai_pago": {
+  "preco_usd_por_milhao": {
+   "entrada": 0.3,
+   "saida": 2.5
+  },
+  "fonte": "https://aistudio.google.com/docs/pricing (Standard), consultada em 13/12/2026",
+  "caracteres_prompt": 952,
+  "caracteres_resposta": 149,
+  "tokens_entrada": 238,
+  "tokens_saida": 38,
+  "cambio": 5.5,
+  "mensagens_mes": 4976,
+  "usd_por_mensagem": 0.000166,
+  "usd_mes": 0.83,
+  "reais_mes": 4.55,
+  "pct_do_custo_base": 0.002
+ },
+ "kpis": {
+  "retencao_60d": {
+   "A_sem_acao": 0.0313,
+   "A_com_acao": 0.1281,
+   "B_sem_acao": 0.8647,
+   "B_com_acao": 0.87,
+   "linha_base_segmento": {
+    "Rua · constante": 7.5,
+    "Vídeo · constante": 8.8,
+    "Chegando": 11.3,
+    "Rua · quase parou": 15.9,
+    "Sem treino no trimestre": 19.0
+   }
+  },
+  "uplift_base": {
+   "A": 0.1,
+   "B_cs": 0.2,
+   "B_whatsapp": 0.06,
+   "B_low_touch": 0.01
+  },
+  "custo_por_saida_evitada": {
+   "A": 40.82,
+   "B": 45.44,
+   "total": 42.95,
+   "valor_retido": 89.16,
+   "cac": 118.0
+  },
+  "payback_meses": 1,
+  "liquido_mes": {
+   "A": 1404.94,
+   "B": 1084.01,
+   "total": 2488.95
+  }
  },
  "custos": {
   "mensagens_genai_mes": 4976,
