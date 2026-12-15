@@ -2,11 +2,19 @@ r"""Planilha do ROI com fórmulas abertas (anexo do board deck): troque uma prem
 
 Uso (na raiz, depois de src/entrega/dados_negocios.py):  .venv\Scripts\python src\entrega\planilha_roi.py
 Grava saidas/negocios/Vitaliza_G10_ROI.xlsx. As premissas (células azuis) vêm de saidas/negocios/numeros_negocios.json;
-todo resultado é fórmula. O Excel recalcula ao abrir; a conta deve dar o mesmo que o JSON (conferido no fim do
-apresentacao_negocios.py pela leitura do Excel, quando houver Excel na máquina).
+todo resultado é fórmula. O XlsxWriter grava as fórmulas com o valor 0, e as prévias (Mac, Drive) mostram esse zero. Por
+isso, no fim, o script abre o arquivo no Excel (Windows), recalcula, salva e confere os valores salvos com o JSON. Sem
+Excel na máquina, ele para com erro: abra o arquivo no Excel, recalcule (Ctrl+Alt+F9), salve e rode com --conferir.
 """
 import json
+import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import zipfile
+from xml.etree import ElementTree
 from pathlib import Path
 
 import xlsxwriter
@@ -18,6 +26,53 @@ from comum import GRUPO  # noqa: E402
 N = json.loads((RAIZ / "saidas" / "negocios" / "numeros_negocios.json").read_text(encoding="utf-8"))
 SAIDA = RAIZ / "saidas" / "negocios" / "Vitaliza_G10_ROI.xlsx"
 P, A, B = N["premissas"], N["caminho_a"], N["caminho_b"]
+
+
+def recalcular_no_excel(arquivo):
+    """Abre uma cópia no Excel, recalcula tudo e salva: as fórmulas ficam, e os valores vão gravados no arquivo."""
+    copia = Path(tempfile.mkdtemp()) / arquivo.name
+    shutil.copy(arquivo, copia)
+    ps = ("$ErrorActionPreference='Stop'; $x = New-Object -ComObject Excel.Application; $x.Visible=$false; $x.DisplayAlerts=$false; "
+          "try { $w=$x.Workbooks.Open($env:ROI_XLSX); $x.CalculateFull(); $w.Save(); $w.Close($true) } finally { $x.Quit() }")
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, env={**os.environ, "ROI_XLSX": str(copia)})
+    shutil.copy(copia, arquivo)
+    shutil.rmtree(copia.parent, ignore_errors=True)
+
+
+def valores_salvos(arquivo):
+    """Lê direto do .xlsx (sem recalcular) o valor salvo de cada fórmula: {(aba, célula): texto}."""
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    out = {}
+    with zipfile.ZipFile(arquivo) as z:
+        for i, aba in enumerate(["Premissas", "ROI"], 1):
+            for c in ElementTree.fromstring(z.read(f"xl/worksheets/sheet{i}.xml")).iterfind(".//m:c", ns):
+                if c.find("m:f", ns) is not None:
+                    v = c.find("m:v", ns)
+                    out[aba, c.get("r")] = None if v is None else v.text
+    return out
+
+
+def conferir(arquivo):
+    v = valores_salvos(arquivo)
+    S = N["sensibilidade_anual"]
+    esperado = {}
+    for col, c in zip("BCD", ["pessimista", "base", "otimista"]):
+        esperado[f"{col}16"] = N["roi"][c]["total"]["liquido"]
+        esperado[f"{col}43"] = S["liquido_A"][c]
+        esperado[f"{col}44"] = S["liquido_total"][c]
+    esperado["B50"] = N["teste"]["por_grupo_A"]
+    for cel, e in esperado.items():
+        salvo = float(v["ROI", cel] or 0)
+        if abs(salvo - e) > 0.02:
+            raise SystemExit(f"valor salvo errado em ROI!{cel}: {salvo} (esperado {e}). Recalcule no Excel e salve.")
+    zeros = [f"{a}!{c}" for (a, c), x in v.items() if x is None or not re.match(r"-?\d", x) or float(x) == 0]
+    print(f"valores salvos no arquivo: {len(v)} fórmulas; líquido base (ROI!C16) = {float(v['ROI', 'C16']):.2f}; "
+          f"com valor zero ou vazio: {zeros}")
+
+
+if "--conferir" in sys.argv:
+    conferir(SAIDA)
+    raise SystemExit
 
 wb = xlsxwriter.Workbook(SAIDA)
 f_tit = wb.add_format({"bold": True, "font_size": 14})
@@ -63,6 +118,10 @@ linhas = [
     ("custo_fixo_b", "Custo fixo do Caminho B por mês (R$)", 0, "rs", "Cenário do grupo: R$ 0 (modelo, API e Gemini já existem e não têm custo mensal). Troque para testar"),
     ("custo_fixo_guia", "Sensibilidade: custo fixo do B no guia do professor (R$)", P["custo_fixo_b_guia"], "rs", "Guia do Artefato 2: R$ 18 mil/mês de infraestrutura + 1 engenheiro (~R$ 240 mil/ano ÷ 12). Não existe no nosso case"),
     ("teto_crm", "Orçamento de CRM por mês (R$)", P["teto_crm"], "rs", "Enunciado: inclui descontos e GenAI"),
+    ("controle_a", "Teste: parte sorteada do Caminho A que não recebe nada", P["controle_a"], "pct", "Decisão de 15/12 (revisão do PR #15): 30%, para ler o A na semana 10. Antes, 20%"),
+    ("controle_b", "Teste: parte sorteada do Caminho B que não recebe nada", P["controle_b"], "pct", "Decisão de 13/12"),
+    ("semanas_teste", "Teste: semanas de controle do A até a leitura", 6, "n", "O A entra no ar na semana 4 e é lido na semana 10"),
+    ("up_anual_sens", "Sensibilidade: uplift da oferta no anual", 0, "pct", "Em agosto, o mês grátis não mudou o desligamento do anual (docs/caracterizacao.md, seção 4)"),
     ("alvo_a_m", "Caminho A: mensais com cobrança no mês", A["por_mes"]["mensal"], "n", f"30/09: {A['alvo_60d_por_plano']['mensal']} em 60 dias ÷ 2 (sem 'Sem treino'); dados_negocios.py, seção 4"),
     ("alvo_a_a", "Caminho A: anuais com renovação no mês", A["por_mes"]["anual"], "n", f"30/09: {A['alvo_60d_por_plano']['anual']} em 60 dias ÷ 2 (sem 'Sem treino'); dados_negocios.py, seção 4"),
     ("saida_a_m", "Caminho A: saída do mensal sem ação", A["validacao"]["saida_mensal"], "pct", "Validação 31/07: desligou a renovação e tem cobrança em 60 dias"),
@@ -188,11 +247,45 @@ for i, (rot, fa, fb, ft, fmt, expl) in enumerate(kpis):
     w2.write(rk + 1 + i, 4, expl, f_txt)
 w2.write(rk + 5, 0, "Uplift contra o controle (premissa do base)", f_lbl)
 w2.write_formula(rk + 5, 1, f"=Premissas!C{LIN_UP['a']}", calc["pct"]); w2.write_formula(rk + 5, 2, f"=Premissas!C{LIN_UP['wa']}", calc["pct"])
-w2.write(rk + 5, 4, "(saída do controle − saída do tratado) ÷ saída do controle; controle sorteado de 20% no A e 10% no B (B: valor do WhatsApp)", f_txt)
+w2.write(rk + 5, 4, "(saída do controle − saída do tratado) ÷ saída do controle; controle sorteado de 30% no A e 10% no B (B: valor do WhatsApp)", f_txt)
 w2.write(rk + 6, 0, "Payback", f_lbl); w2.write_string(rk + 6, 3, "1º mês", f_lbl)
 w2.write(rk + 6, 4, "sem investimento inicial: modelo, API e GenAI já existem", f_txt)
-r = rk + 8 - 9
+# sensibilidade: a oferta do anual não funciona
+ra_ = rk + 8
+w2.write(ra_, 0, "Sensibilidade: a oferta não funciona no anual", f_cab); w2.write_row(ra_, 1, ["pessimista", "base", "otimista", "Fórmula"], f_cab)
+sens = [
+    ("Caminho A: líquido", lambda k: f"=alvo_a_m*saida_a_m*{up('a', k)}*(valor_retido-oferta_mensal)+alvo_a_a*saida_a_a*up_anual_sens*(valor_retido-oferta_anual)-$B$25", "ganho do mensal (e do anual, com o uplift da aba Premissas) − custos que não dependem do uplift (B25)"),
+    ("Plano (A + B): líquido", lambda k: f"={COL[k]}{ra_ + 2}+{COL[k]}7-{COL[k]}13", "A nessa hipótese + líquido do B − GenAI"),
+]
+for i, (rot, form, expl) in enumerate(sens):
+    w2.write(ra_ + 1 + i, 0, rot, f_lbl)
+    for k in range(3):
+        w2.write_formula(ra_ + 1 + i, 1 + k, form(k), calc["rs"])
+    w2.write(ra_ + 1 + i, 4, expl, f_txt)
+um = [
+    ("Parte do valor do A que vem do anual", "=alvo_a_a*saida_a_a/(alvo_a_m*saida_a_m+alvo_a_a*saida_a_a)", "pct", "recuperadas do anual ÷ recuperadas do A (mesmo uplift nos dois planos)"),
+    ("Uplift mínimo do mensal para o A se pagar sozinho", "=B25/(alvo_a_m*saida_a_m*(valor_retido-oferta_mensal))", "pct", "custos fixos do A ÷ ganho do mensal por ponto de uplift"),
+    ("Valor de 1 WhatsApp no A, sem efeito no anual (base)", "=alvo_a_m*saida_a_m*Premissas!C%d*(valor_retido-oferta_mensal)/wa_a" % LIN_UP["a"], "rs2", "comparar com o valor de 1 WhatsApp no B (B24)"),
+]
+for i, (rot, form, fmt, expl) in enumerate(um):
+    w2.write(ra_ + 3 + i, 0, rot, f_lbl); w2.write_formula(ra_ + 3 + i, 1, form, calc[fmt]); w2.write(ra_ + 3 + i, 4, expl, f_txt)
+# teste do A
+rt_ = ra_ + 7
+w2.write(rt_, 0, "Teste do Caminho A (o ROI acima não desconta o controle)", f_cab); w2.write_row(rt_, 1, ["valor", "", "", "Fórmula"], f_cab)
+pa = "(1-B35)"
+teste = [
+    ("Pessoas por grupo para ver o uplift base", f"=ROUNDUP((1.96+0.84)^2*({pa}*B35+{pa}*(1-C{{u}})*(1-{pa}*(1-C{{u}})))/({pa}*C{{u}})^2,0)".replace("C{u}", f"Premissas!C{LIN_UP['a']}"), "n", "duas proporções, 95% e poder de 80%"),
+    ("Pessoas no controle até a leitura", "=ROUNDDOWN((alvo_a_m+alvo_a_a)*controle_a*semanas_teste/(365.25/12/7),0)", "n", "alvo do mês × controle × semanas ÷ 4,35 semanas por mês"),
+    ("Líquido do A durante o teste (base)", "=C12*(1-controle_a)", "rs", "quem está no controle não recebe a oferta e não gera ganho"),
+    ("Líquido do B durante o teste (base)", "=C7*(1-controle_b)", "rs", "idem, com 10% de controle"),
+    ("Plano durante o teste (base)", f"=B{rt_ + 4}+B{rt_ + 5}", "rs", "A + B durante o teste"),
+]
+for i, (rot, form, fmt, expl) in enumerate(teste):
+    w2.write(rt_ + 1 + i, 0, rot, f_lbl); w2.write_formula(rt_ + 1 + i, 1, form, calc[fmt]); w2.write(rt_ + 1 + i, 4, expl, f_txt)
+r = rt_ + 7 - 9
 w2.write(r + 9, 0, "Fonte de cada premissa: aba Premissas. Números de origem: saidas/negocios/numeros_negocios.json "
          "(src/entrega/dados_negocios.py) e saidas/graficos_modelo/corte.json.", f_txt)
 wb.close()
+recalcular_no_excel(SAIDA)
+conferir(SAIDA)
 print("gravado:", SAIDA.relative_to(RAIZ))

@@ -28,7 +28,7 @@ import pandas as pd  # noqa: E402
 from vitaliza.base import load_assinaturas, load_eventos, spells  # noqa: E402
 from vitaliza.base_descritiva import base_descritiva  # noqa: E402
 from vitaliza.features import load_all  # noqa: E402
-from vitaliza.model import ENXUTA, caminho_a  # noqa: E402
+from vitaliza.model import ENXUTA, ENXUTA_MOTIVO, caminho_a, principais_motivos  # noqa: E402
 from vitaliza.segmentacao import ORDEM, SEM_TREINO, ajustar, aplicar  # noqa: E402
 
 PROC = RAIZ / "dados" / "processados"
@@ -67,7 +67,11 @@ UPLIFT_B = CORTE_UPLIFT = {"pessimista": {"low_touch": .005, "whatsapp": .03, "c
                           "otimista":   {"low_touch": .02,  "whatsapp": .10, "cs": .35}}
 # Uplift do Caminho A: premissa do grupo (fração de quem ia sair que volta a ligar a renovação por causa da oferta)
 UPLIFT_A = {"pessimista": .05, "base": .10, "otimista": .20}
-CONTROLE_A, CONTROLE_B = 0.20, 0.10    # fração sorteada para o controle (A: medir em ~10 semanas; B: 10%)
+# Fração sorteada para o controle. A: 30% desde 15/12 (revisão do PR #15): com 20%, da semana 4 à 10 entravam ~83 pessoas,
+# e o teste pede 119. O B segue em 10%.
+CONTROLE_A, CONTROLE_B = 0.30, 0.10
+SEMANAS_LEITURA_A = 10 - 4             # o A entra no ar na semana 4 e é lido na semana 10
+SEMANAS_POR_MES = 365.25 / 12 / 7
 CENARIOS = ["pessimista", "base", "otimista"]
 CANAIS = ["cs", "whatsapp", "low_touch"]
 
@@ -248,6 +252,26 @@ N["caminho_b"] = dict(vagas_whatsapp=vagas_B, contatos=cont_B, precisao_validaca
                       auc_chegando=CORTE["erros_por_segmento"][2]["auc"])
 print(N["caminho_b"])
 
+# sinais (motivos de ação do modelo) no risco alto: a mesma regra da API e do corte (até 2 motivos com peso positivo)
+alto = sb[(sb.p >= LIMITE_ALTO) & ~sb.segmento.eq(SEM_TREINO)].copy()
+
+
+def motivos_de_acao(i):
+    c = principais_motivos(art["pipeline"], alto.loc[[i], ENXUTA], ENXUTA, n=2 * len(ENXUTA))
+    return [v for v, x in c.items() if v in ENXUTA_MOTIVO and x > 0][:2]
+
+
+alto["motivos"] = [motivos_de_acao(i) for i in alto.index]
+N["sinais"] = dict(alto=len(alto), sem_motivo=int(alto.motivos.str.len().eq(0).sum()), por_segmento={})
+N["sinais"]["pct_sem_motivo"] = round(N["sinais"]["sem_motivo"] / len(alto), 4)
+for sg in ORDEM[:-1]:
+    ms = alto[alto.segmento.eq(sg)].motivos
+    N["sinais"]["por_segmento"][sg] = dict(alto=len(ms), sem_motivo=int(ms.str.len().eq(0).sum()),
+                                           **{v: int(ms.map(lambda m: v in m).sum()) for v in ENXUTA_MOTIVO})
+igual("sinais: risco alto = CS + WhatsApp + alto sem vaga", len(alto),
+      cont_B["cs"] + cont_B["whatsapp"] + N["caminho_b"]["alto_para_low_touch"])
+print("sinais no risco alto:", N["sinais"])
+
 # ================================================================== 6 · ROI
 titulo("6 · ROI por mês em três cenários")
 msgs = sum(cont_B.values()) + vagas_A
@@ -317,6 +341,24 @@ N["genai_pago"] = dict(preco_usd_por_milhao=PRECO_GEMINI_USD, fonte="https://ais
                        pct_do_custo_base=round(usd_msg * msgs * CAMBIO / roi["base"]["total"]["custo"], 4))
 print("GenAI no plano pago:", N["genai_pago"])
 
+# Sensibilidade: a oferta do anual não funciona (uplift zero no anual). Em agosto, o mês grátis não mudou o desligamento
+# do anual, e a maior parte do valor do A vem dele. A oferta de quem ficaria e o contato continuam sendo pagos.
+ganho = {pl: por_mes[pl] * saida_A[pl] for pl in por_mes}          # quem ia sair, por plano
+liq_A0 = {c: ganho["mensal"] * UPLIFT_A[c] * (VALOR_RETIDO - OFERTA["mensal"]) - fixo_A for c in CENARIOS}
+N["sensibilidade_anual"] = dict(
+    pct_valor_A_anual=round(ganho["anual"] / sum(ganho.values()), 4),
+    liquido_A={c: round(v, 2) for c, v in liq_A0.items()},
+    liquido_total={c: round(liq_A0[c] + roi[c]["B"]["liquido"] - custo_genai, 2) for c in CENARIOS},
+    uplift_mensal_equilibrio=round(fixo_A / (ganho["mensal"] * (VALOR_RETIDO - OFERTA["mensal"])), 4),
+    valor_msg_whatsapp_A=round(ganho["mensal"] * UPLIFT_A["base"] * (VALOR_RETIDO - OFERTA["mensal"]) / sum(por_mes.values()), 2))
+print("sensibilidade (uplift zero no anual):", N["sensibilidade_anual"])
+# Durante o teste, o controle não recebe nada: o ganho do mês cai na mesma proporção (o ROI acima não desconta isso)
+N["durante_o_teste"] = dict(
+    liquido_A=round(roi["base"]["A"]["liquido"] * (1 - CONTROLE_A), 2),
+    liquido_B=round(roi["base"]["B"]["liquido"] * (1 - CONTROLE_B), 2))
+N["durante_o_teste"]["liquido_total"] = round(sum(N["durante_o_teste"].values()), 2)
+print("líquido base durante o teste:", N["durante_o_teste"])
+
 # KPIs de acompanhamento (valores esperados no cenário base, todos derivados dos números acima)
 rb, ra, rt = roi["base"]["B"], roi["base"]["A"], roi["base"]["total"]
 pA = (saida_A["mensal"] * por_mes["mensal"] + saida_A["anual"] * por_mes["anual"]) / sum(por_mes.values())
@@ -344,6 +386,18 @@ ctrl_A_mes = sum(por_mes.values()) * CONTROLE_A
 N["teste"] = dict(saida_A=round(pA, 3), por_grupo_A=nA, meses_controle_A=round(nA / ctrl_A_mes, 1),
                   controle_A_mes=round(ctrl_A_mes, 1), saida_B_whatsapp=round(pB, 3), por_grupo_B=nB,
                   efeito_minimo_B_6meses=None)
+# a leitura do A na semana 10 (6 semanas de controle), no total e por plano
+ctrl_sem = {pl: por_mes[pl] * CONTROLE_A / SEMANAS_POR_MES for pl in por_mes}
+N["teste"]["semanas_para_ler_A"] = round(nA / sum(ctrl_sem.values()), 1)
+N["teste"]["controle_A_semana10"] = int(sum(ctrl_sem.values()) * SEMANAS_LEITURA_A)
+N["teste"]["controle_A_semana13"] = int(sum(ctrl_sem.values()) * (SEMANAS_LEITURA_A + 3))
+N["teste"]["por_plano_A"] = {}
+for pl in por_mes:
+    n_pl = int(ctrl_sem[pl] * SEMANAS_LEITURA_A)
+    minimo = next(u / 100 for u in range(1, 101) if amostra_teste(saida_A[pl], saida_A[pl] * (1 - u / 100)) <= n_pl)
+    N["teste"]["por_plano_A"][pl] = dict(controle_semana10=n_pl, efeito_minimo=minimo,
+                                         por_grupo=amostra_teste(saida_A[pl], saida_A[pl] * (1 - UPLIFT_A["base"])))
+assert N["teste"]["controle_A_semana10"] >= nA, "o controle do A não chega ao tamanho do teste na semana 10"
 # efeito que o B consegue ver em 6 meses com 10% de controle no WhatsApp
 ctrl_B = math.floor(vagas_B * CONTROLE_B * 6)
 for u in [x / 100 for x in range(5, 101)]:

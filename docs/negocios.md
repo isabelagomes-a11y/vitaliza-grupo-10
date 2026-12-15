@@ -20,7 +20,8 @@ Premissas de preço, custo e oferta: `docs/Vitaliza - Enunciado do case.pdf`, se
 
 **Começar pelo Caminho A (oferta na cobrança para quem desligou a renovação) e usar o modelo (Caminho B) no ponto
 cego, com o WhatsApp primeiro para quem já avisou.** No cenário base, o plano custa R$ 2.313 por mês, retém R$ 4.802
-e deixa R$ 2.489 líquidos (retorno de 1,08 sobre o custo). No pessimista, ainda fica positivo (R$ 497 por mês).
+e deixa R$ 2.489 líquidos (retorno de 1,08 sobre o custo). No pessimista, deixa R$ 497, mas só se a oferta
+também funcionar no anual. Sem efeito no anual, o base cai para R$ 1.156 e o pessimista vai para −R$ 170 (seção 4).
 
 **Por que essa e não outra (a nossa tese, tirada dos dados):** metade das saídas avisa antes. Na validação de 31/07,
 758 das 1.469 saídas (52%) foram de quem já tinha desligado a renovação, e 96% (anual) a 99% (mensal) dessas pessoas
@@ -31,7 +32,10 @@ do WhatsApp, e o B fica com as 1.200 restantes.
 
 **A objeção mais forte, respondida.** "Quem desligou a renovação já decidiu; a oferta é desconto jogado fora."
 Só 3% dessa turma ficariam de qualquer jeito. Mesmo dando a oferta a todos eles, o Caminho A se paga com um uplift
-de 2,1%. Se o uplift for zero, a perda é de R$ 369 por mês. A objeção do outro lado é: "o modelo é a aposta
+de 2,1%. Se o uplift for zero, a perda é de R$ 369 por mês. O ponto fraco é o anual, que responde por 71% do valor do A:
+sem efeito nele, o A dá só R$ 72 por mês no cenário base. Mesmo assim ele continua primeiro: a mensagem ainda vale
+R$ 1,47 no A contra R$ 1,11 no B, a perda máxima é menor e o teste responde antes. Por isso o teste lê o mensal e o
+anual separados (seção 6). A objeção do outro lado é: "o modelo é a aposta
 estratégica contra o Strava; o A é paliativo". O B sozinho dá R$ 1.084 por mês no cenário base e −R$ 21 no
 pessimista. Além disso, um uplift de 6% no WhatsApp não é mensurável em menos de seis meses (seção 6). O B entra,
 mas em segundo lugar e com teste.
@@ -60,11 +64,17 @@ Contatos de 30/09 com o WhatsApp dividido (`numeros_negocios.json`, `caminho_b.p
 Com 1.200 vagas no WhatsApp, a última vaga vai para o score 0,229, e 509 pessoas acima de 0,20 recebem low-touch (no
 corte original, com 1.500 vagas, eram 209).
 
+**O sinal só vale quando existe.** O gatilho de cada segmento abaixo é o motivo de ação do modelo, e nem todo mundo tem
+um. Das 1.743 pessoas de risco alto em 30/09 (score a partir de 0,20, sem "Sem treino"), **1.056 (61%) não têm nenhum
+motivo de ação**: o risco delas vem do contexto (plano, tempo de casa, % ao ar livre, aparelho), e a mensagem sai só pelo segmento. Em
+Chegando, 86 de 664 (13%) têm "muitos dias sem treinar"; em Rua · constante, 250 de 766 (33%) têm "cumpriu a meta"
+(`numeros_negocios.json`, chave `sinais`).
+
 ### 2.1 Chegando · "Quem está chegando" (2.664; 18% da base)
 
 - **Quem é:** está no primeiro ou no segundo mês de casa e treina um terço do que pretendia. Veio mais por
   influenciador. É o maior risco médio no modelo (12,5%), e 19,3% dos mensais saem em 60 dias.
-- **Gatilho (motivo do modelo):** `dias_desde_treino` acima da média, o motivo de ação do Cliente A (`u_f34f63b3`,
+- **Gatilho (motivo do modelo, quando houver; 13% do risco alto):** `dias_desde_treino` acima da média, o motivo de ação do Cliente A (`u_f34f63b3`,
   score 31,2%).
 - **Canal:** WhatsApp a partir de 0,20 (487 pessoas); low-touch de 0,10 a 0,20 (876); CS só a partir de 0,70 (10).
 - **Oferta:** nenhuma com custo. Um plano de início com uma meta realista e um treino de 20 minutos. Na campanha de
@@ -81,12 +91,12 @@ corte original, com 1.500 vagas, eram 209).
 ### 2.2 Rua · constante · "Quem corre com rotina" (4.495; 30%)
 
 - **Quem é:** corre, caminha ou pedala cerca de 3 vezes por semana e chega perto da meta. É 31% da receita.
-- **Gatilho:** `post_meta_cumprida`. Quem cumpriu a meta fica sem motivo para continuar (Cliente B, `u_7d248ee4`,
+- **Gatilho (quando houver; 33% do risco alto):** `post_meta_cumprida`. Quem cumpriu a meta fica sem motivo para continuar (Cliente B, `u_7d248ee4`,
   score 15,5%, low-touch).
 - **Canal:** WhatsApp a partir de 0,20 (490); low-touch de 0,10 a 0,20 (1.413).
 - **Oferta:** sem custo. A próxima prova ou um desafio de distância. O cupom funcionou no mensal (−5,4 pontos), mas
   aqui 80% dos contatados ficariam de qualquer jeito, então não usamos.
-- **Momento:** logo depois do post da meta.
+- **Momento:** logo depois do post da meta, quando houver; sem o post, na lista do mês.
 - **Mensagem de exemplo:** "Parabéns pela meta cumprida! Que tal escolher o próximo desafio? No app você monta uma
   nova meta em poucos minutos."
 - **Quando não agir:** no anual fora da janela de renovação (o anual só sai na renovação). **Cuidado:** aqui o modelo
@@ -190,6 +200,22 @@ Por cenário (só o uplift muda; `Vitaliza_G10_ROI.xlsx`, aba ROI):
   Rua · constante, Vídeo · constante e Chegando. Isso é de 36% a 45% de quem sairia no controle, bem acima dos 6% que
   supomos no WhatsApp. Usamos o número menor porque a campanha deu desconto, e o B não dá.
 
+**Sensibilidade: e se a oferta não funcionar no anual?** 71% do valor do Caminho A vem do anual, e em agosto o mês grátis
+não mudou o desligamento do anual. Não é o mesmo teste (lá, a oferta foi para quem ainda tinha a renovação ligada; aqui,
+vai para quem já desligou), mas é a única evidência que temos. Com uplift zero no anual (aba ROI, linhas 42 a 47):
+
+| Cenário | A, líquido | Plano (A + B), líquido | Plano com efeito no anual |
+| --- | --- | --- | --- |
+| pessimista | −R$ 148 | **−R$ 170** | R$ 497 |
+| base | R$ 72 | **R$ 1.156** | R$ 2.489 |
+| otimista | R$ 514 | **R$ 3.223** | R$ 5.888 |
+
+Ou seja, **o plano só se paga no pessimista se a oferta também funcionar no anual.** Sem o anual, o A precisa de um uplift
+de 8,4% no mensal para se pagar sozinho, perto dos 10% do cenário base.
+
+**O ROI não desconta o grupo de controle.** Os números acima são do plano com todos contatados. Durante o teste, 30% do A
+e 10% do B não recebem nada, e o líquido base cai de R$ 2.489 para cerca de R$ 1.959 por mês (A R$ 983; B R$ 976).
+
 **Ponto de equilíbrio (o uplift mínimo que paga a operação):**
 
 - **Caminho B:** um uplift médio de **2,0%**: 12,6 saídas evitadas por mês pagam os R$ 1.126 de contatos, entre as 633
@@ -204,7 +230,7 @@ Por cenário (só o uplift muda; `Vitaliza_G10_ROI.xlsx`, aba ROI):
   empatar, mais de dez vezes o cenário base. É mais um motivo para começar pelo A, que é barato, e decidir sobre o B
   pelo teste com grupo de controle.
 - **Payback:** não há investimento inicial novo (o modelo, a API e a GenAI já existem e custam R$ 0). No cenário base,
-  o plano se paga no primeiro mês. O custo é 6% do teto do CRM: o orçamento não é o que limita, e sim a capacidade do
+  o plano se paga no primeiro mês (também sem efeito no anual); no pessimista sem efeito no anual, não se paga. O custo é 6% do teto do CRM: o orçamento não é o que limita, e sim a capacidade do
   WhatsApp e a precisão.
 
 ---
@@ -212,15 +238,15 @@ Por cenário (só o uplift muda; `Vitaliza_G10_ROI.xlsx`, aba ROI):
 ## 4.1 KPIs de acompanhamento
 
 Valores esperados no cenário base (`numeros_negocios.json`, chave `kpis`; aba ROI da planilha). O grupo de controle é
-sorteado: 20% no Caminho A e 10% no Caminho B.
+sorteado: 30% no Caminho A e 10% no Caminho B. O ROI não desconta o controle (seção 4).
 
 | KPI | Definição | Fórmula | Fonte do dado | Esperado (base) | Frequência |
 | --- | --- | --- | --- | --- | --- |
 | Retenção em 60 dias, por caminho e segmento | Parte dos tratados que continua assinante 60 dias depois do contato | 1 − saídas em 60 dias ÷ tratados | `eventos_assinatura` (assinatura ativa), lista do mês com caminho e segmento | A: 3,1% sem ação → 12,8% com a oferta. B (contatados): 86,5% → 87,0%. Linha de base da saída em 60 dias por segmento: Rua · constante 7,5%, Vídeo · constante 8,8%, Chegando 11,3%, Rua · quase parou 15,9% | mensal |
-| Uplift contra o controle | Quanto o contato reduz a saída, comparado com quem não recebeu nada | (saída do controle − saída do tratado) ÷ saída do controle | Grupos tratado e controle do mês, mesmo segmento e plano | A: 10%. B: 6% no WhatsApp, 1% no low-touch, 20% no CS. Equilíbrio: 2,1% (A) e 2,0% (B) | mensal; primeira leitura do A na semana 10, do B no mês 6 |
+| Uplift contra o controle | Quanto o contato reduz a saída, comparado com quem não recebeu nada | (saída do controle − saída do tratado) ÷ saída do controle | Grupos tratado e controle do mês, mesmo segmento e plano | A: 10%. B: 6% no WhatsApp, 1% no low-touch, 20% no CS. Equilíbrio: 2,1% (A) e 2,0% (B) | mensal; primeira leitura do A na semana 10 (mensal e anual separados, só como indicação), do B no mês 6 |
 | Custo por saída evitada | Quanto custa cada assinante que fica por causa da ação | custo do mês ÷ saídas evitadas | Planilha do ROI (custo) e uplift medido (evitadas) | cerca de R$ 43 no total (A R$ 40,82; B R$ 45,44), contra R$ 89,16 de valor retido e R$ 118 de CAC | mensal |
 | Payback | Em quantos meses o valor retido cobre o custo | meses até o líquido acumulado ≥ investimento inicial | Planilha do ROI | 1º mês: não há investimento inicial (o modelo, a API e a GenAI já existem) | trimestral |
-| Líquido por mês | O que sobra depois de pagar contatos, ofertas e GenAI | valor retido − custo | Planilha do ROI, com o uplift medido no lugar da premissa | R$ 2.489 (A R$ 1.405; B R$ 1.084) | mensal |
+| Líquido por mês | O que sobra depois de pagar contatos, ofertas e GenAI | valor retido − custo | Planilha do ROI, com o uplift medido no lugar da premissa | R$ 2.489 (A R$ 1.405; B R$ 1.084); R$ 1.156 sem efeito no anual; cerca de R$ 1.959 durante o teste | mensal |
 
 ## 5. LGPD
 
@@ -248,10 +274,20 @@ lista não recebe nada, e o uplift é a diferença de saída (ou de renovação 
 
 | | Caminho A | Caminho B (WhatsApp) |
 | --- | --- | --- |
-| Controle sorteado | 20% (cerca de 60 pessoas por mês) | 10% (cerca de 120 pessoas por mês) |
+| Controle sorteado | 30% (90 pessoas por mês) | 10% (cerca de 120 pessoas por mês) |
 | Saída sem ação | 96,9% | 20,8% |
 | Pessoas por grupo para ver o uplift base (95%, poder 80%) | 119 | 16.178 |
-| Quando dá para ler | **cerca de 2 meses (semana 10)** | em 6 meses, só um uplift de 28% ou mais aparece |
+| Quando dá para ler | **semana 10** (6 semanas, cerca de 124 no controle) | em 6 meses, só um uplift de 28% ou mais aparece |
+
+**Por que 30% no A (decisão de 15/12, na revisão do PR #15).** O A entra no ar na semana 4 e é lido na semana 10: são 6
+semanas. Com 20% de controle (60 por mês), entrariam cerca de 83 pessoas, e o teste pede 119. Com 30%, entram cerca de
+124, e a data da decisão fica de pé. O custo é deixar de contatar mais 30 pessoas por mês durante o teste (cerca de
+R$ 140 por mês de líquido no cenário base). **A folga é pequena, de 5 pessoas:** se entrarem menos cobranças que o
+previsto, a leitura passa para a semana 13.
+
+**Mensal e anual são lidos separados, mas só como indicação.** Os 119 por grupo valem para o A inteiro. Na semana 10, o
+controle tem cerca de 34 mensais e 89 anuais, e por plano só aparece um uplift de 21% ou mais no mensal e de 13% ou mais
+no anual. Um resultado fraco no anual pede mais tempo de teste ou outra oferta; não prova que ela não funciona.
 
 **Leitura:** o uplift do A é mensurável dentro das 10 semanas, e o do B não é. Para o B, o teste de 6 meses só confirma
 efeitos grandes, da ordem dos que a campanha de agosto mostrou (36% a 45% com cupom). É por isso que o B entra com o
@@ -260,7 +296,9 @@ custo mais baixo possível (R$ 1.126 por mês) e sem desconto.
 **Plano B por risco:**
 
 - **O uplift do A fica abaixo de 2,1% na semana 10:** trocar a oferta (por exemplo, a pausa de 60 dias no lugar do
-  desconto) e medir de novo. Se nada funcionar, ficar só com o e-mail (R$ 0,01).
+  desconto) e medir de novo. A troca começa pelo anual, onde a evidência é mais fraca. Com 119 por
+  grupo, o teste enxerga um uplift de 10%, não de 2,1%: entre os dois, a leitura é inconclusiva, e o teste continua até a
+  semana 13. Se nada funcionar, ficar só com o e-mail (R$ 0,01).
 - **O uplift do B fica abaixo de 2,0% no mês 6:** subir o WhatsApp para 0,30, o melhor pior caso (maximin) no corte de
   Tecnologia, e manter o low-touch.
 - **O modelo superestima o risco** (1,41 vez no total; 1,70 em Rua · constante; `corte.json`, `erros_por_segmento`):
@@ -276,10 +314,11 @@ custo mais baixo possível (R$ 1.126 por mês) e sem desconto.
 **Marcos das 10 semanas:**
 
 - **Semana 4:** o Caminho A entra no ar. O aviso de renovação desligada que chega da loja dispara o WhatsApp e o
-  e-mail, com 20% de controle.
+  e-mail, com 30% de controle, sorteado dentro do mensal e dentro do anual.
 - **Semana 6:** o Caminho B entra no ar. A lista mensal sai pelo score, com o CS a partir de 0,70 em teste e 10% de
   controle.
-- **Semana 10:** primeira leitura do A, com cerca de 119 por grupo: manter ou trocar a oferta. O modelo é recalibrado
+- **Semana 10:** primeira leitura do A, com pelo menos 119 por grupo: manter ou trocar a oferta. Mensal e anual saem
+  separados, só como indicação. Se o controle não chegar a 119, a leitura passa para a semana 13. O modelo é recalibrado
   com agosto e setembro.
 
 ---
@@ -337,7 +376,7 @@ Em 03/12 a proposta era de dois níveis: a partir de 0,70, "já decidiu" (oferta
 
 Ainda falta:
 
-- **[A PREENCHER]** O Anexo B: Igor, Lucas e Roberto completam a linha de cada um (a da Isabela está feita).
+- **[A PREENCHER]** O Anexo B: só falta a linha do Igor (Isabela, Lucas e Roberto já preencheram).
 - O ensaio: cada integrante explica qualquer número do deck (a planilha tem a fonte de cada premissa).
 
 ---
@@ -354,12 +393,14 @@ Ainda falta:
 | 13/12 | Corte: WhatsApp a partir de 0,20, low-touch de 0,10 a 0,20, CS a partir de 0,70 como teste | Os cortes do curso (0,70, 0,55, 0,40); CS para os 300 maiores | Laplace sobre três cenários de uplift: 0,20 dá R$ 1.388 por rodada; o CS dos 300 maiores perde nos três cenários | Isabela, com Tecnologia |
 | 13/12 | O WhatsApp atende o Caminho A primeiro (300 por mês); o B fica com 1.200 | Todo o WhatsApp para o B (corte original) | Uma mensagem vale R$ 5,91 no A contra R$ 1,11 no B | Isabela (este documento) |
 | 13/12 | Desconto só no Caminho A; no B, só ofertas sem custo | Cupom para todos os contatados | No B, 79% ficariam de qualquer jeito; o cupom custaria R$ 34 mil por mês | Isabela (este documento) |
+| 15/12 · **mudada na revisão** | Controle de 30% no Caminho A, com leitura na semana 10 | Manter 20% e ler na semana 13 | Da semana 4 à 10, 20% dão cerca de 83 pessoas, e o teste pede 119; 30% dão cerca de 124 | Roberto, na revisão do PR #15; confirmada pela Isabela |
+| 15/12 · **mudada na revisão** | O ROI mostra o caso em que a oferta não funciona no anual, e o teste lê mensal e anual separados | Dizer que o plano se paga no pior cenário | 71% do valor do A vem do anual: sem ele, R$ 1.156 no base e −R$ 170 no pessimista | Roberto, na revisão do PR #15 |
 
 ---
 
 ## Anexo B · Registro de uso de IA
 
-Cada integrante registra o próprio uso. A Isabela preencheu o dela; os outros três completam no PR de Negócios.
+Cada integrante registra o próprio uso. Isabela, Lucas e Roberto já preencheram; falta o Igor.
 
 | Quem | Ferramenta | Para quê | O que a IA propôs (trecho) | O que o grupo fez e por quê |
 | --- | --- | --- | --- | --- |
@@ -384,7 +425,8 @@ Cada integrante registra o próprio uso. A Isabela preencheu o dela; os outros t
 
 ## Para o decisoes.md
 
-As três decisões de Negócios de 13/12 (WhatsApp para o Caminho A primeiro, desconto só no A, premissas do ROI) estão no `decisoes.md`.
+As três decisões de Negócios de 13/12 (WhatsApp para o Caminho A primeiro, desconto só no A, premissas do ROI) e a
+de 15/12 (controle de 30% no A e ROI sem efeito no anual) estão no `decisoes.md`.
 
 ## Como refazer
 
@@ -395,3 +437,8 @@ Na raiz do projeto, com o ambiente ativado, depois do `src/build_corte.py`:
 .venv\Scripts\python src\entrega\planilha_roi.py
 .venv\Scripts\python src\entrega\apresentacao_negocios.py
 ```
+
+O `planilha_roi.py` abre o arquivo no Excel (Windows), recalcula, salva e confere os valores gravados com o JSON. Sem esse
+passo, as fórmulas ficam salvas com valor 0, e a prévia do Mac e do Drive mostra R$ 0. Em máquina sem Excel para Windows,
+o script para com erro: abra o arquivo no Excel, recalcule, salve e confira com
+`python src/entrega/planilha_roi.py --conferir`.

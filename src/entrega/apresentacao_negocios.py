@@ -43,7 +43,7 @@ FONTE = "Calibri"
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
 VAZIO = prs.slide_layouts[6]
-rs = lambda v: ("−R$ " if v < 0 else "R$ ") + inteiro(abs(v))
+rs = lambda v: ("−R$\u00a0" if v < 0 else "R$\u00a0") + inteiro(abs(v))
 pc = lambda v, c=0: br(100 * v, c) + "%"
 
 
@@ -136,6 +136,7 @@ def main():
     D, A, B, R, E, T = N["diagnostico"], N["caminho_a"], N["caminho_b"], N["roi"], N["equilibrio"], N["teste"]
     P, SD, SF = N["premissas"], N["sleeping_dogs"], N["sensibilidade_fixo_b"]
     G, K = N["genai_pago"], N["kpis"]
+    SA, SI = N["sensibilidade_anual"], N["sinais"]
     seg = {s["segmento"]: s for s in N["segmentos"]}
     base = R["base"]["total"]
     cupom = [-c["efeito_pp"] for c in N["campanha_mensal"] if c["tratamento"] == "cupom"]
@@ -222,7 +223,8 @@ def main():
                                f"{pc(N['teste']['saida_A'])} deles sairiam",
                f"{inteiro(sum(B['contatos'].values()))} contatos por mês; precisão de {pc(B['precisao_validacao']['whatsapp'])} no WhatsApp "
                f"e {pc(B['precisao_validacao']['low_touch'])} no low-touch"],
-              ["Impacto (base, por mês)", f"{br(ra['evitadas'], 0)} renovações recuperadas; líquido de {rs(ra['liquido'])}",
+              ["Impacto (base, por mês)", f"{br(ra['evitadas'], 0)} renovações recuperadas; líquido de {rs(ra['liquido'])} "
+                                          f"({rs(SA['liquido_A']['base'])} se a oferta não funcionar no anual)",
                f"{br(rb['evitadas'], 0)} saídas evitadas; líquido de {rs(rb['liquido'])}"],
               ["Pior caso (uplift zero)", f"perde {rs(E['perda_se_uplift_zero']['A'])} por mês", f"perde {rs(E['perda_se_uplift_zero']['B'])} por mês"],
               ["Prazo", "4 semanas: é uma regra sobre o aviso da loja, sem modelo",
@@ -232,7 +234,7 @@ def main():
                f"Superestima o risco ({br(B['superestima_total'], 2)} vezes; {br(B['superestima_rua'], 1)} em Rua · constante). "
                f"O uplift só aparece no teste se passar de {pc(T['efeito_minimo_B_6meses'])} em 6 meses"],
               ["Frente ao Strava", "Não diferencia: é retenção pelo preço",
-               "Diferencia: a mensagem é escrita pela GenAI para o segmento e o motivo de cada pessoa"]]
+               "Diferencia: a mensagem é escrita pela GenAI para o segmento da pessoa e, quando há, o motivo dela"]]
     tabela(s, 0.6, 1.6, [2.3, 4.95, 4.9], linhas, tam=12, altura_linha=[0.45, 0.85, 0.65, 0.5, 0.42, 0.6, 0.85, 0.55])
 
     # ------------------------------------------------------------------ 4 · recomendação
@@ -242,10 +244,10 @@ def main():
               "corte: corte.json e corte_matriz_confusao_metricas.csv (validação de 31/07, sem \"Sem treino\"); "
               "clientes: corte_tres_clientes.csv; dados_negocios.py")
     args = [
-        ("1 · Cada WhatsApp rende mais no A.", f"No cenário base, uma mensagem vale R$ {br(E['valor_msg_whatsapp_A'], 2)} no A, "
-         f"contra R$ {br(E['valor_msg_whatsapp_B'], 2)} no B. O A fica com {inteiro(A['vagas_whatsapp_mes'])} das 1.500 vagas."),
-        ("2 · Juntos, pagam no pior cenário.", f"No pessimista, o total é {rs(R['pessimista']['total']['liquido'])} por mês. "
-         f"O B sozinho daria {rs(R['pessimista']['B']['liquido'])}."),
+        ("1 · Cada WhatsApp rende mais no A.", f"No cenário base, uma mensagem vale R$ {br(E['valor_msg_whatsapp_A'], 2)} no A "
+         f"(R$ {br(SA['valor_msg_whatsapp_A'], 2)} sem efeito no anual) e R$ {br(E['valor_msg_whatsapp_B'], 2)} no B."),
+        ("2 · No pessimista, só se pagam se a oferta funcionar no anual.", f"{rs(R['pessimista']['total']['liquido'])} por mês; sem efeito no "
+         f"anual, {rs(SA['liquido_total']['pessimista'])}. No base, {rs(R['base']['total']['liquido'])} ou {rs(SA['liquido_total']['base'])}."),
         ("3 · O B cobre o que o A não vê.", f"{br(A['validacao']['pct_saidas_B'], 0)}% das saídas não avisam. O modelo acha "
          f"{pc(B['recall_medio'])} delas no corte de 0,10."),
     ]
@@ -270,10 +272,11 @@ def main():
          (f"Rua · quase parou ({inteiro(A['por_segmento']['Rua · quase parou'])} dos {inteiro(A['total'])} do A).", {})]],
         tam=11, espaco=4)
     # marcos
-    marcos = [("Semana 4", "Caminho A no ar: aviso da loja → WhatsApp e e-mail; 20% de controle sorteado"),
+    marcos = [("Semana 4", "Caminho A no ar: aviso da loja → WhatsApp e e-mail; "
+               f"{pc(P['controle_a'])} de controle sorteado, separado em mensal e anual"),
               ("Semana 6", "Caminho B no ar: lista mensal pelo score, CS ≥ 0,70 em teste, 10% de controle"),
-              ("Semana 10", f"Primeira leitura do A (~{inteiro(T['por_grupo_A'])} por grupo): manter ou trocar a oferta. "
-                            "Modelo recalibrado com agosto e setembro")]
+              ("Semana 10", f"Leitura do A ({inteiro(T['por_grupo_A'])} por grupo): manter ou trocar a oferta; por plano, só "
+                            "indicativa. Com menos gente que o previsto, semana 13. Modelo recalibrado")]
     for i, (q, o) in enumerate(marcos):
         x = 0.6 + i * 4.1
         faixa(s, x, 4.55, 3.95, 0.06, TINTA)
@@ -290,27 +293,29 @@ def main():
     # ------------------------------------------------------------------ 5 · plano, ROI e métricas
     s = prs.slides.add_slide(VAZIO)
     cabecalho(s, "5 · Plano e métricas: quanto custa, quanto volta e como acompanhamos?",
-              f"{rs(base['custo'])} por mês de custo e {rs(base['valor'])} retidos: o líquido é de {rs(base['liquido'])} no cenário base", 5,
+              f"O líquido é de {rs(base['liquido'])} por mês no cenário base, e de {rs(SA['liquido_total']['base'])} se a oferta não funcionar no anual", 5,
               "saidas/negocios/Vitaliza_G10_ROI.xlsx (fórmulas abertas); premissas: enunciado, seção 03; uplift: premissa do grupo; "
               "campanha de agosto: docs/caracterizacao.md, seção 4")
-    linhas = [["Segmento", "Sinal (motivo do modelo)", "Canal", "Oferta", "Quando"],
+    linhas = [["Segmento", "Sinal, quando houver", "Canal", "Oferta", "Quando"],
               ["Chegando", "muitos dias sem treinar", f"WhatsApp ({inteiro(B['por_segmento']['Chegando']['whatsapp'])})", "plano de início, treino de 20 min", "1ªs semanas"],
               ["Rua · constante", "cumpriu a meta", f"WhatsApp ({inteiro(B['por_segmento']['Rua · constante']['whatsapp'])})", "próxima prova ou desafio", "após a meta"],
               ["Rua · quase parou", "desligou a renovação", f"WhatsApp + e-mail ({inteiro(A['vagas_whatsapp_mes'])} no A)", "cupom 30% · mês grátis", "antes da cobrança"],
               ["Sem treino", "—", "nenhum", "nenhuma", "nunca"]]
     tabela(s, 0.6, 1.55, [1.6, 1.85, 1.75, 1.95, 1.2], linhas, tam=10.5, cab_tam=10, alt=0.36)
     texto(s, 0.6, 3.45, 8.35, 0.5, f"Desconto só no Caminho A, onde {pc(T['saida_A'])} sairiam. No B, {pc(1 - B['precisao_validacao']['whatsapp'])} ficariam de qualquer jeito: o cupom "
-          f"no WhatsApp custaria R$ {br(N['custos']['cupom_b_para_todos_whatsapp'] / 1000, 0)} mil por mês. Low-touch para o resto do 0,10 a 0,20.",
+          f"no WhatsApp custaria R$ {br(N['custos']['cupom_b_para_todos_whatsapp'] / 1000, 0)} mil por mês. "
+          f"{pc(SI['pct_sem_motivo'])} do risco alto não tem sinal: a mensagem sai só pelo segmento.",
           tam=10.5, cor=TINTA_2)
     s.shapes.add_picture(str(GRAF), Inches(0.6), Inches(4.0), width=Inches(5.3))
     texto(s, 6.05, 4.05, 2.9, 2.85, [
-        [("Premissas (azul na planilha)", {"negrito": True})],
+        [("Custo: ", {"negrito": True}), (f"{rs(base['custo'])} por mês. ", {}), ("Retido: ", {"negrito": True}), (f"{rs(base['valor'])}.", {})],
+        [("Sem efeito no anual ", {"negrito": True}),
+         (f"({pc(SA['pct_valor_A_anual'])} do valor do A): {rs(SA['liquido_total']['pessimista'])} · {rs(SA['liquido_total']['base'])} · "
+          f"{rs(SA['liquido_total']['otimista'])} nos três cenários.", {})],
         f"Valor retido: R$ {br(P['valor_retido'], 2)} = 3 × (R$ {br(P['liquido_loja'], 2)} − R$ {br(P['custo_servir'], 2)}).",
-        f"Uplift B (WhatsApp): {pc(P['uplift_b']['pessimista']['whatsapp'])} · {pc(P['uplift_b']['base']['whatsapp'])} · {pc(P['uplift_b']['otimista']['whatsapp'])}.",
-        f"Uplift A: {pc(P['uplift_a']['pessimista'])} · {pc(P['uplift_a']['base'])} · {pc(P['uplift_a']['otimista'])}.",
-        f"GenAI: R$ 0 no piloto (plano gratuito); no pago, R$ {br(G['reais_mes'], 2)} por mês "
-        f"({inteiro(G['mensagens_mes'])} mensagens; US$ {br(G['preco_usd_por_milhao']['entrada'], 2)} e "
-        f"{br(G['preco_usd_por_milhao']['saida'], 2)} por milhão de tokens). API no computador: servidor R$ 0.",
+        f"Uplift: A {pc(P['uplift_a']['pessimista'])} · {pc(P['uplift_a']['base'])} · {pc(P['uplift_a']['otimista'])}; "
+        f"B (WhatsApp) {pc(P['uplift_b']['pessimista']['whatsapp'])} · {pc(P['uplift_b']['base']['whatsapp'])} · {pc(P['uplift_b']['otimista']['whatsapp'])}.",
+        f"GenAI: R$ 0 no piloto; no plano pago, R$ {br(G['reais_mes'], 2)} por mês. Servidor: R$ 0 (API no computador).",
         [("Equilíbrio: ", {"negrito": True}), (f"uplift de {pc(E['uplift_medio_B'], 1)} no B e {pc(E['uplift_A'], 1)} no A.", {})],
         [("Dado nosso: ", {"negrito": True}), (f"em agosto, o cupom cortou de {br(min(cupom), 1)} a {br(max(cupom), 1)} pontos da saída do mensal ({pc(min(rel))} a {pc(max(rel))} de quem sairia).", {})]],
         tam=10.5, espaco=3)
@@ -333,7 +338,8 @@ def main():
         [("Uplift contra o controle: ", {"negrito": True}), (f"A {pc(K['uplift_base']['A'])}; B {pc(K['uplift_base']['B_whatsapp'])} no WhatsApp.", {})],
         [("Custo por saída evitada: ", {"negrito": True}), (f"R$ {br(K['custo_por_saida_evitada']['total'], 0)} (retém R$ {br(P['valor_retido'], 0)}).", {})],
         [("Líquido: ", {"negrito": True}), (f"{rs(K['liquido_mes']['total'])} por mês. ", {}), ("Payback: ", {"negrito": True}), ("1º mês.", {})],
-        "Mensais; reavaliação na semana 10 (A) e no mês 6 (B)."],
+        f"Controle: {pc(P['controle_a'])} no A e {pc(P['controle_b'])} no B; o ROI não desconta o controle (no teste, o líquido base é de "
+        f"{rs(N['durante_o_teste']['liquido_total'])}). Leitura: semana 10 (A) e mês 6 (B)."],
         tam=10.5, espaco=4)
 
     # ------------------------------------------------------------------ 6 · riscos
@@ -346,8 +352,9 @@ def main():
     linhas = [["Risco", "Impacto em R$", "Como percebemos antes", "Plano B"],
               ["Uplift abaixo do equilíbrio (a premissa mais frágil)",
                f"até {rs(-perda0)} por mês (A {rs(-E['perda_se_uplift_zero']['A'])}; B {rs(-E['perda_se_uplift_zero']['B'])})",
-               f"Semana 10: renovações religadas no A iguais às do controle (~{inteiro(T['por_grupo_A'])} por grupo)",
-               "Trocar a oferta do A. No B, subir o WhatsApp para 0,30 (melhor pior caso no corte) e manter o low-touch"],
+               f"Semana 10: renovações religadas no A iguais às do controle ({inteiro(T['por_grupo_A'])} por grupo); mensal e anual lidos "
+               "separados, só como indicação",
+               "Trocar a oferta do A, começando pelo anual. No B, subir o WhatsApp para 0,30 (melhor pior caso no corte) e manter o low-touch"],
               ["Acordar sleeping dogs",
                f"{rs(SD['receita_mensal'])} por mês de receita em \"Sem treino\" ({inteiro(SD['pagantes'])} pessoas)",
                "Desligamento da renovação maior no contatado que no controle, por segmento, todo mês",

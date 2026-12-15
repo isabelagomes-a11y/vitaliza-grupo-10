@@ -52,7 +52,7 @@
    "base": 0.1,
    "otimista": 0.2
   },
-  "controle_a": 0.2,
+  "controle_a": 0.3,
   "controle_b": 0.1
  },
  "diagnostico": {
@@ -397,6 +397,45 @@
   "superestima_rua": 1.7,
   "auc_chegando": 0.758
  },
+ "sinais": {
+  "alto": 1743,
+  "sem_motivo": 1056,
+  "por_segmento": {
+   "Rua · constante": {
+    "alto": 766,
+    "sem_motivo": 449,
+    "dias_desde_treino": 76,
+    "carencia_60d": 6,
+    "post_meta_cumprida": 250,
+    "post_vida_mudou": 27
+   },
+   "Vídeo · constante": {
+    "alto": 169,
+    "sem_motivo": 15,
+    "dias_desde_treino": 41,
+    "carencia_60d": 8,
+    "post_meta_cumprida": 114,
+    "post_vida_mudou": 27
+   },
+   "Chegando": {
+    "alto": 664,
+    "sem_motivo": 543,
+    "dias_desde_treino": 86,
+    "carencia_60d": 7,
+    "post_meta_cumprida": 28,
+    "post_vida_mudou": 6
+   },
+   "Rua · quase parou": {
+    "alto": 144,
+    "sem_motivo": 49,
+    "dias_desde_treino": 72,
+    "carencia_60d": 2,
+    "post_meta_cumprida": 35,
+    "post_vida_mudou": 7
+   }
+  },
+  "pct_sem_motivo": 0.6059
+ },
  "roi": {
   "pessimista": {
    "B": {
@@ -513,6 +552,26 @@
   "reais_mes": 4.55,
   "pct_do_custo_base": 0.002
  },
+ "sensibilidade_anual": {
+  "pct_valor_A_anual": 0.7147,
+  "liquido_A": {
+   "pessimista": -148.41,
+   "base": 72.39,
+   "otimista": 513.98
+  },
+  "liquido_total": {
+   "pessimista": -169.62,
+   "base": 1156.4,
+   "otimista": 3222.71
+  },
+  "uplift_mensal_equilibrio": 0.0836,
+  "valor_msg_whatsapp_A": 1.47
+ },
+ "durante_o_teste": {
+  "liquido_A": 983.46,
+  "liquido_B": 975.61,
+  "liquido_total": 1959.07
+ },
  "kpis": {
   "retencao_60d": {
    "A_sem_acao": 0.0313,
@@ -555,11 +614,26 @@
  "teste": {
   "saida_A": 0.969,
   "por_grupo_A": 119,
-  "meses_controle_A": 2.0,
-  "controle_A_mes": 60.0,
+  "meses_controle_A": 1.3,
+  "controle_A_mes": 90.0,
   "saida_B_whatsapp": 0.208,
   "por_grupo_B": 16178,
   "efeito_minimo_B_6meses": 0.28,
+  "semanas_para_ler_A": 5.7,
+  "controle_A_semana10": 124,
+  "controle_A_semana13": 186,
+  "por_plano_A": {
+   "mensal": {
+    "controle_semana10": 34,
+    "efeito_minimo": 0.21,
+    "por_grupo": 90
+   },
+   "anual": {
+    "controle_semana10": 89,
+    "efeito_minimo": 0.13,
+    "por_grupo": 131
+   }
+  },
   "controle_B_6meses": 720
  },
  "clientes": [
@@ -785,6 +859,12 @@
    "conferencia": "B: contatos totais iguais ao corte",
    "valor": 4676,
    "esperado": 4676,
+   "ok": true
+  },
+  {
+   "conferencia": "sinais: risco alto = CS + WhatsApp + alto sem vaga",
+   "valor": 1743,
+   "esperado": 1743,
    "ok": true
   },
   {
