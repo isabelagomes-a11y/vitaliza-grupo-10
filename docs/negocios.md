@@ -101,6 +101,8 @@ Chegando, 86 de 664 (13%) têm "muitos dias sem treinar"; em Rua · constante, 2
   nova meta em poucos minutos."
 - **Quando não agir:** no anual fora da janela de renovação (o anual só sai na renovação). **Cuidado:** aqui o modelo
   mais superestima o risco (1,70 vez o real), porque o treino olhou junho e julho, quando quem corre na rua saiu mais.
+  Parte do exagero vem da campanha de 10/08, que caiu dentro da janela de validação. No total da validação (não só em
+  Rua · constante), o previsto é 1,17 vez o real no controle e 1,63 vez em quem foi contatado (`docs/modelo.md`, seção 9.2).
   É o primeiro segmento a recalibrar (seção 6).
 
 ### 2.3 Rua · quase parou + Caminho A · "Quem corria e desacelerou" (2.202; 15%)
@@ -354,7 +356,7 @@ O texto abaixo é o mesmo do slide 4 (lá, resumido para caber).
 - **24/11.** Não registramos a frase no chat. Se tivéssemos escrito, seria: preferimos errar contatando quem não ia
   sair a deixar escapar quem vai sair, porque a mensagem custa centavos e um cliente perdido vale R$ 89. Ou seja,
   priorizamos o recall.
-- **Antes.** O primeiro corte que registramos foi 0,25, o exemplo da aula de 26/11. A precisão era de 74% e o recall
+- **Antes (registro de 03/12).** O primeiro corte que registramos foi 0,25, o exemplo da aula de 26/11. A precisão era de 74% e o recall
   de 62%. Mas o modelo ainda incluía quem já tinha desligado a renovação, um grupo que o modelo acerta quase sempre,
   e isso inflava a precisão.
 - **Depois.** Tiramos esse grupo do modelo e ele virou o Caminho A, com uma oferta na hora da cobrança. No modelo que

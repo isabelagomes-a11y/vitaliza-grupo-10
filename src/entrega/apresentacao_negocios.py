@@ -260,7 +260,7 @@ def main():
         [("O corte: de 24/11 a 13/12", {"negrito": True, "tam": 13})],
         [("24/11: ", {"negrito": True}), ("não registramos a frase. Seria: priorizar o recall, porque a mensagem custa "
                                           "centavos e um cliente perdido vale R$ 89.", {})],
-        [("Antes (26/11): ", {"negrito": True}), ("corte de 0,25, precisão de 74% e recall de 62%, inflados por quem já "
+        [("Antes (registro de 03/12): ", {"negrito": True}), ("corte de 0,25, o exemplo da aula de 26/11; precisão de 74% e recall de 62%, inflados por quem já "
                                                   "tinha desligado a renovação.", {})],
         [("Depois (13/12): ", {"negrito": True}),
          (f"esse grupo virou o Caminho A. No B, 0,20 → WhatsApp (precisão {pc(B['precisao_alto'])}, recall "
