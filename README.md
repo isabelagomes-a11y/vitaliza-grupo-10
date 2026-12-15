@@ -81,13 +81,13 @@ cada chamada da API. Para testar sem ligar o servidor:
 |---|---|
 | `saidas/entrega_final/` | **entrega final** (G10: Igor Moreira, Isabela Gomes, Lucas Murta, Roberto Fernandes Fortes Neto): relatório de segmentação (Word) e apresentação de 6 slides (PowerPoint); os PDFs saem pelo Word e pelo PowerPoint |
 | `src/entrega/` | gera os dois documentos: `dados.py` junta e confere os números (`numeros_entrega.json`) → `relatorio.py`, `apresentacao.py` |
+| `src/entrega/dados_negocios.py` → `planilha_roi.py` → `apresentacao_negocios.py` | plano de Negócios da semana 10: playbook, ROI com fórmulas e board deck (`saidas/negocios/`, `docs/negocios.md`) |
 | `src/build_base_30set.py` | base descritiva de 30/09/2026 (`saidas/base_30set/`, `docs/preparacao.md`) |
 | `src/build_eda.py` → `notebooks/eda.ipynb` | exploração da base, sem saída nem valor (`saidas/graficos_eda/`, `docs/exploracao.md`) |
 | `src/build_segmentacao.py` → `notebooks/segmentacao.ipynb` | K-Means com k = 4 e o grupo sem treino (`saidas/graficos_segmentacao/`, `docs/segmentacao.md`) |
 | `src/build_caracterizacao.py` → `notebooks/caracterizacao.ipynb` | personas, saída, valor e campanha por segmento (`saidas/graficos_caracterizacao/`, `docs/caracterizacao.md`) |
 | `src/build_modelo.py` → `notebooks/modelo.ipynb` · `src/api.py` | modelo de churn (logística com 10 variáveis) e a API (`saidas/graficos_modelo/`, `saidas/modelo/`, `docs/modelo.md`) |
 | `src/build_corte.py` | corte do score (CS, WhatsApp, low-touch), score de 30/09 e erros por segmento, matriz de confusão e três clientes reais (`saidas/graficos_modelo/corte*`, `docs/modelo.md` seções 9.2 a 12) |
-| `src/entrega/dados_negocios.py` → `planilha_roi.py` → `apresentacao_negocios.py` | plano de Negócios da semana 10: playbook, ROI com fórmulas e board deck (`saidas/negocios/`, `docs/negocios.md`) |
 | `src/recontagem_treinos.py` | treinos com todas as origens (app, Garmin, Apple Watch) (`saidas/recontagem_treinos/`) |
 | `src/vitaliza/` | código: leitura, limpeza, status de cada assinatura, variáveis, segmentação e caracterização |
 | `src/montar_entrega_final.py` | monta a pasta para o Google Drive só com o que vai ser entregue |
