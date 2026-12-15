@@ -4,9 +4,9 @@ Documento da frente F1 do plano da entrega final (`docs/plano_entrega_final.md`)
 cada assinante ativo em 30/09/2026 sair nos 60 dias seguintes, a partir de que corte a Vitaliza age e o que o
 modelo acerta e erra em cada segmento.
 
-> **Status (13/12):** seções 1 a 6 e 8 a 14 preenchidas; o corte foi aprovado em 13/12. Fica **pendente** a
-> seção 7 (métricas por plano). Dono: Lucas. Revisor: Roberto. Cada número aponta para o arquivo de onde saiu.
-> Decisões em `decisoes.md` (entradas de 12/12 e 13/12).
+> **Status (15/12):** todas as seções preenchidas; o corte foi aprovado em 13/12. Em 15/12, depois da revisão do
+> Roberto, o texto das seções 2, 4, 7, 9.2 e 14 foi corrigido; modelo, corte e API não mudaram. Dono: Lucas.
+> Revisor: Roberto. Cada número aponta para a fonte. Decisões em `decisoes.md` (entradas de 12/12 a 15/12).
 
 - **Modelo:** regressão logística com **10 variáveis**, treinada na foto de 31/05/2026.
 - **Notebook:** `notebooks/modelo.ipynb`, gerado e executado por `src/build_modelo.py` (~8 min). Cada número
@@ -48,8 +48,12 @@ Treina no passado e mede no futuro, porque é assim que o modelo será usado. Fo
 | Validação | 31/07/2026 | 14.032 | 2.344 | 11.688 | 711 | 6,1% |
 | Score | 30/09/2026 | 14.753 | 2.250 | 12.503 | ainda não há desfecho | — |
 
-- Escolhas (variáveis e hiperparâmetros) feitas **só no treino**, com validação cruzada de 5 dobras,
-  `random_state` = 42. A validação de 31/07 só mede o resultado final.
+- Variáveis e hiperparâmetros escolhidos **só no treino**, com validação cruzada de 5 dobras, `random_state` = 42.
+- O **tipo de modelo** (comparação e regra de empate, seções 6 e 8) e o **corte** (0,20 e 0,10, seção 10) foram
+  escolhidos **olhando a validação de 31/07**. Por isso a medida nessa foto pode estar um pouco otimista; falta uma
+  foto posterior, nunca usada, para confirmar (seção 14).
+- 9.975 das 11.688 pessoas da validação (85%) já estavam no treino, em outra data. O teste é em um **período novo**,
+  não em pessoas novas.
 - 31/07 é a última foto com desfecho conhecido antes do corte (saídas até 29/09).
 
 ## 3. Variáveis
@@ -101,7 +105,9 @@ vai de 0,849 para 0,850 na validação cruzada do treino e de 0,830 para 0,834 n
 - [x] Nenhuma variável usa `assinaturas.csv` como histórico (só a data da primeira assinatura, para o tempo de casa).
 - [x] A contagem de treinos é a nova, com app, Garmin e Apple Health (`treinos.py`).
 - [x] Variáveis de texto usam só registros anteriores à foto (60 dias para posts, 90 para chamados).
-- [x] A validação de 31/07 não entra em nenhuma escolha (variáveis, hiperparâmetros); o corte ainda não foi escolhido.
+- [x] A validação de 31/07 não entra na escolha das variáveis nem dos hiperparâmetros (só o treino).
+- [ ] **Limite:** a validação de 31/07 entrou na escolha do tipo de modelo e do corte (0,20 e 0,10). Não é vazamento
+  no treino, mas a medida pode estar um pouco otimista; falta confirmar numa foto posterior, nunca usada (seção 14).
 - [x] Sem `renovacao_desligada`: quem desligou sai da base do modelo (Caminho A); com ela a AUC seria 0,93.
 
 ## 5. Antes e depois da contagem nova de treinos
@@ -131,9 +137,22 @@ escolhidos (`saidas/graficos_modelo/corte_matriz_confusao_metricas.csv`).
 
 ## 7. Métricas por plano
 
-**Pendente.** Só a leitura geral já existe: entre quem tem cobrança nos próximos 60 dias (6.277 na validação,
-683 saídas) a AUC da logística cai para 0,671 (nb §5). A AUC geral se apoia em parte na
-diferença entre mensal e anual.
+Validação de 31/07, só Caminho B. Fonte: modelo salvo (`saidas/modelo/logistica_enxuta.joblib`) aplicado à foto
+`dados/processados/modelo_foto_20260731.parquet`, separado por plano; recalculado em 15/12.
+
+| Plano | Pessoas | Saídas | Taxa de saída | AUC |
+| --- | --- | --- | --- | --- |
+| Mensal | 5.511 | 612 | 11,1% | 0,667 |
+| Anual | 6.177 | 99 | 1,6% | 0,952 |
+| **Geral** | 11.688 | 711 | 6,1% | 0,834 |
+
+- **Boa parte da AUC geral vem de separar mensal de anual:** só com a variável `mensal`, a AUC já é 0,707.
+- **Dentro do mensal o modelo separa menos** (0,667), e é lá que estão 612 das 711 saídas (86%). É essa a AUC a ter em
+  mente ao escolher quem contatar entre os mensais.
+- **No anual a AUC é alta, mas são só 99 saídas,** e 90 delas vêm das 797 pessoas com renovação nos próximos 60 dias:
+  o modelo acerta sobretudo porque sabe quando o anual pode sair.
+- Entre quem tem cobrança nos próximos 60 dias (6.277 na validação, 683 saídas) a AUC da logística cai para 0,671
+  (nb §5), pelo mesmo motivo: sem quem não pode sair na janela, fica a parte mais difícil.
 
 ## 8. A escolha do modelo: performance × explicabilidade
 
@@ -209,6 +228,18 @@ Calibração por faixa de score:
   diferença caiu (6,7% contra 5,3%). A ordem continua
   boa (AUC 0,834), mas **a probabilidade não deve ser lida como taxa exata**: por isso o corte
   usa a precisão medida na validação, e não a probabilidade, para calcular o retorno.
+- **A campanha de 10/08 explica parte dessa diferença.** Ela caiu dentro da janela da validação (01/08 a 29/09); a do
+  treino terminou antes, em 30/07. Com o modelo salvo e os grupos de `campanha_ago26.csv` (recalculado em 15/12):
+
+  | Grupo na campanha | Pessoas | Prevista | Saída real | Prev./real |
+  | --- | --- | --- | --- | --- |
+  | Controle (sem contato) | 2.949 | 8,2% | 7,1% | 1,17 |
+  | Contatado (cupom, desafio ou conteúdo) | 8.685 | 8,4% | 5,2% | 1,63 |
+  | **Total da validação** | 11.688 | 8,6% | 6,1% | 1,41 |
+
+  O total inclui 54 pessoas que não estavam na lista da campanha (todas saíram). O previsto é quase igual nos dois
+  grupos, mas quem foi contatado saiu menos: sem o contato, o exagero do modelo é bem menor (1,17 vez). Limite: a
+  saída real da validação, e a precisão usada no corte, já trazem o efeito da campanha em 3 de cada 4 pessoas.
 - **"Sem treino no trimestre"** tem a maior AUC, mas não é contatado: as saídas dali são FN por decisão, não por erro
   do modelo.
 
@@ -460,12 +491,19 @@ não um número fixo. No risco baixo os motivos aparecem, mas não geram contato
 ## 14. Limites
 
 - Uma foto de treino e uma de validação; não há desfecho depois de 30/09.
+- **A validação de 31/07 não é um teste intocado.** Variáveis e hiperparâmetros saíram só do treino, mas o tipo de
+  modelo e o corte (0,20 e 0,10) foram escolhidos olhando essa foto: as medidas podem estar um pouco otimistas. Falta
+  uma foto posterior, nunca usada, para confirmar.
+- **Período novo, não pessoas novas:** 9.975 das 11.688 pessoas da validação (85%) já estavam no treino, em outra data.
+- **Dentro do mensal o modelo separa menos** (AUC 0,667, contra 0,834 no geral); no anual (0,952) são só 99 saídas
+  (seção 7).
 - Carência é rara (22 no treino, todas saíram; 25 na foto de 30/09): o peso é grande e, com ela, o score vai a
   quase 100%.
 - Entre quem tem cobrança em 60 dias o modelo separa menos (AUC 0,671).
 - **O modelo prevê mais saídas do que acontecem.** Na validação de 31/07 prevê 8,6% e saíram 6,1% (1,4 vez); em
   "Rua · constante", 9,6% contra 5,6% (1,7 vez). A taxa de saída caiu de 8,5% no treino (junho e julho) para 6,1%
-  na validação (agosto e setembro), e caiu mais na rua (10,2% → 6,7%) que no vídeo (6,3% → 5,3%); seção 9.2. A
+  na validação (agosto e setembro), e caiu mais na rua (10,2% → 6,7%) que no vídeo (6,3% → 5,3%); seção 9.2. Parte
+  vem da campanha de 10/08, dentro da janela: o exagero é de 1,17 vez no controle e 1,63 vez em quem foi contatado. A
   ordem de risco continua certa (AUC 0,834), por isso o corte foi calibrado na validação: usa a precisão medida
   nela, e não a probabilidade do modelo. **Próximo passo:** recalibrar a probabilidade (por exemplo, Platt ou
   isotônica numa foto mais recente) antes de usá-la como taxa esperada no ROI.

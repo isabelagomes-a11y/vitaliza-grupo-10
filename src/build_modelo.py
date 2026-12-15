@@ -25,7 +25,10 @@ md("""
 
 **Desenho** (`decisoes.md`, 12/12): treino na foto de 31/05/2026, validação "no futuro" na de 31/07/2026 e
 score na de 30/09/2026. Quem já desligou a renovação automática fica fora do modelo (Caminho A, regra própria).
-As escolhas usam só o treino (validação cruzada de 5 dobras, semente 42); a validação só mede o resultado.
+Variáveis e hiperparâmetros são escolhidos só no treino (validação cruzada de 5 dobras, semente 42). O tipo de modelo
+(seção 5) e o corte (`docs/modelo.md`, seção 10) foram escolhidos olhando a validação de 31/07: a medida pode estar um
+pouco otimista, e falta uma foto posterior, nunca usada, para confirmar. 85% das pessoas da validação já estavam no
+treino, em outra data: o teste é em um período novo, não em pessoas novas.
 Código em `src/vitaliza/model.py`; texto e leitura em `docs/modelo.md`.
 
 Seções: 1 · fotos e Caminho A · 2 · variáveis repetidas · 3 · versão enxuta · 4 · idade, sexo e saúde
@@ -225,7 +228,7 @@ print({k: v for k, v in resumo.items() if k.startswith("auc")})
 pd.DataFrame(taxa).T.sort_values("peso", key=abs, ascending=False).round(3)
 """)
 
-md("## 7 · Foto de 30/09: quem recebe score\n\nO score por segmento e o corte ainda são pendentes (`docs/modelo.md`). Aqui só a contagem, incluindo quem está em carência.")
+md("## 7 · Foto de 30/09: quem recebe score\n\nO score por segmento e o corte estão em `docs/modelo.md` (seções 10 e 11). Aqui só a contagem, incluindo quem está em carência.")
 code("""
 s0 = pd.read_parquet(PROC / "modelo_foto_20260930.parquet").set_index("user_id")
 N["score_30set"] = dict(pagantes=len(s0), caminho_a=int(caminho_a(s0).sum()), recebem_score=len(sc),
