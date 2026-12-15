@@ -8,13 +8,13 @@ Igor Moreira · Isabela Gomes · Lucas Murta · Roberto Fernandes Fortes Neto
 ## 1. A pergunta e a resposta
 
 - **A pergunta:** entre os assinantes pagantes, quem vai sair nos próximos 60 dias?
-- **A resposta:** uma regressão logística com 10 informações que a Vitaliza já tem. Em assinantes que o modelo nunca viu, ela ordena o risco com **AUC 0,834** (0,5 seria sortear; 1, acertar sempre).
+- **A resposta:** uma regressão logística com 10 informações que a Vitaliza já tem. Em um período que o modelo nunca viu, ela ordena o risco com **AUC 0,834** (0,5 seria sortear; 1, acertar sempre).
 - **Quem desligou a renovação automática já decidiu sair** (96% a 99% dos que têm cobrança em 60 dias saem). Essa pessoa não precisa de modelo: vai para uma regra, o **Caminho A** (oferta na hora da cobrança). O modelo cuida de quem ainda não decidiu. Em 30/09, 2.250 pessoas no Caminho A e 12.503 com score.
 
 ## 2. Como garantimos que o modelo funciona fora do treino
 
-- **Treinamos no passado e medimos no futuro**, como o modelo será usado: treino na foto de 31/05/2026 (11.965 assinantes, 8,5% saíram) e medição na de 31/07 (11.688, 6,1% saíram), a última com resultado conhecido antes do corte. Toda escolha (variáveis e ajustes) foi feita só no treino; a foto de 31/07 só mede.
-- **Comparação justa:** os 5 modelos vistos em aula, com as mesmas 10 variáveis. **Regra fixada antes de medir:** diferença de AUC menor que 0,01 é empate, e no empate fica o mais explicável. Logística 0,834, rede neural 0,833 e XGBoost 0,833: empate. Das três, a logística é a única que dá um peso por informação, e é esse peso que diz o motivo de cada cliente.
+- **Treinamos no passado e medimos no futuro**, como o modelo será usado: treino na foto de 31/05/2026 (11.965 assinantes, 8,5% saíram) e medição na de 31/07 (11.688, 6,1% saíram), a última com resultado conhecido antes do corte. As variáveis e os ajustes foram escolhidos só no treino; o tipo de modelo e o corte, na foto de 31/07. E 9.975 das 11.688 pessoas (85%) também estavam no treino, em outra data: o que é novo é o período, não as pessoas.
+- **Comparação justa:** os 5 modelos vistos em aula, com as mesmas 10 variáveis. **Regra fixada antes de medir:** diferença de AUC menor que 0,01 é empate, e no empate fica o mais explicável. Logística 0,834, rede neural 0,833 e XGBoost 0,833: empate. Só a logística dá um peso por informação, que explica o motivo de cada cliente.
 - **Sobreajuste (decorar o treino):** a distância entre a AUC do treino e a da validação é a menor na logística (logística 0,018; rede neural 0,024; árvore podada 0,037; XGBoost 0,054; Random Forest 0,073). Uma árvore sem limite tira 1,000 no treino e 0,590 na validação: decorou.
 - **Menos é mais:** com todas as 42 variáveis candidatas, a logística tira 0,834 e o melhor modelo, 0,837 (XGBoost); dentro do empate. Ficamos com 10.
 
@@ -53,7 +53,7 @@ O modelo dá a cada pessoa uma probabilidade; a Vitaliza precisa de uma regra. *
 
 - **Precisão e recall puxam para lados opostos.** Em 0,20, de cada 5 contatados 1 ia sair (20,4%) e achamos 45% de quem sai. Em 0,10, achamos 85%, mas só 13,7% dos contatados iam sair. O equilíbrio vem do custo de cada canal: notificação custa R$ 0,01 e pode ir a muitos; WhatsApp custa R$ 0,40 e tem 1.500 vagas, então vai para quem tem mais risco. Em 30/09, 1.743 pessoas passam de 0,20: é ali que as vagas acabam. Entre os limites testados, 0,20 teve o melhor resultado médio nos três cenários de efeito do contato.
 - **Por que a acurácia engana:** só 6,1% saem, então dizer "ninguém sai" acerta 93,9%, mais que os nossos limites, sem achar ninguém. Por isso medimos precisão e recall. Comparada ao acaso, a precisão média do modelo (AUC-PR 0,267) é 4,4 vezes a de contatar sem critério (6,1%).
-- **Em 30/09, em pessoas:** 34 no atendimento humano, 1.500 no WhatsApp, 3.142 por notificação ou e-mail, 7.344 sem contato e 483 que não devem ser contatados. Custo: **R$ 1.243 por mês**, longe do teto de R$ 40 mil.
+- **Em 30/09, em pessoas:** 34 no atendimento humano, 1.500 no WhatsApp, 3.142 por notificação ou e-mail, 7.344 sem contato e 483 que não devem ser contatados. Custo: **R$ 1.243 por mês**, longe do teto de R$ 40 mil. Aqui a capacidade toda do WhatsApp vai para o modelo. No plano de Negócios, 300 vagas vão para o Caminho A, e o modelo fica com 1.200 e R$ 1.126: essa divisão é decisão de Negócios.
 
 ![Fig. 2. À esquerda, precisão × recall na validação; à direita, quem recebe o quê em 30/09. Fonte: corte.json.](../saidas/graficos_modelo/corte.png)
 
@@ -62,8 +62,9 @@ O modelo dá a cada pessoa uma probabilidade; a Vitaliza precisa de uma regra. *
 ## 5. Onde o modelo erra
 
 - **Ordena pior em "Chegando"** (AUC 0,758, contra 0,834 no total; nos outros segmentos, de 0,821 a 0,902). Quem acabou de chegar tem pouco histórico: com um ou dois meses de casa, dias sem treinar e posts ainda dizem pouco.
-- **Superestima o risco:** previu 8,6% de saída e saíram 6,1% (1,4 vez); em "Rua · constante", 9,6% contra 5,6% (1,7 vez). O treino olhou junho e julho, inverno, quando quem treina na rua saía mais (10,2% contra 6,3% no vídeo); em agosto e setembro a diferença caiu (6,7% contra 5,3%). A ordem continua certa, então o corte usa a precisão medida na validação, e não a probabilidade. **Próximo passo:** recalibrar a probabilidade numa foto mais recente antes de usá-la como taxa esperada no ROI.
-- **Os erros têm custo diferente:** contatar à toa (1.211 no WhatsApp) custa R$ 0,40 e algum incômodo; deixar de contatar quem sai (373 fora do WhatsApp, parte com notificação) custa a assinatura. Entre quem tem cobrança nos próximos 60 dias o modelo separa menos (AUC 0,671).
+- **Superestima o risco:** previu 8,6% de saída e saíram 6,1% (1,4 vez); em "Rua · constante", 9,6% contra 5,6% (1,7 vez). O treino olhou junho e julho, inverno, quando quem treina na rua saía mais (10,2% contra 6,3% no vídeo); em agosto e setembro a diferença caiu (6,7% contra 5,3%). A ordem continua certa, então o corte usa a precisão medida na validação, e não a probabilidade.
+- **Os erros têm custo diferente:** contatar à toa (1.211 no WhatsApp) custa R$ 0,40 e algum incômodo; deixar de contatar quem sai (373 fora do WhatsApp, parte com notificação) custa a assinatura.
+- **Boa parte da AUC geral vem do plano:** dentro do mensal ela é 0,667; dentro do anual, 0,952. Entre quem tem cobrança nos próximos 60 dias, 0,671.
 
 ## 6. A API: o modelo e a mensagem num só lugar
 
@@ -82,17 +83,18 @@ A API roda no computador e tem três endereços: **/saude** (diz se está no ar)
 **Como rodar, em 4 passos** (Windows, na pasta do projeto; o modelo já vem treinado e a API não precisa dos dados):
 
 1. Instalar: `python -m venv .venv` e `.venv\Scripts\python -m pip install -r requirements.txt`.
-2. Criar o arquivo de senha: `copy .env.example .env` (o usuário e a senha de exemplo já funcionam; a chave do Gemini é opcional).
+2. Criar o arquivo de senha: `copy .env.example .env` (a senha de exemplo já funciona; a chave do Gemini é opcional).
 3. Ligar: `.venv\Scripts\uvicorn src.api:app --host 127.0.0.1 --port 8000` e deixar o terminal aberto.
-4. Abrir http://127.0.0.1:8000/docs, clicar em Authorize (usuário e senha do .env), depois em POST /prever → Try it out → Execute.
+4. Abrir http://127.0.0.1:8000/docs, clicar em Authorize (senha do .env), depois em POST /prever → Try it out → Execute.
 
-O código fica separado por papel: modelo em src/vitaliza/model.py, mensagem em src/vitaliza/mensagem.py, API em src/api.py. O teste src/testar_api.py roda 9 casos (senha errada, Caminho A, riscos alto, médio e baixo, não contatar) sem chamar o Gemini, e todos passam.
+O código fica separado por papel: modelo em src/vitaliza/model.py, mensagem em src/vitaliza/mensagem.py, API em src/api.py. O teste src/testar_api.py roda 9 casos sem chamar o Gemini, e todos passam.
 
 ## 7. Limites e próximos passos
 
-- Uma foto de treino e uma de validação; ainda não há resultado depois de 30/09 para medir de novo.
-- A probabilidade está alta demais (seção 5): recalibrar antes de usá-la como taxa esperada.
-- O efeito do contato é hipótese; o atendimento humano a partir de 0,70 entra como teste com grupo de controle para medi-lo.
+- **Falta medir numa foto posterior, nunca usada.** O tipo de modelo e o corte foram escolhidos na mesma foto que mede o resultado (31/07), então os números podem estar otimistas. Ainda não há resultado após 30/09.
+- **Nem todo risco alto tem motivo:** dos 1.743 com score de 0,20 ou mais em 30/09 (fora "Sem treino"), 1.056 (61%) não têm motivo de ação: o prompt diz "nenhum sinal específico" e a mensagem sai só pelo segmento.
+- A probabilidade está alta demais (seção 5): recalibrar numa foto mais recente antes de usá-la no ROI.
+- O efeito do contato é hipótese; o atendimento humano a partir de 0,70 é um teste, com grupo de controle, para medi-lo.
 - Revisar uma amostra das mensagens do Gemini antes de enviar em escala.
 
 Detalhes, números e decisões: docs/modelo.md e decisoes.md (12 e 13/12), no repositório vitaliza-grupo-11.

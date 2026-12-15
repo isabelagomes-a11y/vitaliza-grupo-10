@@ -41,6 +41,11 @@ FIXOS = {
     "candidatas": 42,                                 # docs/modelo.md, seções 3 e 6
     "auc_cobranca_60d": "0,671",                      # docs/modelo.md, seção 7
     "saida_rua_video": None,                          # vem de corte.json
+    # conferidos na revisão do PR #14 (comentários do Roberto); ainda não há CSV/JSON com eles
+    "repetidos": 9975,                                # pessoas da validação (31/07) que também estavam no treino (31/05)
+    "alto_sem_motivo": 1056,                          # risco alto em 30/09, sem "Sem treino", sem motivo de ação
+    "auc_mensal": "0,667", "auc_anual": "0,952",      # AUC na validação, por plano
+    "negocios_wa": 1200, "negocios_custo": 1126, "negocios_vagas_a": 300,  # Caminho B no plano de Negócios
     "testes_api": 9,                                  # src/testar_api.py: 9 casos, todos passam (rodado em 13/12)
 }
 GEMINI_13DEZ = ("Bateu a meta da corrida e agora sente falta de um novo horizonte para o próximo treino ao ar livre? "
@@ -115,7 +120,7 @@ SUB = f"Resumo executivo de Tecnologia · semana 10 · {GRUPO} · dezembro de 20
 h("1. A pergunta e a resposta")
 itens([
     "**A pergunta:** entre os assinantes pagantes, quem vai sair nos próximos 60 dias?",
-    f"**A resposta:** uma regressão logística com 10 informações que a Vitaliza já tem. Em assinantes que o modelo nunca "
+    f"**A resposta:** uma regressão logística com 10 informações que a Vitaliza já tem. Em um período que o modelo nunca "
     f"viu, ela ordena o risco com **AUC {num(auc_val)}** (0,5 seria sortear; 1, acertar sempre).",
     f"**Quem desligou a renovação automática já decidiu sair** ({FIXOS['caminho_a_saem']} dos que têm cobrança em 60 dias "
     f"saem). Essa pessoa não precisa de modelo: vai para uma regra, o **Caminho A** (oferta na hora da cobrança). O modelo "
@@ -133,12 +138,14 @@ itens([
     f"**Treinamos no passado e medimos no futuro**, como o modelo será usado: treino na foto de 31/05/2026 "
     f"({inteiro(FIXOS['treino_n'])} assinantes, {br(FIXOS['treino_taxa'])}% saíram) e medição na de 31/07 "
     f"({inteiro(val['caminho_b'])}, {pct(val['taxa'])} saíram), a última com resultado conhecido antes do corte. "
-    "Toda escolha (variáveis e ajustes) foi feita só no treino; a foto de 31/07 só mede.",
+    "As variáveis e os ajustes foram escolhidos só no treino; o tipo de modelo e o corte, na foto de 31/07. E "
+    f"{inteiro(FIXOS['repetidos'])} das {inteiro(val['caminho_b'])} pessoas ({pct(FIXOS['repetidos'] / val['caminho_b'], 0)}) "
+    "também estavam no treino, em outra data: o que é novo é o período, não as pessoas.",
     "**Comparação justa:** os 5 modelos vistos em aula, com as mesmas 10 variáveis. **Regra fixada antes de medir:** "
     "diferença de AUC menor que 0,01 é empate, e no empate fica o mais explicável. Logística "
     f"{num(auc_val)}, rede neural {num(float(modelos[(ENX, 'Rede neural')]['auc_validacao']))} e XGBoost "
-    f"{num(float(modelos[(ENX, 'XGBoost')]['auc_validacao']))}: empate. Das três, a logística é a única que dá um peso por "
-    "informação, e é esse peso que diz o motivo de cada cliente.",
+    f"{num(float(modelos[(ENX, 'XGBoost')]['auc_validacao']))}: empate. Só a logística dá um peso por informação, que "
+    "explica o motivo de cada cliente.",
     f"**Sobreajuste (decorar o treino):** a distância entre a AUC do treino e a da validação é a menor na logística ({dist}). "
     f"Uma árvore sem limite tira {num(float(sem_lim['auc_treino']))} no treino e {num(float(sem_lim['auc_validacao']))} "
     "na validação: decorou.",
@@ -206,7 +213,9 @@ itens([
     f"do modelo (AUC-PR {num(mt['auc_pr'])}) é {br(mt['ganho_auc_pr'])} vezes a de contatar sem critério ({pct(mt['taxa_base'])}).",
     f"**Em 30/09, em pessoas:** {inteiro(cs)} no atendimento humano, {inteiro(wa)} no WhatsApp, {inteiro(lt)} por notificação "
     f"ou e-mail, {inteiro(plano['sem_contato'])} sem contato e {inteiro(plano['nao_contatar'])} que não devem ser contatados. "
-    f"Custo: **R$ {inteiro(plano['custo_total'])} por mês**, longe do teto de R$ 40 mil.",
+    f"Custo: **R$ {inteiro(plano['custo_total'])} por mês**, longe do teto de R$ 40 mil. Aqui a capacidade toda do "
+    f"WhatsApp vai para o modelo. No plano de Negócios, {inteiro(FIXOS['negocios_vagas_a'])} vagas vão para o Caminho A, e o "
+    f"modelo fica com {inteiro(FIXOS['negocios_wa'])} e R$ {inteiro(FIXOS['negocios_custo'])}: essa divisão é decisão de Negócios.",
 ])
 figura(GM / "corte.png", 17.0,
        "Fig. 2. À esquerda, precisão × recall na validação; à direita, quem recebe o quê em 30/09. Fonte: corte.json.")
@@ -223,11 +232,12 @@ itens([
     f"O treino olhou junho e julho, inverno, quando quem treina na rua saía mais ({pct(rv['treino_31mai']['rua'])} contra "
     f"{pct(rv['treino_31mai']['video'])} no vídeo); em agosto e setembro a diferença caiu ({pct(rv['validacao_31jul']['rua'])} "
     f"contra {pct(rv['validacao_31jul']['video'])}). A ordem continua certa, então o corte usa a precisão medida na validação, "
-    "e não a probabilidade. **Próximo passo:** recalibrar a probabilidade numa foto mais recente antes de usá-la como taxa "
-    "esperada no ROI.",
+    "e não a probabilidade.",
     f"**Os erros têm custo diferente:** contatar à toa ({inteiro(float(alto['fp']))} no WhatsApp) custa R$ 0,40 e algum "
     f"incômodo; deixar de contatar quem sai ({inteiro(float(alto['fn']))} fora do WhatsApp, parte com notificação) custa a "
-    f"assinatura. Entre quem tem cobrança nos próximos 60 dias o modelo separa menos (AUC {FIXOS['auc_cobranca_60d']}).",
+    "assinatura.",
+    f"**Boa parte da AUC geral vem do plano:** dentro do mensal ela é {FIXOS['auc_mensal']}; dentro do anual, "
+    f"{FIXOS['auc_anual']}. Entre quem tem cobrança nos próximos 60 dias, {FIXOS['auc_cobranca_60d']}.",
 ])
 
 h("6. A API: o modelo e a mensagem num só lugar")
@@ -258,20 +268,23 @@ itens([
 par("**Como rodar, em 4 passos** (Windows, na pasta do projeto; o modelo já vem treinado e a API não precisa dos dados):")
 itens([
     "Instalar: `python -m venv .venv` e `.venv\\Scripts\\python -m pip install -r requirements.txt`.",
-    "Criar o arquivo de senha: `copy .env.example .env` (o usuário e a senha de exemplo já funcionam; a chave do Gemini é opcional).",
+    "Criar o arquivo de senha: `copy .env.example .env` (a senha de exemplo já funciona; a chave do Gemini é opcional).",
     "Ligar: `.venv\\Scripts\\uvicorn src.api:app --host 127.0.0.1 --port 8000` e deixar o terminal aberto.",
-    "Abrir http://127.0.0.1:8000/docs, clicar em Authorize (usuário e senha do .env), depois em POST /prever → "
+    "Abrir http://127.0.0.1:8000/docs, clicar em Authorize (senha do .env), depois em POST /prever → "
     "Try it out → Execute.",
 ], numerada=True)
 par(f"O código fica separado por papel: modelo em src/vitaliza/model.py, mensagem em src/vitaliza/mensagem.py, API em "
-    f"src/api.py. O teste src/testar_api.py roda {FIXOS['testes_api']} casos (senha errada, Caminho A, riscos alto, médio e "
-    "baixo, não contatar) sem chamar o Gemini, e todos passam.", pequeno=True)
+    f"src/api.py. O teste src/testar_api.py roda {FIXOS['testes_api']} casos sem chamar o Gemini, e todos passam.", pequeno=True)
 
 h("7. Limites e próximos passos")
 itens([
-    "Uma foto de treino e uma de validação; ainda não há resultado depois de 30/09 para medir de novo.",
-    "A probabilidade está alta demais (seção 5): recalibrar antes de usá-la como taxa esperada.",
-    "O efeito do contato é hipótese; o atendimento humano a partir de 0,70 entra como teste com grupo de controle para medi-lo.",
+    "**Falta medir numa foto posterior, nunca usada.** O tipo de modelo e o corte foram escolhidos na mesma foto que mede o "
+    "resultado (31/07), então os números podem estar otimistas. Ainda não há resultado após 30/09.",
+    f"**Nem todo risco alto tem motivo:** dos {inteiro(lim020['no_30set'])} com score de 0,20 ou mais em 30/09 (fora \"Sem treino\"), "
+    f"{inteiro(FIXOS['alto_sem_motivo'])} ({pct(FIXOS['alto_sem_motivo'] / lim020['no_30set'], 0)}) não têm motivo de ação: "
+    "o prompt diz \"nenhum sinal específico\" e a mensagem sai só pelo segmento.",
+    "A probabilidade está alta demais (seção 5): recalibrar numa foto mais recente antes de usá-la no ROI.",
+    "O efeito do contato é hipótese; o atendimento humano a partir de 0,70 é um teste, com grupo de controle, para medi-lo.",
     "Revisar uma amostra das mensagens do Gemini antes de enviar em escala.",
 ])
 par("Detalhes, números e decisões: docs/modelo.md e decisoes.md (12 e 13/12), no repositório vitaliza-grupo-11.", pequeno=True)
