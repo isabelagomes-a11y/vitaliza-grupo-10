@@ -117,9 +117,10 @@ Chegando, 86 de 664 (13%) têm "muitos dias sem treinar"; em Rua · constante, 2
   do ciclo (R$ 25). É **o único lugar do plano com desconto**, porque é onde 97% sairiam sem ação. Dar o cupom às 1.200
   pessoas do WhatsApp do B custaria R$ 34 mil por mês, quase o teto do CRM, e 79% delas ficariam de qualquer jeito.
 - **Momento:** entre o aviso da loja e a cobrança. No mensal, é a próxima cobrança; no anual, a renovação.
-- **Mensagem de exemplo** (precisa de um briefing próprio; ver a seção 7): "Vimos que sua renovação está desligada.
-  Se quiser continuar treinando com a gente, liberamos 1 mês grátis no fim do seu plano: é só religar a renovação no
-  app."
+- **Mensagem real do lote** (Gemini, combinação C006: Rua · quase parou, anual, 152 pessoas;
+  `saidas/lote/mensagens_por_combinacao.csv`, PR #17): "Como sua renovação automática está desligada, você pode religar
+  agora no app para garantir um mês grátis no fim do seu plano anual e continuar com seus treinos, vídeos, metas e
+  desafios."
 - **Quando não agir:** "Sem treino no trimestre", mesmo dentro do Caminho A (101 das 701 cobranças em 60 dias).
   **Cuidado:** no anual, o mês grátis não mudou o desligamento em agosto (+0,3 a +2,6 pontos, intervalos cruzando o
   zero). Por isso o uplift do A é a premissa mais frágil e a primeira a ser medida.
