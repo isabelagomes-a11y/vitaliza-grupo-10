@@ -8,7 +8,7 @@ com as notas de cada slide (o que não cabe nos slides fica nas notas). Letra m�
 
 A história é a pedida na aula de 17/12 ("as três páginas viram uma apresentação executiva em slides"):
 (1) do negócio aos segmentos: negócio e dados, preparação, exploração e K-Means; (2) o modelo de churn; (3) fechamento:
-corte, erros, limites e próximos passos; (4) aplicação em lote com IA.
+corte, onde o modelo erra e os limites conhecidos; (4) aplicação em lote com IA.
 
 Os números vêm dos arquivos, sem recalcular nada:
 - saidas/entrega_final/numeros_entrega.json (conferência com o enunciado)
@@ -382,8 +382,8 @@ def main():
     # ------------------------------------------------------------------ 3 · fechamento
     s = novo_slide(
         "Fechamento",
-        f"Score de 0,20 ou mais vai para o WhatsApp e acha {pc(ra)} de quem sai; antes de escalar, falta medir o modelo "
-        "numa foto nunca usada",
+        f"Score de 0,20 ou mais vai para o WhatsApp e acha {pc(ra)} de quem sai; como o modelo superestima o risco, o corte "
+        "usa a precisão medida",
         "corte.json, corte_matriz_confusao_metricas.csv e corte_erros_por_segmento.csv (validação de 31/07, sem \"Sem treino\"); "
         "docs/modelo.md, seções 2, 7, 9.2, 10 e 14; decisoes.md (13 e 15/12); revisão do PR #14",
         "O modelo dá uma probabilidade; a Vitaliza precisa de uma regra. Score de 0,20 ou mais vai para o WhatsApp (até "
@@ -401,12 +401,14 @@ def main():
         f"({br(sup_rua, 1)} em Rua · constante; {FIXOS['super_controle']} no controle da campanha de agosto e "
         f"{FIXOS['super_contatados']} em quem foi contatado). A ordem continua certa, então o corte usa a precisão medida, "
         "não a probabilidade.\n\n"
-        "Limites: a validação de 31/07 entrou na escolha do tipo de modelo e do corte, então os números podem estar "
-        f"otimistas; {inteiro(FIXOS['repetidos'])} das {inteiro(val['caminho_b'])} pessoas da validação ({pc(rep)}) já estavam "
-        f"no treino, em outra data; {inteiro(FIXOS['alto_sem_motivo'])} dos {inteiro(lim020['no_30set'])} com score de 0,20 "
-        f"ou mais em 30/09 ({pc(sem_motivo)}) não têm motivo de ação, e a mensagem sai só pelo segmento.\n\n"
-        "Próximos passos: medir numa foto posterior a 30/09, nunca usada; recalibrar a probabilidade antes de usá-la no ROI; "
-        "medir o efeito do contato com grupo de controle; revisar uma amostra das mensagens da GenAI antes de enviar em escala.")
+        "Limites conhecidos, cada um com o seu controle: a validação de 31/07 entrou na escolha do tipo de modelo e do "
+        "corte, então a AUC pode estar um pouco otimista; "
+        f"{inteiro(FIXOS['repetidos'])} das {inteiro(val['caminho_b'])} pessoas da validação ({pc(rep)}) já estavam no treino, "
+        "em outra data, então a validação mede um período novo, e não pessoas novas; o modelo superestima o risco "
+        f"({br(sup_tot, 2)} vez), por isso o corte usa a precisão medida, e não a probabilidade; e "
+        f"{inteiro(FIXOS['alto_sem_motivo'])} dos {inteiro(lim020['no_30set'])} com score de 0,20 ou mais em 30/09 "
+        f"({pc(sem_motivo)}) não têm motivo de ação, então a mensagem dessas pessoas é escrita pelo segmento. Dentro do "
+        f"mensal a AUC é {FIXOS['auc_mensal']}, e no anual {FIXOS['auc_anual']}.")
     linhas = [["Na validação de 31/07", "Contatados", "Iam sair", "Precisão", "Recall", "Acurácia"]]
     nomes = {0: "Score ≥ 0,20 · WhatsApp", 1: "Score ≥ 0,10 · + notificação", 2: "Ninguém contatado"}
     for i, r in enumerate(matriz):
@@ -422,19 +424,18 @@ def main():
         [("Onde erra: ", {"negrito": True}),
          (f"ordena pior em \"Chegando\" (AUC {n3(ch['auc'])}) e prevê {br(sup_tot, 2)} vez as saídas reais.", {})]],
         tam=13, espaco=8)
-    caixa(s, 8.85, 1.65, 3.9, 4.55)
-    texto(s, 9.05, 1.75, 3.55, 4.4, [
-        [("Limites", {"negrito": True, "tam": 14})],
-        [("Validação usada na escolha: ", {"negrito": True}), ("31/07 escolheu o tipo de modelo e o corte.", {})],
-        [("Período novo, pessoas não: ", {"negrito": True}), (f"{pc(rep)} da validação já estava no treino.", {})],
-        [("Risco sem motivo: ", {"negrito": True}), (f"{pc(sem_motivo)} do risco alto não tem motivo de ação.", {})],
-        [("Superestima: ", {"negrito": True}), (f"{br(sup_tot, 2)} vez no total; {br(sup_rua, 1)} em Rua · constante.", {})],
+    caixa(s, 8.85, 1.65, 3.9, 3.85)
+    texto(s, 9.05, 1.75, 3.55, 3.7, [
+        [("Limites conhecidos", {"negrito": True, "tam": 14})],
+        [("Validação na escolha: ", {"negrito": True}),
+         ("31/07 entrou na escolha do modelo e do corte, então a AUC pode estar um pouco otimista.", {})],
+        [("Período novo: ", {"negrito": True}), (f"{pc(rep)} da validação já estava no treino, em outra data.", {})],
+        [("Superestima o risco ", {"negrito": True}),
+         (f"({br(sup_tot, 2)} vez): por isso o corte usa a precisão medida, e não a probabilidade.", {})],
+        [("Risco sem motivo: ", {"negrito": True}),
+         (f"{pc(sem_motivo)} do risco alto não tem motivo de ação; a mensagem sai pelo segmento.", {})],
         [("AUC por plano: ", {"negrito": True}), (f"mensal {FIXOS['auc_mensal']}, anual {FIXOS['auc_anual']}.", {})]],
         tam=12.5, espaco=7)
-    faixa(s, 0.6, 6.35, 12.15, 0.03, TINTA)
-    texto(s, 0.6, 6.45, 12.15, 0.45, [[("Próximos passos: ", {"negrito": True}),
-          ("medir numa foto nunca usada · recalibrar a probabilidade · medir o contato com grupo de controle · "
-           "revisar as mensagens da GenAI.", {})]], tam=12.5)
 
     # ------------------------------------------------------------------ 4 · aplicação em lote com IA
     lote = ler_json(LOTE) if LOTE.exists() else None

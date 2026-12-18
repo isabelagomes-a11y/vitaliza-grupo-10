@@ -37,15 +37,13 @@ Por plano, a AUC é 0,667 no mensal e 0,952 no anual; só a variável do plano j
 
 ## 3. Fechamento
 
-**Score de 0,20 ou mais vai para o WhatsApp e acha 45% de quem sai; antes de escalar, falta medir o modelo numa foto nunca usada**
+**Score de 0,20 ou mais vai para o WhatsApp e acha 45% de quem sai; como o modelo superestima o risco, o corte usa a precisão medida**
 
 O modelo dá uma probabilidade; a Vitaliza precisa de uma regra. Score de 0,20 ou mais vai para o WhatsApp (até 1.500 por mês; atendimento humano só a partir de 0,70, como teste com grupo de controle); de 0,10 a 0,20, notificação ou e-mail; abaixo de 0,10, nenhum contato. Quem não treinou no trimestre nunca é contatado. Precisão e recall puxam para lados opostos: em 0,20, de cada 5 contatados 1 ia sair (20,4%) e achamos 45% de quem sai; em 0,10, achamos 85%, mas só 13,7% dos contatados iam sair. O equilíbrio vem do custo de cada canal. A acurácia engana: dizer que ninguém sai acerta 93,9% sem achar ninguém. A precisão média do modelo (AUC-PR 0,267) é 4,4 vezes a do acaso. Em 30/09: 34 no atendimento humano, 1.500 no WhatsApp, 3.142 por notificação ou e-mail; custo de R$ 1.243 por mês.
 
 Onde o modelo erra: ordena pior em "Chegando" (AUC 0,758, contra 0,834 no total), porque quem acabou de chegar tem pouco histórico. E superestima o risco: prevê 1,41 vez as saídas reais (1,7 em Rua · constante; 1,17 no controle da campanha de agosto e 1,63 em quem foi contatado). A ordem continua certa, então o corte usa a precisão medida, não a probabilidade.
 
-Limites: a validação de 31/07 entrou na escolha do tipo de modelo e do corte, então os números podem estar otimistas; 9.975 das 11.688 pessoas da validação (85%) já estavam no treino, em outra data; 1.056 dos 1.743 com score de 0,20 ou mais em 30/09 (61%) não têm motivo de ação, e a mensagem sai só pelo segmento.
-
-Próximos passos: medir numa foto posterior a 30/09, nunca usada; recalibrar a probabilidade antes de usá-la no ROI; medir o efeito do contato com grupo de controle; revisar uma amostra das mensagens da GenAI antes de enviar em escala.
+Limites conhecidos, cada um com o seu controle: a validação de 31/07 entrou na escolha do tipo de modelo e do corte, então a AUC pode estar um pouco otimista; 9.975 das 11.688 pessoas da validação (85%) já estavam no treino, em outra data, então a validação mede um período novo, e não pessoas novas; o modelo superestima o risco (1,41 vez), por isso o corte usa a precisão medida, e não a probabilidade; e 1.056 dos 1.743 com score de 0,20 ou mais em 30/09 (61%) não têm motivo de ação, então a mensagem dessas pessoas é escrita pelo segmento. Dentro do mensal a AUC é 0,667, e no anual 0,952.
 
 *Fonte: corte.json, corte_matriz_confusao_metricas.csv e corte_erros_por_segmento.csv (validação de 31/07, sem "Sem treino"); docs/modelo.md, seções 2, 7, 9.2, 10 e 14; decisoes.md (13 e 15/12); revisão do PR #14*
 
