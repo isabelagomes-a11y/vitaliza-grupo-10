@@ -69,7 +69,7 @@ A entrega conta uma história só: negócio e dados → preparação dos dados �
 | Decisões de dados e de modelo, com motivo, critério e linhas afetadas | `decisoes.md` |
 | Código, notebooks executados, gráficos, modelo treinado e mensagens do lote | `codigo/` |
 
-Repositório: github.com/isabelagomes-a11y/vitaliza-grupo-11 (branch main). O nome do repositório é antigo; o grupo é o G10.
+Repositório: github.com/isabelagomes-a11y/vitaliza-grupo-10 (branch main).
 
 **Para rodar:** os dados do case não estão nesta pasta. Dentro de `codigo/`, siga o `README.md`: o modelo já vem
 treinado (`saidas/modelo/`), então a API roda sem os dados ("Como rodar a API"). Para refazer tudo, coloque o data

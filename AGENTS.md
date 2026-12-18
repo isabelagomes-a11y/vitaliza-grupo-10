@@ -44,7 +44,7 @@ A Vitaliza é um app de assinatura para quem treina. Enunciado e dicionário de 
   - conferência com o enunciado: `src/conferencia_enunciado.py` · completude de uma base: `src/completude.py <base>`
   - relatório e apresentação: `src/entrega/dados.py` (junta e confere os números), depois `src/entrega/relatorio.py`
     e `src/entrega/apresentacao.py` (o PDF sai do Word e do PowerPoint)
-  - o grupo é o G10 em todo documento de entrega; `vitaliza-grupo-11` é só o nome do repositório
+  - o grupo é o G10 em todo documento de entrega; o repositório é `vitaliza-grupo-10` (a pasta local pode manter o nome antigo, `vitaliza-grupo-11`)
   - no Windows, os scripts que executam notebooks precisam do kernel do `.venv`: registre uma vez com
     `.venv\Scripts\python -m ipykernel install --prefix .venv --name vitaliza` e rode com `$env:VITALIZA_KERNEL = "vitaliza"`
 - Python 3.12; pandas 3.1.0, pyarrow 26.0.0, matplotlib 3.11.2, jupyterlab 4.6.4 (lista completa em requirements.txt)
