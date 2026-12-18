@@ -167,8 +167,8 @@ def main():
         [("Por que agora. ", {"negrito": True}),
          (f"Repor cada assinante que sai custa R$ {inteiro(P['cac'])} (CAC), o mesmo que {br(D['meses_margem_paga_cac'])} meses de margem "
           f"(R$ {br(P['margem_mes'], 2)}). Num mercado em que o Strava já personaliza (análises por treino em 2024; compra do Runna em 2025), "
-          f"reter custa menos que repor. {br(D['loja_pct'], 0)}% pagam pela loja e cancelam fora do app: a oferta na tela de "
-          "cancelamento não chega a eles.", {})],
+          f"reter custa menos que repor. {br(D['loja_pct'], 0)}% da base paga pela loja e cancela fora do app: a oferta na tela de "
+          "cancelamento não chega a essas pessoas.", {})],
         [("O que o deck responde. ", {"negrito": True}),
          (f"Em quem usar as 1.500 mensagens de WhatsApp e os 300 atendimentos de CS do mês, com qual oferta, dentro de "
           f"R$ {inteiro(P['teto_crm'] / 1000)} mil por mês, e quanto isso devolve.", {})]], tam=14, espaco=10)
@@ -176,13 +176,13 @@ def main():
     # ------------------------------------------------------------------ 2 · quem cancela
     s = prs.slides.add_slide(VAZIO)
     cabecalho(s, "2 · Quem cancela: o que os dados dizem?",
-              "Quem está chegando e quem desacelerou concentram o risco; quem paga e não treina não deve ser acordado", 2,
+              "Quem está chegando tem o maior risco no modelo, quem desacelerou já está desligando a renovação, e quem paga e não treina não deve ser acordado", 2,
               "docs/segmentacao.md e docs/caracterizacao.md (seções 2, 3 e 4); K-Means de 30/09 (src/build_segmentacao.py); "
               "risco médio: score do modelo em 30/09 (corte.json)")
     acao = {"Rua · constante": ("Alto valor, risco médio", "Proteger: celebrar a meta e propor a próxima"),
-            "Vídeo · constante": ("Alto valor, risco baixo", "Fora do playbook agora; investigar a renovação"),
+            "Vídeo · constante": ("Alto valor, risco baixo", "Escada do modelo, sem oferta própria; investigar a renovação"),
             "Chegando": ("Valor médio, risco alto", "Agir nas primeiras semanas"),
-            "Rua · quase parou": ("Valor baixo, risco alto", "Agir na cobrança (Caminho A)"),
+            "Rua · quase parou": ("Valor baixo; risco no Caminho A", f"{br(seg['Rua · quase parou']['renov_desligada_pct'], 0)}% já desligaram a renovação: agir na cobrança"),
             "Sem treino no trimestre": ("Não acordar", f"Nunca contatar: o contato fez +{br(SD['efeito_min'], 0)} a +{br(SD['efeito_max'], 0)} pontos desligarem a renovação")}
     linhas = [["Segmento (persona)", "Assinantes", "Saída em 60 dias\nmensal · anual", "Risco médio\n(modelo, fora o A)", "% receita →\n% do que saiu", "Valor × risco", "O que fazer"]]
     for sg in ORDEM:
@@ -221,7 +221,7 @@ def main():
                f"(CS a partir de 0,70; WhatsApp a partir de 0,20; low-touch de 0,10 a 0,20)"],
               ["Quem alcança", f"{inteiro(A['total'])} já desligaram; ~{inteiro(sum(A['por_mes'].values()))} por mês com cobrança. "
                                f"{pc(N['teste']['saida_A'])} deles sairiam",
-               f"{inteiro(sum(B['contatos'].values()))} contatos por mês; precisão de {pc(B['precisao_validacao']['whatsapp'])} no WhatsApp "
+               f"{inteiro(sum(B['contatos'].values()))} contatos por mês; precisão de {pc(B['precisao_validacao']['whatsapp'], 1)} nas 1.200 vagas do WhatsApp "
                f"e {pc(B['precisao_validacao']['low_touch'])} no low-touch"],
               ["Impacto (base, por mês)", f"{br(ra['evitadas'], 0)} renovações recuperadas; líquido de {rs(ra['liquido'])} "
                                           f"({rs(SA['liquido_A']['base'])} se a oferta não funcionar no anual)",
@@ -263,8 +263,8 @@ def main():
         [("Antes (registro de 03/12): ", {"negrito": True}), ("corte de 0,25, o exemplo da aula de 26/11; precisão de 74% e recall de 62%, inflados por quem já "
                                                   "tinha desligado a renovação.", {})],
         [("Depois (13/12): ", {"negrito": True}),
-         (f"esse grupo virou o Caminho A. No B, 0,20 → WhatsApp (precisão {pc(B['precisao_alto'])}, recall "
-          f"{pc(B['recall_alto'])}); 0,10 → baixo custo (recall {pc(B['recall_medio'])}).", {})],
+         (f"esse grupo virou o Caminho A. No B, 0,20 → WhatsApp (precisão {pc(B['precisao_alto'], 1)}, recall "
+          f"{pc(B['recall_alto'], 1)}); 0,10 → baixo custo (recall {pc(B['recall_medio'])}).", {})],
         [("Lição: ", {"negrito": True}), ("a precisão alta era ilusão; separar quem já decidiu mostrou onde o modelo ajuda.", {})],
         [("CS ≥ 0,70 em teste ", {"negrito": True}),
          (f"({inteiro(B['contatos']['cs'])} por mês). ", {}),
@@ -272,7 +272,7 @@ def main():
          (f"Rua · quase parou ({inteiro(A['por_segmento']['Rua · quase parou'])} dos {inteiro(A['total'])} do A).", {})]],
         tam=11, espaco=4)
     # marcos
-    marcos = [("Semana 4", "Caminho A no ar: aviso da loja → WhatsApp e e-mail; "
+    marcos = [("Semana 4", "Caminho A no ar: aviso da loja → WhatsApp; "
                f"{pc(P['controle_a'])} de controle sorteado, separado em mensal e anual"),
               ("Semana 6", "Caminho B no ar: lista mensal pelo score, CS ≥ 0,70 em teste, 10% de controle"),
               ("Semana 10", f"Leitura do A ({inteiro(T['por_grupo_A'])} por grupo): manter ou trocar a oferta; por plano, só "
@@ -296,50 +296,47 @@ def main():
               f"O líquido é de {rs(base['liquido'])} por mês no cenário base, e de {rs(SA['liquido_total']['base'])} se a oferta não funcionar no anual", 5,
               "saidas/negocios/Vitaliza_G10_ROI.xlsx (fórmulas abertas); premissas: enunciado, seção 03; uplift: premissa do grupo; "
               "campanha de agosto: docs/caracterizacao.md, seção 4")
-    linhas = [["Segmento", "Sinal, quando houver", "Canal", "Oferta", "Quando"],
-              ["Chegando", "muitos dias sem treinar", f"WhatsApp ({inteiro(B['por_segmento']['Chegando']['whatsapp'])})", "plano de início, treino de 20 min", "1ªs semanas"],
-              ["Rua · constante", "cumpriu a meta", f"WhatsApp ({inteiro(B['por_segmento']['Rua · constante']['whatsapp'])})", "próxima prova ou desafio", "após a meta"],
-              ["Rua · quase parou", "desligou a renovação", f"WhatsApp + e-mail ({inteiro(A['vagas_whatsapp_mes'])} no A)", "cupom 30% · mês grátis", "antes da cobrança"],
+    bs = B["por_segmento"]
+    linhas = [["Segmento", "Sinal, quando houver", "Canal (contatos do mês)", "Oferta", "Quando"],
+              ["Chegando", "muitos dias sem treinar", f"WhatsApp ({inteiro(bs['Chegando']['whatsapp'])}) · low-touch ({inteiro(bs['Chegando']['low_touch'])})", "plano de início, treino de 20 min", "1ªs semanas"],
+              ["Rua · constante", "cumpriu a meta", f"WhatsApp ({inteiro(bs['Rua · constante']['whatsapp'])}) · low-touch ({inteiro(bs['Rua · constante']['low_touch'])})", "próxima prova ou desafio", "após a meta"],
+              ["Vídeo · constante", "o do modelo", f"WhatsApp ({inteiro(bs['Vídeo · constante']['whatsapp'])}) · low-touch ({inteiro(bs['Vídeo · constante']['low_touch'])})", "nenhuma (mensagem do segmento)", "lista do mês"],
+              ["Caminho A (todos)", "desligou a renovação", f"WhatsApp ({inteiro(A['vagas_whatsapp_mes'])})", "cupom 30% · mês grátis", "antes da cobrança"],
               ["Sem treino", "—", "nenhum", "nenhuma", "nunca"]]
-    tabela(s, 0.6, 1.55, [1.6, 1.85, 1.75, 1.95, 1.2], linhas, tam=10.5, cab_tam=10, alt=0.36)
-    texto(s, 0.6, 3.45, 8.35, 0.5, f"Desconto só no Caminho A, onde {pc(T['saida_A'])} sairiam. No B, {pc(1 - B['precisao_validacao']['whatsapp'])} ficariam de qualquer jeito: o cupom "
-          f"no WhatsApp custaria R$ {br(N['custos']['cupom_b_para_todos_whatsapp'] / 1000, 0)} mil por mês. "
-          f"{pc(SI['pct_sem_motivo'])} do risco alto não tem sinal: a mensagem sai só pelo segmento.",
-          tam=10.5, cor=TINTA_2)
-    s.shapes.add_picture(str(GRAF), Inches(0.6), Inches(4.0), width=Inches(5.3))
-    texto(s, 6.05, 4.05, 2.9, 2.85, [
+    tabela(s, 0.6, 1.55, [1.55, 1.6, 2.25, 1.85, 1.1], linhas, tam=10, cab_tam=10, alt=0.33)
+    texto(s, 0.6, 3.6, 8.35, 0.5, f"Desconto só no Caminho A, onde {pc(T['saida_A'])} sairiam. {pc(SI['pct_sem_motivo'])} do risco alto não tem sinal: "
+          "a mensagem sai só pelo segmento. CS (score ≥ 0,70) fora da tabela: 34 por mês.", tam=10, cor=TINTA_2)
+    s.shapes.add_picture(str(GRAF), Inches(0.6), Inches(4.1), width=Inches(5.3))
+    INF = N["infraestrutura"]; QC = INF["queda_churn_pp"]
+    texto(s, 6.05, 4.15, 2.95, 2.75, [
         [("Custo: ", {"negrito": True}), (f"{rs(base['custo'])} por mês. ", {}), ("Retido: ", {"negrito": True}), (f"{rs(base['valor'])}.", {})],
-        [("Sem efeito no anual ", {"negrito": True}),
-         (f"({pc(SA['pct_valor_A_anual'])} do valor do A): {rs(SA['liquido_total']['pessimista'])} · {rs(SA['liquido_total']['base'])} · "
-          f"{rs(SA['liquido_total']['otimista'])} nos três cenários.", {})],
-        f"Valor retido: R$ {br(P['valor_retido'], 2)} = 3 × (R$ {br(P['liquido_loja'], 2)} − R$ {br(P['custo_servir'], 2)}).",
-        f"Uplift: A {pc(P['uplift_a']['pessimista'])} · {pc(P['uplift_a']['base'])} · {pc(P['uplift_a']['otimista'])}; "
-        f"B (WhatsApp) {pc(P['uplift_b']['pessimista']['whatsapp'])} · {pc(P['uplift_b']['base']['whatsapp'])} · {pc(P['uplift_b']['otimista']['whatsapp'])}.",
-        f"GenAI: R$ 0 no piloto; no plano pago, R$ {br(G['reais_mes'], 2)} por mês. Servidor: R$ 0 (API no computador).",
-        [("Equilíbrio: ", {"negrito": True}), (f"uplift de {pc(E['uplift_medio_B'], 1)} no B e {pc(E['uplift_A'], 1)} no A.", {})],
-        [("Dado nosso: ", {"negrito": True}), (f"em agosto, o cupom cortou de {br(min(cupom), 1)} a {br(max(cupom), 1)} pontos da saída do mensal ({pc(min(rel))} a {pc(max(rel))} de quem sairia).", {})]],
+        [("Infraestrutura: ", {"negrito": True}),
+         (f"servidor na nuvem R$ {inteiro(INF['servidor_reais'])} + GenAI em lote R$ {br(INF['genai_lote_reais'], 2)} "
+          f"(uma chamada por pessoa: R$\u00a0{br(G['lote']['reais_mes_uma_por_pessoa'], 2)}).", {})],
+        [("Churn: ", {"negrito": True}),
+         (f"de {br(INF['churn_2026'])}% para {br(INF['churn_2026'] - QC['base'], 1)}% por mês no base "
+          f"(−{br(QC['pessimista'], 2)} · −{br(QC['base'], 2)} · −{br(QC['otimista'], 2)} pontos).", {})],
+        [("Sem efeito no anual: ", {"negrito": True}),
+         (f"{rs(SA['liquido_total']['pessimista'])} · {rs(SA['liquido_total']['base'])} · {rs(SA['liquido_total']['otimista'])}.", {})],
+        [("Equilíbrio: ", {"negrito": True}), (f"uplift de {pc(E['uplift_medio_B'], 1)} no B e {pc(E['uplift_A'], 1)} no A.", {})]],
         tam=10.5, espaco=3)
     caixa(s, 9.2, 1.55, 3.55, 5.3)
+    PB = K["payback"]
     texto(s, 9.4, 1.65, 3.2, 5.15, [
-        [("Briefing da GenAI (7 campos)", {"negrito": True, "tam": 12})],
-        "Persona: o segmento · Dados: faixa, motivos e plano (sem score, nome ou idade) · Objetivo: voltar a treinar · "
-        "Tom e tamanho pelo canal (WhatsApp: até 2 frases) · Canal: o da escada · Restrições: sem saúde, sem citar risco, sem "
-        "prometer oferta não dada. No Caminho A, a oferta do plano entra no prompt.",
-        [(f"Mensagem do Gemini no app, Cliente A ({MSG['saida_prever']['segmento']} · {MSG['entrada_prever']['plano']} · "
-          f"faixa {MSG['saida_prever']['faixa_de_risco']} · {MSG['saida_prever']['canal_sugerido']}):", {"negrito": True, "tam": 11})],
-        [(f"\"{MSG['saida_prever']['mensagem']}\"", {"tam": 10.5})],
-        [(f"Origem: {MSG['saida_prever']['mensagem_origem']}, {MSG['data'][8:10]}/{MSG['data'][5:7]}. Score na API: "
-          f"{br(100 * MSG['saida_prever']['probabilidade_saida_60d'], 1)}% (31,2% no corte: a API arredonda o % ao ar livre).",
-          {"tam": 9.5, "cor": TINTA_2})],
-        [("KPIs e reavaliação", {"negrito": True, "tam": 12})],
+        [("A mensagem (Gemini, Cliente A)", {"negrito": True, "tam": 12})],
+        [(f"{MSG['saida_prever']['segmento']} · {MSG['entrada_prever']['plano']} · faixa {MSG['saida_prever']['faixa_de_risco']} · "
+          f"{MSG['saida_prever']['canal_sugerido']}: \"{MSG['saida_prever']['mensagem']}\"", {"tam": 10.5})],
+        [("Briefing de 7 campos, sem score, nome, idade ou dado de saúde.", {"tam": 9.5, "cor": TINTA_2})],
+        [("KPIs (valor esperado no base)", {"negrito": True, "tam": 12})],
         [("Retenção 60 dias: ", {"negrito": True}),
          (f"A {pc(K['retencao_60d']['A_sem_acao'])} → {pc(K['retencao_60d']['A_com_acao'])}; B {pc(K['retencao_60d']['B_sem_acao'], 1)} → "
           f"{pc(K['retencao_60d']['B_com_acao'], 1)}.", {})],
         [("Uplift contra o controle: ", {"negrito": True}), (f"A {pc(K['uplift_base']['A'])}; B {pc(K['uplift_base']['B_whatsapp'])} no WhatsApp.", {})],
         [("Custo por saída evitada: ", {"negrito": True}), (f"R$ {br(K['custo_por_saida_evitada']['total'], 0)} (retém R$ {br(P['valor_retido'], 0)}).", {})],
-        [("Líquido: ", {"negrito": True}), (f"{rs(K['liquido_mes']['total'])} por mês. ", {}), ("Payback: ", {"negrito": True}), ("1º mês.", {})],
-        f"Controle: {pc(P['controle_a'])} no A e {pc(P['controle_b'])} no B; o ROI não desconta o controle (no teste, o líquido base é de "
-        f"{rs(N['durante_o_teste']['liquido_total'])}). Leitura: semana 10 (A) e mês 6 (B)."],
+        [("Líquido: ", {"negrito": True}), (f"{rs(K['liquido_mes']['total'])} por mês.", {})],
+        [("Payback: ", {"negrito": True}), (f"{PB['base']} no base e no pessimista; sem efeito no anual, o pessimista {PB['sem_anual']['pessimista']}.", {})],
+        f"Controle de {pc(P['controle_a'])} no A e {pc(P['controle_b'])} no B, fora do ROI (no teste, {rs(N['durante_o_teste']['liquido_total'])}). "
+        "Leitura: semana 10 (A) e mês 6 (B)."],
         tam=10.5, espaco=4)
 
     # ------------------------------------------------------------------ 6 · riscos
@@ -374,7 +371,7 @@ def main():
          ("são os que mudam a decisão. O Strava e o atraso do pipeline mudam o prazo, não a escolha: o A não depende do modelo "
           f"e entra antes. O plano custa {pc(base['custo'] / P['teto_crm'])} do teto do CRM, então o orçamento não é o risco.", {})],
         [("E se o B tivesse custo fixo? ", {"negrito": True}),
-         (f"Com os R$ {inteiro(SF['custo_fixo_mes'] / 1000)} mil por mês de infraestrutura e engenheiro do guia (no nosso case, R$ 0), "
+         (f"Com os R$ {inteiro(SF['custo_fixo_mes'] / 1000)} mil por mês de infraestrutura e engenheiro do guia (no nosso case, um servidor de R$ {inteiro(N['infraestrutura']['servidor_reais'])}), "
           f"o B daria {rs(SF['liquido_B']['base'])} por mês no cenário base e precisaria de um uplift médio de "
           f"{pc(SF['uplift_medio_equilibrio'])} para empatar. Por isso o A, que é barato, vem primeiro, e o B é decidido pelo teste.", {})]],
         tam=11.5, espaco=5)

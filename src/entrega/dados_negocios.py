@@ -60,6 +60,17 @@ PRECO_GEMINI_USD = {"entrada": 0.30, "saida": 2.50}
 CARACTERES_POR_TOKEN = 4
 CAMBIO = 5.50                                  # R$ por US$, premissa do grupo (trocar pela cotação do dia)
 CUSTO_GENAI_MSG = 0.0                # Gemini, plano gratuito (decisoes.md, 13/12); premissa trocável na planilha
+# Aplicação em lote (PR #17, src/build_lote.py e saidas/lote/resumo_lote.json): uma chamada por combinação de segmento,
+# faixa, canal, motivos e plano. Caracteres somados dos prompts e das respostas das 94 combinações, e a média por pessoa
+# (cada combinação pesada pelo número de pessoas), para comparar com "uma chamada por pessoa".
+LOTE = dict(combinacoes=94, contatadas=4976, caracteres_prompt=154445, caracteres_resposta=14388,
+            caracteres_prompt_por_pessoa=1609.1720, caracteres_resposta_por_pessoa=103.8555,
+            reais_mes=0.1132, reais_mes_uma_por_pessoa=5.0794, geracoes_max=2)
+# Servidor na nuvem para a API e o lote do mês: AWS Lightsail, Linux, 2 GB de memória, 2 vCPUs, 60 GB de SSD,
+# US$ 12 por mês (https://aws.amazon.com/lightsail/pricing/, consultada em 18/12/2026). Premissa do grupo: o modelo
+# (scikit-learn) e o lote (pandas) cabem com folga em 2 GB; a API recebe poucas chamadas por dia.
+SERVIDOR_USD = 12.0
+PAGANTES_30SET = 14753                 # base de 30/09 (numeros_entrega.json, eda.assinantes)
 LIMITE_CS, LIMITE_ALTO, LIMITE_MEDIO = 0.70, 0.20, 0.10   # corte de Tecnologia (corte.json)
 # Uplift do Caminho B: os mesmos três cenários do corte (build_corte.py, UPLIFT), para os números baterem
 UPLIFT_B = CORTE_UPLIFT = {"pessimista": {"low_touch": .005, "whatsapp": .03, "cs": .10},
@@ -275,7 +286,17 @@ print("sinais no risco alto:", N["sinais"])
 # ================================================================== 6 · ROI
 titulo("6 · ROI por mês em três cenários")
 msgs = sum(cont_B.values()) + vagas_A
-custo_genai = msgs * CUSTO_GENAI_MSG
+igual("lote: contatados = mensagens do plano", LOTE["contatadas"], msgs)
+LOTE_JSON = SAIDAS / "lote" / "resumo_lote.json"
+if LOTE_JSON.exists():
+    rl = json.loads(LOTE_JSON.read_text(encoding="utf-8"))
+    igual("lote: combinações", rl["combinacoes"], LOTE["combinacoes"])
+    igual("lote: R$ por mês (por combinação)", rl["custo"]["plano_pago_por_combinacao"]["reais"], LOTE["reais_mes"], tol=0.0001)
+usd_lote = (LOTE["caracteres_prompt"] / CARACTERES_POR_TOKEN * PRECO_GEMINI_USD["entrada"]
+            + LOTE["caracteres_resposta"] / CARACTERES_POR_TOKEN * PRECO_GEMINI_USD["saida"]) / 1e6
+custo_genai = usd_lote * CAMBIO                 # plano pago, uma chamada por combinação (no piloto, plano gratuito: R$ 0)
+custo_servidor = SERVIDOR_USD * CAMBIO
+custo_infra = custo_genai + custo_servidor      # entra no custo total do plano, fora do A e do B
 roi = {}
 for cen in CENARIOS:
     # B: saídas evitadas = quem ia sair (precisão da validação) × uplift do canal; sem oferta com custo
@@ -285,14 +306,15 @@ for cen in CENARIOS:
     ret_A = {pl: por_mes[pl] * saida_A[pl] * UPLIFT_A[cen] for pl in por_mes}
     ficariam = {pl: por_mes[pl] * (1 - saida_A[pl]) for pl in por_mes}
     custo_oferta_A = sum((ret_A[pl] + ficariam[pl]) * OFERTA[pl] for pl in por_mes)
-    custo_contato_A = sum(por_mes.values()) * (CUSTO["whatsapp"] + CUSTO["email"])
+    custo_contato_A = sum(por_mes.values()) * CUSTO["whatsapp"]   # só WhatsApp, como no lote
     linha = dict(
         B=dict(evitadas=ev_B, valor=ev_B * VALOR_RETIDO, custo=custo_B, liquido=ev_B * VALOR_RETIDO - custo_B),
         A=dict(evitadas=sum(ret_A.values()), valor=sum(ret_A.values()) * VALOR_RETIDO,
                custo=custo_oferta_A + custo_contato_A, custo_oferta=custo_oferta_A, custo_contato=custo_contato_A))
     linha["A"]["liquido"] = linha["A"]["valor"] - linha["A"]["custo"]
     linha["total"] = {k: linha["A"][k] + linha["B"][k] for k in ["evitadas", "valor", "custo", "liquido"]}
-    linha["total"]["custo"] += custo_genai; linha["total"]["liquido"] -= custo_genai
+    linha["total"]["custo"] += custo_infra; linha["total"]["liquido"] -= custo_infra
+    linha["total"]["queda_churn_pp"] = 100 * linha["total"]["evitadas"] / PAGANTES_30SET
     linha["total"]["retorno"] = linha["total"]["liquido"] / linha["total"]["custo"]
     for k in ["A", "B", "total"]:
         linha[k] = {x: round(v, 2) for x, v in linha[k].items()}
@@ -313,7 +335,7 @@ custo_B = roi["base"]["B"]["custo"]
 eq_B = custo_B / (saem_tot_B * VALOR_RETIDO)                    # uplift médio que paga o B
 eq_B_wa = CUSTO["whatsapp"] / (prec["whatsapp"] * VALOR_RETIDO)  # por contato de WhatsApp
 den_A = sum(por_mes[pl] * saida_A[pl] * (VALOR_RETIDO - OFERTA[pl]) for pl in por_mes)
-fixo_A = sum(por_mes[pl] * (1 - saida_A[pl]) * OFERTA[pl] for pl in por_mes) + sum(por_mes.values()) * (CUSTO["whatsapp"] + CUSTO["email"])
+fixo_A = sum(por_mes[pl] * (1 - saida_A[pl]) * OFERTA[pl] for pl in por_mes) + sum(por_mes.values()) * CUSTO["whatsapp"]
 eq_A = fixo_A / den_A
 # valor de uma mensagem de WhatsApp em cada caminho (cenário base): por que o A vem primeiro
 msg_A = sum(por_mes[pl] * saida_A[pl] * UPLIFT_A["base"] * (VALOR_RETIDO - OFERTA[pl]) for pl in por_mes) / sum(por_mes.values())
@@ -326,7 +348,7 @@ N["equilibrio"] = dict(uplift_medio_B=round(eq_B, 4), uplift_whatsapp_B=round(eq
 N["sensibilidade_fixo_b"] = dict(
     custo_fixo_mes=CUSTO_FIXO_B_GUIA,
     liquido_B={c: round(roi[c]["B"]["liquido"] - CUSTO_FIXO_B_GUIA, 2) for c in CENARIOS},
-    liquido_total={c: round(roi[c]["total"]["liquido"] - CUSTO_FIXO_B_GUIA, 2) for c in CENARIOS},
+    liquido_total={c: round(roi[c]["total"]["liquido"] - CUSTO_FIXO_B_GUIA + custo_servidor, 2) for c in CENARIOS},  # o guia já inclui a infraestrutura
     uplift_medio_equilibrio=round((custo_B + CUSTO_FIXO_B_GUIA) / (saem_tot_B * VALOR_RETIDO), 4),
     multiplo_do_base=round((custo_B + CUSTO_FIXO_B_GUIA) / (roi["base"]["B"]["valor"]), 1))
 print("sensibilidade (custo fixo do B do guia):", N["sensibilidade_fixo_b"])
@@ -338,7 +360,21 @@ N["genai_pago"] = dict(preco_usd_por_milhao=PRECO_GEMINI_USD, fonte="https://ais
                        caracteres_prompt=len(MSG_A["prompt_enviado_ao_gemini"]), caracteres_resposta=len(MSG_A["saida_prever"]["mensagem"]),
                        tokens_entrada=tok_in, tokens_saida=tok_out, cambio=CAMBIO, mensagens_mes=msgs,
                        usd_por_mensagem=round(usd_msg, 6), usd_mes=round(usd_msg * msgs, 2), reais_mes=round(usd_msg * msgs * CAMBIO, 2),
-                       pct_do_custo_base=round(usd_msg * msgs * CAMBIO / roi["base"]["total"]["custo"], 4))
+                       pct_do_custo_base=round(usd_msg * msgs * CAMBIO / roi["base"]["total"]["custo"], 4),
+                       lote=dict(**LOTE, tokens_entrada_por_combinacao=LOTE["caracteres_prompt"] / LOTE["combinacoes"] / CARACTERES_POR_TOKEN,
+                                 tokens_saida_por_combinacao=LOTE["caracteres_resposta"] / LOTE["combinacoes"] / CARACTERES_POR_TOKEN,
+                                 reais_mes_calculado=round(custo_genai, 4),
+                                 reais_mes_uma_por_pessoa_calculado=round(msgs * (LOTE["caracteres_prompt_por_pessoa"] / CARACTERES_POR_TOKEN * PRECO_GEMINI_USD["entrada"]
+                                                                             + LOTE["caracteres_resposta_por_pessoa"] / CARACTERES_POR_TOKEN * PRECO_GEMINI_USD["saida"]) / 1e6 * CAMBIO, 4)))
+igual("lote: custo por combinação refeito", round(custo_genai, 2), round(LOTE["reais_mes"], 2))
+igual("lote: custo uma por pessoa refeito", round(N["genai_pago"]["lote"]["reais_mes_uma_por_pessoa_calculado"], 2), round(LOTE["reais_mes_uma_por_pessoa"], 2))
+N["infraestrutura"] = dict(servidor_usd=SERVIDOR_USD, servidor_reais=round(custo_servidor, 2), genai_lote_reais=round(custo_genai, 4),
+                           total_reais=round(custo_infra, 2), cambio=CAMBIO,
+                           fonte_servidor="AWS Lightsail, Linux, 2 GB, 2 vCPUs, 60 GB SSD: https://aws.amazon.com/lightsail/pricing/, consultada em 18/12/2026",
+                           queda_churn_pp={c: round(roi[c]["total"]["queda_churn_pp"], 3) for c in CENARIOS},
+                           pagantes=PAGANTES_30SET, churn_2026=N["diagnostico"]["churn_2026"],
+                           payback={c: ("1º mês" if roi[c]["total"]["liquido"] > 0 else "não se paga") for c in CENARIOS})
+print("infraestrutura, queda do churn e payback:", N["infraestrutura"])
 print("GenAI no plano pago:", N["genai_pago"])
 
 # Sensibilidade: a oferta do anual não funciona (uplift zero no anual). Em agosto, o mês grátis não mudou o desligamento
@@ -348,7 +384,7 @@ liq_A0 = {c: ganho["mensal"] * UPLIFT_A[c] * (VALOR_RETIDO - OFERTA["mensal"]) -
 N["sensibilidade_anual"] = dict(
     pct_valor_A_anual=round(ganho["anual"] / sum(ganho.values()), 4),
     liquido_A={c: round(v, 2) for c, v in liq_A0.items()},
-    liquido_total={c: round(liq_A0[c] + roi[c]["B"]["liquido"] - custo_genai, 2) for c in CENARIOS},
+    liquido_total={c: round(liq_A0[c] + roi[c]["B"]["liquido"] - custo_infra, 2) for c in CENARIOS},
     uplift_mensal_equilibrio=round(fixo_A / (ganho["mensal"] * (VALOR_RETIDO - OFERTA["mensal"])), 4),
     valor_msg_whatsapp_A=round(ganho["mensal"] * UPLIFT_A["base"] * (VALOR_RETIDO - OFERTA["mensal"]) / sum(por_mes.values()), 2))
 print("sensibilidade (uplift zero no anual):", N["sensibilidade_anual"])
@@ -356,7 +392,7 @@ print("sensibilidade (uplift zero no anual):", N["sensibilidade_anual"])
 N["durante_o_teste"] = dict(
     liquido_A=round(roi["base"]["A"]["liquido"] * (1 - CONTROLE_A), 2),
     liquido_B=round(roi["base"]["B"]["liquido"] * (1 - CONTROLE_B), 2))
-N["durante_o_teste"]["liquido_total"] = round(sum(N["durante_o_teste"].values()), 2)
+N["durante_o_teste"]["liquido_total"] = round(sum(N["durante_o_teste"].values()) - custo_infra, 2)
 print("líquido base durante o teste:", N["durante_o_teste"])
 
 # KPIs de acompanhamento (valores esperados no cenário base, todos derivados dos números acima)
@@ -370,9 +406,11 @@ N["kpis"] = dict(
     uplift_base=dict(A=UPLIFT_A["base"], **{f"B_{c}": UPLIFT_B["base"][c] for c in CANAIS}),
     custo_por_saida_evitada=dict(A=round(ra["custo"] / ra["evitadas"], 2), B=round(rb["custo"] / rb["evitadas"], 2),
                                  total=round(rt["custo"] / rt["evitadas"], 2), valor_retido=VALOR_RETIDO, cac=CAC),
-    payback_meses=1, liquido_mes=dict(A=ra["liquido"], B=rb["liquido"], total=rt["liquido"]))
+    payback=dict(N["infraestrutura"]["payback"], sem_anual={c: ("1º mês" if v > 0 else "não se paga")
+                                                         for c, v in N["sensibilidade_anual"]["liquido_total"].items()}),
+    queda_churn_pp=N["infraestrutura"]["queda_churn_pp"], liquido_mes=dict(A=ra["liquido"], B=rb["liquido"], total=rt["liquido"]))
 print("KPIs:", N["kpis"])
-N["custos"] = dict(mensagens_genai_mes=msgs, custo_genai=custo_genai,
+N["custos"] = dict(mensagens_genai_mes=msgs, custo_genai=round(custo_genai, 4), custo_servidor=round(custo_servidor, 2),
                    cupom_b_para_todos_whatsapp=round(cont_B["whatsapp"] * (1 - prec["whatsapp"]) * OFERTA["mensal"], 0))
 print(N["equilibrio"]); print(N["custos"])
 

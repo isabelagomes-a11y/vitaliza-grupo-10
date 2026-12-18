@@ -23,6 +23,8 @@ RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comum import GRUPO  # noqa: E402
 
+inteiro = lambda v: f"{v:,.0f}".replace(",", ".")  # noqa: E731
+
 N = json.loads((RAIZ / "saidas" / "negocios" / "numeros_negocios.json").read_text(encoding="utf-8"))
 SAIDA = RAIZ / "saidas" / "negocios" / "Vitaliza_G10_ROI.xlsx"
 P, A, B = N["premissas"], N["caminho_a"], N["caminho_b"]
@@ -61,11 +63,17 @@ def conferir(arquivo):
         esperado[f"{col}43"] = S["liquido_A"][c]
         esperado[f"{col}44"] = S["liquido_total"][c]
     esperado["B50"] = N["teste"]["por_grupo_A"]
+    for col, c in zip("BCD", ["pessimista", "base", "otimista"]):
+        esperado[f"{col}58"] = N["infraestrutura"]["queda_churn_pp"][c]
+    esperado["C13"] = N["infraestrutura"]["total_reais"]
+    esperado["C32"] = N["infraestrutura"]["genai_lote_reais"]
+    esperado["D32"] = N["genai_pago"]["lote"]["reais_mes_uma_por_pessoa_calculado"]
     for cel, e in esperado.items():
         salvo = float(v["ROI", cel] or 0)
+        e = float(e)
         if abs(salvo - e) > 0.02:
             raise SystemExit(f"valor salvo errado em ROI!{cel}: {salvo} (esperado {e}). Recalcule no Excel e salve.")
-    zeros = [f"{a}!{c}" for (a, c), x in v.items() if x is None or not re.match(r"-?\d", x) or float(x) == 0]
+    zeros = [f"{a}!{c}" for (a, c), x in v.items() if x is None or (re.fullmatch(r"-?[\d.]+(E-?\d+)?", x) and float(x) == 0)]
     print(f"valores salvos no arquivo: {len(v)} fórmulas; líquido base (ROI!C16) = {float(v['ROI', 'C16']):.2f}; "
           f"com valor zero ou vazio: {zeros}")
 
@@ -83,7 +91,8 @@ f_bold = wb.add_format({"bold": True})
 ent = {"rs": wb.add_format({"font_color": "#0000FF", "num_format": "R$ #,##0.00"}),
        "usd": wb.add_format({"font_color": "#0000FF", "num_format": "\"US$\" #,##0.00"}),
        "pct": wb.add_format({"font_color": "#0000FF", "num_format": "0.0%"}),
-       "n": wb.add_format({"font_color": "#0000FF", "num_format": "#,##0"})}
+       "n": wb.add_format({"font_color": "#0000FF", "num_format": "#,##0"}),
+       "n1": wb.add_format({"font_color": "#0000FF", "num_format": "#,##0.0"})}
 calc = {"rs": wb.add_format({"num_format": "R$ #,##0;[Red]-R$ #,##0"}),
         "rs2": wb.add_format({"num_format": "R$ #,##0.00"}),
         "pct": wb.add_format({"num_format": "0.0%"}),
@@ -109,11 +118,16 @@ linhas = [
     ("custo_wa", "WhatsApp por mensagem (R$)", P["custo"]["whatsapp"], "rs", "Enunciado, canais"),
     ("cap_wa", "Teto do WhatsApp por mês", P["capacidade"]["whatsapp"], "n", "Enunciado, canais"),
     ("custo_lt", "Low-touch: e-mail ou push (R$)", P["custo"]["low_touch"], "rs", "Enunciado: e-mail R$ 0,01; push sem custo (1 por semana)"),
-    ("custo_genai", "GenAI por mensagem (R$)", P["custo_genai_msg"], "rs", "Gemini, plano gratuito (decisoes.md, 13/12). Se passar ao pago, pôr o preço da tabela do Google"),
+    ("combinacoes", "GenAI em lote: chamadas por mês (uma por combinação)", N["genai_pago"]["lote"]["combinacoes"], "n", "Lote de 30/09 (src/build_lote.py, saidas/lote/resumo_lote.json): 4.976 contatados em 94 combinações de segmento, faixa, canal, motivos e plano"),
     ("preco_in", "Gemini pago: US$ por 1 milhão de tokens de entrada", N["genai_pago"]["preco_usd_por_milhao"]["entrada"], "usd", "gemini-3.5-flash-lite, aba Standard: aistudio.google.com/docs/pricing, consultada em 13/12/2026"),
     ("preco_out", "Gemini pago: US$ por 1 milhão de tokens de saída", N["genai_pago"]["preco_usd_por_milhao"]["saida"], "usd", "idem (inclui tokens de raciocínio)"),
-    ("tok_in", "Tokens de entrada por mensagem", N["genai_pago"]["tokens_entrada"], "n", f"Prompt real do Cliente A: {N['genai_pago']['caracteres_prompt']} caracteres ÷ 4 (saidas/negocios/mensagem_cliente_a.json)"),
-    ("tok_out", "Tokens de saída por mensagem", N["genai_pago"]["tokens_saida"], "n", f"Resposta real do Gemini: {N['genai_pago']['caracteres_resposta']} caracteres ÷ 4"),
+    ("tok_in", "Tokens de entrada por chamada (média das combinações)", N["genai_pago"]["lote"]["tokens_entrada_por_combinacao"], "n1", f"{inteiro(N['genai_pago']['lote']['caracteres_prompt'])} caracteres dos 94 prompts ÷ 94 ÷ 4 caracteres por token"),
+    ("tok_out", "Tokens de saída por chamada (média das combinações)", N["genai_pago"]["lote"]["tokens_saida_por_combinacao"], "n1", f"{inteiro(N['genai_pago']['lote']['caracteres_resposta'])} caracteres das 94 respostas ÷ 94 ÷ 4"),
+    ("tok_in_p", "Comparação: tokens de entrada por pessoa", N["genai_pago"]["lote"]["caracteres_prompt_por_pessoa"] / 4, "n1", "Se fosse uma chamada por pessoa: média dos prompts pesada pelo número de pessoas de cada combinação ÷ 4"),
+    ("tok_out_p", "Comparação: tokens de saída por pessoa", N["genai_pago"]["lote"]["caracteres_resposta_por_pessoa"] / 4, "n1", "idem, respostas"),
+    ("servidor_usd", "Servidor na nuvem para a API e o lote (US$ por mês)", N["infraestrutura"]["servidor_usd"], "usd", "AWS Lightsail, Linux, 2 GB, 2 vCPUs, 60 GB SSD: aws.amazon.com/lightsail/pricing, consultada em 18/12/2026"),
+    ("pagantes", "Pagantes em 30/09 (para a queda do churn)", N["infraestrutura"]["pagantes"], "n", "Base de 30/09 (numeros_entrega.json)"),
+    ("churn_atual", "Churn médio por mês, jan a set/2026", N["infraestrutura"]["churn_2026"] / 100, "pct", "Enunciado do case (série mensal reconstruída em src/entrega/dados.py)"),
     ("cambio", "Câmbio (R$ por US$)", N["genai_pago"]["cambio"], "rs", "Premissa do grupo; trocar pela cotação do dia"),
     ("custo_fixo_b", "Custo fixo do Caminho B por mês (R$)", 0, "rs", "Cenário do grupo: R$ 0 (modelo, API e Gemini já existem e não têm custo mensal). Troque para testar"),
     ("custo_fixo_guia", "Sensibilidade: custo fixo do B no guia do professor (R$)", P["custo_fixo_b_guia"], "rs", "Guia do Artefato 2: R$ 18 mil/mês de infraestrutura + 1 engenheiro (~R$ 240 mil/ano ÷ 12). Não existe no nosso case"),
@@ -185,10 +199,10 @@ linhas2 = [
     ("Caminho A (cobrança): renovações recuperadas", lambda k: f"=(alvo_a_m*saida_a_m+alvo_a_a*saida_a_a)*{up('a', k)}", "n1", "alvo × saída sem ação × uplift"),
     ("Caminho A: valor retido", lambda k: f"={COL[k]}8*valor_retido", "rs", "recuperadas × R$ 89,16"),
     ("Caminho A: custo da oferta", lambda k: f"=(alvo_a_m*saida_a_m*{up('a', k)}+alvo_a_m*(1-saida_a_m))*oferta_mensal+(alvo_a_a*saida_a_a*{up('a', k)}+alvo_a_a*(1-saida_a_a))*oferta_anual", "rs", "oferta para quem volta e para quem ficaria de qualquer jeito (conservador)"),
-    ("Caminho A: custo dos contatos", lambda k: "=(alvo_a_m+alvo_a_a)*(custo_wa+custo_lt)", "rs", "WhatsApp + e-mail na cobrança"),
+    ("Caminho A: custo dos contatos", lambda k: "=(alvo_a_m+alvo_a_a)*custo_wa", "rs", "WhatsApp na cobrança (o mesmo canal do lote)"),
     ("Caminho A: líquido", lambda k: f"={COL[k]}9-{COL[k]}10-{COL[k]}11", "rs", "valor − oferta − contatos"),
-    ("GenAI (mensagens do mês)", lambda k: "=(cont_cs+cont_wa+cont_lt+wa_a)*custo_genai", "rs", "mensagens × custo por mensagem"),
-    ("Custo total", lambda k: f"={COL[k]}6+{COL[k]}10+{COL[k]}11+{COL[k]}13", "rs", "B + A + GenAI (teto: R$ 40 mil)"),
+    ("Infraestrutura: servidor + GenAI em lote", lambda k: "=servidor_usd*cambio+combinacoes*(tok_in*preco_in+tok_out*preco_out)/1000000*cambio", "rs", "servidor na nuvem + uma chamada do Gemini (plano pago) por combinação; fora do A e do B"),
+    ("Custo total", lambda k: f"={COL[k]}6+{COL[k]}10+{COL[k]}11+{COL[k]}13", "rs", "B + A + infraestrutura (teto: R$ 40 mil)"),
     ("Valor retido total", lambda k: f"={COL[k]}5+{COL[k]}9", "rs", ""),
     ("Líquido total por mês", lambda k: f"={COL[k]}15-{COL[k]}14", "rs", "valor − custo"),
     ("Retorno (líquido ÷ custo)", lambda k: f"={COL[k]}16/{COL[k]}14", "x", "(receita preservada − custo) ÷ custo"),
@@ -221,14 +235,15 @@ for k in range(3):
 w2.write(rs_ + 1, 4, "líquido do B − custo fixo do guia", f_txt)
 w2.write(rs_ + 2, 0, "Plano (A + B): líquido com o custo fixo do guia", f_lbl)
 for k in range(3):
-    w2.write_formula(rs_ + 2, 1 + k, f"={COL[k]}16-custo_fixo_guia", calc["rs"])
-w2.write(rs_ + 2, 4, "líquido total − custo fixo do guia", f_txt)
+    w2.write_formula(rs_ + 2, 1 + k, f"={COL[k]}16-custo_fixo_guia+servidor_usd*cambio", calc["rs"])
+w2.write(rs_ + 2, 4, "líquido total − custo fixo do guia (que já inclui a infraestrutura: o servidor sai da conta)", f_txt)
 w2.write(rs_ + 3, 0, "Caminho B: uplift médio para empatar com o custo do guia", f_lbl)
 w2.write_formula(rs_ + 3, 1, "=(cont_cs*custo_cs+cont_wa*custo_wa+cont_lt*custo_lt+custo_fixo_guia)/((cont_cs*prec_cs+cont_wa*prec_wa+cont_lt*prec_lt)*valor_retido)", calc["pct"])
 w2.write(rs_ + 3, 4, "(contatos + custo fixo) ÷ (quem ia sair entre os contatados × R$ 89,16)", f_txt)
-w2.write(rs_ + 4, 0, "GenAI no plano pago (R$ por mês)", f_lbl)
-w2.write_formula(rs_ + 4, 2, "=(cont_cs+cont_wa+cont_lt+wa_a)*(tok_in*preco_in+tok_out*preco_out)/1000000*cambio", calc["rs2"])
-w2.write(rs_ + 4, 4, "mensagens × (tokens × preço) × câmbio; no piloto, plano gratuito (R$ 0). A API roda no computador: servidor R$ 0 no piloto; escalar está nos R$ 38 mil", f_txt)
+w2.write(rs_ + 4, 0, "GenAI em lote, plano pago (R$ por mês) · se fosse uma por pessoa", f_lbl)
+w2.write_formula(rs_ + 4, 2, "=combinacoes*(tok_in*preco_in+tok_out*preco_out)/1000000*cambio", calc["rs2"])
+w2.write_formula(rs_ + 4, 3, "=(cont_cs+cont_wa+cont_lt+wa_a)*(tok_in_p*preco_in+tok_out_p*preco_out)/1000000*cambio", calc["rs2"])
+w2.write(rs_ + 4, 4, "C: chamadas × (tokens × preço) × câmbio, uma por combinação (no plano gratuito, R$ 0). D: uma chamada por pessoa, para comparar", f_txt)
 rk = rs_ + 6
 w2.write(rk, 0, "KPIs (valor esperado no cenário base)", f_cab); w2.write_row(rk, 1, ["Caminho A", "Caminho B", "Total", "Fórmula"], f_cab)
 kpis = [
@@ -248,8 +263,8 @@ for i, (rot, fa, fb, ft, fmt, expl) in enumerate(kpis):
 w2.write(rk + 5, 0, "Uplift contra o controle (premissa do base)", f_lbl)
 w2.write_formula(rk + 5, 1, f"=Premissas!C{LIN_UP['a']}", calc["pct"]); w2.write_formula(rk + 5, 2, f"=Premissas!C{LIN_UP['wa']}", calc["pct"])
 w2.write(rk + 5, 4, "(saída do controle − saída do tratado) ÷ saída do controle; controle sorteado de 30% no A e 10% no B (B: valor do WhatsApp)", f_txt)
-w2.write(rk + 6, 0, "Payback", f_lbl); w2.write_string(rk + 6, 3, "1º mês", f_lbl)
-w2.write(rk + 6, 4, "sem investimento inicial: modelo, API e GenAI já existem", f_txt)
+w2.write(rk + 6, 0, "Payback (cenário base)", f_lbl); w2.write_formula(rk + 6, 3, '=IF(C16>0,"1º mês","não se paga")', f_lbl, N["infraestrutura"]["payback"]["base"])
+w2.write(rk + 6, 4, "sem investimento inicial (modelo, API e lote já existem); o servidor e a GenAI entram todo mês no custo. Se o líquido do mês é positivo, paga no 1º mês", f_txt)
 # sensibilidade: a oferta do anual não funciona
 ra_ = rk + 8
 w2.write(ra_, 0, "Sensibilidade: a oferta não funciona no anual", f_cab); w2.write_row(ra_, 1, ["pessimista", "base", "otimista", "Fórmula"], f_cab)
@@ -278,11 +293,23 @@ teste = [
     ("Pessoas no controle até a leitura", "=ROUNDDOWN((alvo_a_m+alvo_a_a)*controle_a*semanas_teste/(365.25/12/7),0)", "n", "alvo do mês × controle × semanas ÷ 4,35 semanas por mês"),
     ("Líquido do A durante o teste (base)", "=C12*(1-controle_a)", "rs", "quem está no controle não recebe a oferta e não gera ganho"),
     ("Líquido do B durante o teste (base)", "=C7*(1-controle_b)", "rs", "idem, com 10% de controle"),
-    ("Plano durante o teste (base)", f"=B{rt_ + 4}+B{rt_ + 5}", "rs", "A + B durante o teste"),
+    ("Plano durante o teste (base)", f"=B{rt_ + 4}+B{rt_ + 5}-C13", "rs", "A + B durante o teste − infraestrutura"),
 ]
 for i, (rot, form, fmt, expl) in enumerate(teste):
     w2.write(rt_ + 1 + i, 0, rot, f_lbl); w2.write_formula(rt_ + 1 + i, 1, form, calc[fmt]); w2.write(rt_ + 1 + i, 4, expl, f_txt)
-r = rt_ + 7 - 9
+rq = rt_ + 7
+w2.write(rq, 0, "Quanto o churn cai (pontos percentuais por mês)", f_cab); w2.write_row(rq, 1, ["pessimista", "base", "otimista", "Fórmula"], f_cab)
+w2.write(rq + 1, 0, "Saídas evitadas por mês (A + B)", f_lbl)
+w2.write(rq + 2, 0, "Queda do churn (pontos percentuais)", f_lbl)
+w2.write(rq + 3, 0, "Churn por mês com o plano", f_lbl)
+for k in range(3):
+    w2.write_formula(rq + 1, 1 + k, f"={COL[k]}4+{COL[k]}8", calc["n1"])
+    w2.write_formula(rq + 2, 1 + k, f"=100*{COL[k]}{rq + 2}/pagantes", wb.add_format({"num_format": "0.00"}))
+    w2.write_formula(rq + 3, 1 + k, f"=churn_atual-{COL[k]}{rq + 2}/pagantes", calc["pct"])
+w2.write(rq + 1, 4, "Caminho B + Caminho A", f_txt)
+w2.write(rq + 2, 4, "saídas evitadas ÷ pagantes de 30/09 × 100", f_txt)
+w2.write(rq + 3, 4, "churn médio de 2026 − queda (supõe o plano inteiro no ar, sem o controle)", f_txt)
+r = rq + 5 - 9
 w2.write(r + 9, 0, "Fonte de cada premissa: aba Premissas. Números de origem: saidas/negocios/numeros_negocios.json "
          "(src/entrega/dados_negocios.py) e saidas/graficos_modelo/corte.json.", f_txt)
 wb.close()

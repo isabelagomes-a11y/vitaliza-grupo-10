@@ -1,5 +1,9 @@
 # Plano da entrega final (20/12/2026) · Vitaliza
 
+> **Histórico do planejamento.** Este é o documento interno com que o grupo planejou a entrega final, mantido como
+> registro. Todas as frentes foram entregues e revisadas nos PRs #6 a #15, e as decisões que ele deixava em aberto foram
+> tomadas na revisão (`decisoes.md`). O resultado está nos documentos de cada etapa e em `docs/negocios.md`.
+
 Este plano parte dos dois retornos da entrega parcial da semana 5: a correção de Tecnologia (nota
 demonstrativa 4,00) e o comentário de Negócios do Prof. Fabio. Ele liga cada crítica a uma ação e
 divide as ações em frentes, cada uma com um dono e um revisor.
@@ -55,10 +59,10 @@ aprovação ficam registrados na descrição do PR.
 
 | Frente | O que entrega | Critérios | Depende de | Dono | Revisor |
 | --- | --- | --- | --- | --- | --- |
-| A. Preparação (em revisão) | Recontagem dos treinos (fuso do Garmin, cópias do relógio, tipos traduzidos); idades impossíveis vazias; base de 30/09 descritiva, sem rótulo nem valor; entradas no `decisoes.md`; documento de preparação | 3.1, 2.1, 1.3 | — | Isabela | Igor |
-| B. Exploração (em revisão) | Retrato da base com as oito variáveis; distribuição de cada candidata do K-Means (binário do plano, zeros do ar livre, motivo do log); documento de exploração | 3.2, 2.2, 1.3 | A | | |
-| C. Segmentação (em revisão) | K-Means sem a saída; tratamento do plano e de quem não treinou; k pelas lentes; notebook sem avisos; documento de segmentação | 3.3, 2.3, 1.3 | A, B | | |
-| D. Caracterização e leitura (em revisão) | Persona de cada grupo descrita pelas pessoas, com implicações para produto, conteúdo e comunicação; depois, saída, valor e campanha de agosto como leitura de cada grupo; renovação como gatilho | 3.4, 3.5 | C | | |
+| A. Preparação (concluída, PR #6) | Recontagem dos treinos (fuso do Garmin, cópias do relógio, tipos traduzidos); idades impossíveis vazias; base de 30/09 descritiva, sem rótulo nem valor; entradas no `decisoes.md`; documento de preparação | 3.1, 2.1, 1.3 | — | Isabela | Igor |
+| B. Exploração (concluída, PR #7) | Retrato da base com as oito variáveis; distribuição de cada candidata do K-Means (binário do plano, zeros do ar livre, motivo do log); documento de exploração | 3.2, 2.2, 1.3 | A | | |
+| C. Segmentação (concluída, PR #8) | K-Means sem a saída; tratamento do plano e de quem não treinou; k pelas lentes; notebook sem avisos; documento de segmentação | 3.3, 2.3, 1.3 | A, B | | |
+| D. Caracterização e leitura (concluída, PR #9) | Persona de cada grupo descrita pelas pessoas, com implicações para produto, conteúdo e comunicação; depois, saída, valor e campanha de agosto como leitura de cada grupo; renovação como gatilho | 3.4, 3.5 | C | | |
 | E. Executivo | Relatório e apresentação reescritos (assinantes → segmentos → leitura de risco), métricas traduzidas, total do cartão A conferido, G10/G11 padronizado, seis slides | 1.2, 2.1, 2.2, Negócios | D | | |
 | F1. Modelo de churn | Modelo refeito com a contagem nova, interpretação, análise de erros, threshold, score na base de 30/09 | Semana 10, Tecnologia | A, C | | |
 | F2. App preditivo-generativo | App em Marimo com o score e a mensagem de retenção gerada pela GenAI a partir do segmento, do score e das variáveis | Semana 10, Tecnologia | F1, D | | |
@@ -71,17 +75,17 @@ Para cada frente: o ponto de partida, os passos e quando ela está pronta. Toda 
 mesmo fechamento: registrar as escolhas no `decisoes.md` (motivo, critério e linhas afetadas), abrir o PR
 com o plano na descrição e pedir a revisão de um colega que não seja o dono.
 
-### A. Preparação · em revisão
+### A. Preparação · concluída (PR #6)
 
-Pronta no PR `recontagem-treinos`. Detalhes em `docs/preparacao.md`. Duas decisões ficam com o revisor:
+Entregue no PR #6 (`recontagem-treinos`). Detalhes em `docs/preparacao.md`. As duas decisões que ficavam com o revisor
+foram tomadas (`decisoes.md`):
 
-- Juntar ou não os treinos sobrepostos (48.096 marcados com `sobreposto`).
-- Rever a regra "não contatar o anual com pouco uso" com a camada nova. Essa decisão passa para a
-  frente D se o revisor preferir decidir com os segmentos prontos.
+- Treinos sobrepostos (48.096): **marcados com `sobreposto`, sem remover**; seguem na contagem (08/12).
+- Regra "não contatar o anual com pouco uso": **decidida com os segmentos prontos, na frente D** (veja abaixo).
 
-### B. Exploração · em revisão
+### B. Exploração · concluída (PR #7)
 
-Pronta no PR `exploracao` (dona: Isabela). Resultado em `docs/exploracao.md`, com a proposta de
+Entregue no PR #7 (`exploracao` dona: Isabela). Resultado em `docs/exploracao.md`, com a proposta de
 variáveis para a frente C. Achado que voltou para a limpeza: o relógio grava HIIT como "funcional".
 
 O que foi pedido:
@@ -105,9 +109,9 @@ O que foi pedido:
 **Pronta quando:** quem lê sabe como é a base e por que cada variável do K-Means foi escolhida, sem ter
 visto nenhuma taxa de saída.
 
-### C. Segmentação · em revisão
+### C. Segmentação · concluída (PR #8)
 
-Pronta no PR `segmentacao` (dona: Isabela). Resultado em `docs/segmentacao.md`: 4 grupos do K-Means
+Entregue no PR #8 (`segmentacao`; dona: Isabela). Resultado em `docs/segmentacao.md`: 4 grupos do K-Means
 (k pelas três lentes e pelo negócio) e o segmento de quem não treinou no trimestre.
 
 O que foi pedido:
@@ -132,10 +136,11 @@ O que foi pedido:
 **Pronta quando:** os grupos saem só do K-Means, são estáveis e cada um tem uma diferença clara de
 comportamento que não seja só o plano.
 
-### D. Caracterização e leitura · em revisão
+### D. Caracterização e leitura · concluída (PR #9)
 
-Pronta no PR `caracterizacao` (dona: Isabela). Resultado em `docs/caracterizacao.md`: personas sem saída,
-depois saída, valor, campanha e gatilho por segmento. Decisão pendente do grupo: a regra "não contatar".
+Entregue no PR #9 (`caracterizacao`; dona: Isabela). Resultado em `docs/caracterizacao.md`: personas sem saída,
+depois saída, valor, campanha e gatilho por segmento. A regra "não contatar" foi **decidida na revisão do PR #9
+(Igor, 09/12)**: vale só para "Sem treino no trimestre".
 
 O que foi pedido:
 
