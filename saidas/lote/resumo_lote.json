@@ -41,6 +41,7 @@
    "português de Portugal ou 'tu'",
    "quebra de linha",
    "promete desconto ou brinde",
+   "Caminho A: 'pausou' ou 'vi/notei que'",
    "fala de inatividade sem o sinal",
    "maiúscula no meio da frase"
   ],
@@ -49,17 +50,17 @@
  },
  "pessoas_com_texto_gemini": 4976,
  "tempo_mensagens_s": 0.0,
- "tempo_total_s": 66.3,
+ "tempo_total_s": 62.9,
  "pausa_entre_chamadas_s": 4.5,
  "custo": {
   "plano_gratuito_reais": 0.0,
   "plano_pago_por_combinacao": {
-   "usd": 0.0206,
-   "reais": 0.1132
+   "usd": 0.0207,
+   "reais": 0.1141
   },
   "plano_pago_uma_por_pessoa": {
-   "usd": 0.9235,
-   "reais": 5.0794
+   "usd": 0.9234,
+   "reais": 5.0786
   },
   "preco": {
    "entrada": 0.3,

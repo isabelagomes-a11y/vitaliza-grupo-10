@@ -84,8 +84,9 @@ SimNao = Literal["sim", "não"]
 
 class Assinante(BaseModel):
     renovacao_desligada: SimNao = Field(description="Desligou a renovação automática? Se sim, vai para o Caminho A")
-    segmento: Literal[tuple(SEGMENTOS)] | None = Field(
-        None, description="Segmento do assinante (opcional). \"Sem treino no trimestre\" não recebe mensagem")
+    # obrigatório desde 18/12: sem o segmento, a API não saberia que "Sem treino no trimestre" não pode ser contatado
+    segmento: Literal[tuple(SEGMENTOS)] = Field(
+        description="Segmento do assinante (obrigatório). \"Sem treino no trimestre\" não recebe mensagem")
     plano: Literal["mensal", "anual"] = Field(description="Plano atual")
     anual_renova_nos_proximos_60_dias: SimNao = Field(
         "não", description="Só para o anual: a renovação cai nos próximos 60 dias?")

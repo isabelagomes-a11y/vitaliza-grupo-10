@@ -27,7 +27,7 @@ md("""
 score na de 30/09/2026. Quem já desligou a renovação automática fica fora do modelo (Caminho A, regra própria).
 Variáveis e hiperparâmetros são escolhidos só no treino (validação cruzada de 5 dobras, semente 42). O tipo de modelo
 (seção 5) e o corte (`docs/modelo.md`, seção 10) foram escolhidos olhando a validação de 31/07: a medida pode estar um
-pouco otimista, e falta uma foto posterior, nunca usada, para confirmar. 85% das pessoas da validação já estavam no
+pouco otimista, e não há uma foto posterior, nunca usada, com desfecho. 85% das pessoas da validação já estavam no
 treino, em outra data: o teste é em um período novo, não em pessoas novas.
 Código em `src/vitaliza/model.py`; texto e leitura em `docs/modelo.md`.
 
