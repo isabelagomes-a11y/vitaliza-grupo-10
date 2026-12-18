@@ -1,0 +1,4 @@
+limite,vp,fp,fn,vn,contatados,precisao,recall,f1,acuracia
+"alto (≥ 0,20)",310,1211,373,9264,1521,0.204,0.454,0.281,0.858
+"médio (≥ 0,10)",583,3669,100,6806,4252,0.137,0.854,0.236,0.662
+ninguém sai (ninguém contatado),0,0,683,10475,0,,0.0,,0.939

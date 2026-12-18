@@ -1,0 +1,176 @@
+{
+ "fotos": [
+  {
+   "foto": "31/05/2026",
+   "papel": "treino",
+   "pagantes": 14102,
+   "caminho_a": 2137,
+   "saem_caminho_a": 0.31867103416003745,
+   "no_modelo": 11965,
+   "saidas_no_modelo": 1022.0,
+   "taxa_no_modelo": 0.08541579607187631
+  },
+  {
+   "foto": "31/07/2026",
+   "papel": "validacao",
+   "pagantes": 14032,
+   "caminho_a": 2344,
+   "saem_caminho_a": 0.32337883959044367,
+   "no_modelo": 11688,
+   "saidas_no_modelo": 711.0,
+   "taxa_no_modelo": 0.060831622176591375
+  },
+  {
+   "foto": "30/09/2026",
+   "papel": "score",
+   "pagantes": 14753,
+   "caminho_a": 2250,
+   "saem_caminho_a": NaN,
+   "no_modelo": 12503,
+   "saidas_no_modelo": NaN,
+   "taxa_no_modelo": NaN
+  }
+ ],
+ "candidatas": 44,
+ "completa": 42,
+ "C": 1.0,
+ "lasso_nao_zero": 38,
+ "idade_sexo": {
+  "idade": {
+   "auc_sozinha_treino": 0.4837,
+   "auc_sozinha_validacao": 0.4893,
+   "ganho_cv_ao_incluir": -0.0003
+  },
+  "mulher": {
+   "auc_sozinha_treino": 0.5046,
+   "auc_sozinha_validacao": 0.4922,
+   "ganho_cv_ao_incluir": -0.0002
+  },
+  "as duas": {
+   "auc_sozinha_treino": NaN,
+   "auc_sozinha_validacao": NaN,
+   "ganho_cv_ao_incluir": -0.0005
+  }
+ },
+ "saude_cv": {
+  "enxuta_10": 0.8502,
+  "enxuta_10_mais_saude": 0.8548
+ },
+ "escolhido": "Regressão logística",
+ "empate": [
+  {
+   "modelo": "Regressão logística",
+   "auc_validacao": 0.8336,
+   "explicabilidade": 4.0
+  },
+  {
+   "modelo": "XGBoost",
+   "auc_validacao": 0.8325,
+   "explicabilidade": 2.0
+  },
+  {
+   "modelo": "Rede neural",
+   "auc_validacao": 0.8329,
+   "explicabilidade": 1.0
+  }
+ ],
+ "logistica_enxuta_x_completa": {
+  "enxuta (10)": 0.8336,
+  "completa (42)": 0.8341
+ },
+ "final": {
+  "C": 1.0,
+  "auc_treino": 0.8516,
+  "auc_validacao": 0.8336,
+  "auc_pr_validacao": 0.2698
+ },
+ "variaveis": {
+  "mensal": {
+   "peso": 2.8784,
+   "papel": "contexto",
+   "saida_com": 0.16649085794655416,
+   "saida_sem": 0.011948382985502628,
+   "n_com": 5688,
+   "defesa": "o mensal decide todo mês se continua; o anual só na renovação"
+  },
+  "anual_na_janela": {
+   "peso": 1.1239,
+   "papel": "contexto",
+   "saida_com": 0.11532125205930807,
+   "saida_sem": 0.08381757351646417,
+   "n_com": 607,
+   "defesa": "a renovação é o único momento em que o anual pode sair"
+  },
+  "tempo_casa_d": {
+   "peso": -0.4534,
+   "papel": "contexto",
+   "saida_com": 0.0622906898861353,
+   "saida_sem": 0.10845986984815618,
+   "n_com": 5972,
+   "defesa": "quem está há mais tempo já criou o hábito"
+  },
+  "android": {
+   "peso": 0.3084,
+   "papel": "contexto",
+   "saida_com": 0.10260186548846342,
+   "saida_sem": 0.06747523061154766,
+   "n_com": 6111,
+   "defesa": "toda falha de GPS é de Android; mesmo sem falha, o Android sai mais"
+  },
+  "ar_livre_share": {
+   "peso": 0.3158,
+   "papel": "contexto",
+   "saida_com": 0.10265841832469487,
+   "saida_sem": 0.06818181818181818,
+   "n_com": 5981,
+   "defesa": "quem treina na rua depende de GPS e clima e tem alternativas grátis"
+  },
+  "obj_evento_com_data": {
+   "peso": 0.1417,
+   "papel": "contexto",
+   "saida_com": 0.10250696378830083,
+   "saida_sem": 0.0823992133726647,
+   "n_com": 1795,
+   "defesa": "quem tinha uma data marcada (prova, festa) tende a sair depois que ela passa; a ação é propor a próxima meta"
+  },
+  "dias_desde_treino": {
+   "peso": 0.437,
+   "papel": "motivo de ação",
+   "saida_com": 0.08976697061803444,
+   "saida_sem": 0.08236130867709815,
+   "n_com": 4935,
+   "defesa": "parar de treinar é o primeiro sinal de que o app deixou de ter valor"
+  },
+  "carencia_60d": {
+   "peso": 0.5145,
+   "papel": "motivo de ação",
+   "saida_com": 1.0,
+   "saida_sem": 0.08373105584861425,
+   "n_com": 22,
+   "defesa": "cobrança falhada vira saída se ninguém avisa para atualizar o pagamento"
+  },
+  "post_meta_cumprida": {
+   "peso": 0.2867,
+   "papel": "motivo de ação",
+   "saida_com": 0.16369710467706014,
+   "saida_sem": 0.07906388361796332,
+   "n_com": 898,
+   "defesa": "quem cumpriu a meta fica sem motivo para continuar: propor a próxima"
+  },
+  "post_vida_mudou": {
+   "peso": 0.1802,
+   "papel": "motivo de ação",
+   "saida_com": 0.26373626373626374,
+   "saida_sem": 0.08404918308910224,
+   "n_com": 91,
+   "defesa": "a rotina mudou: oferecer treinos curtos ou pausa"
+  }
+ },
+ "score_30set": {
+  "pagantes": 14753,
+  "caminho_a": 2250,
+  "recebem_score": 12503,
+  "carencia_todos": 25,
+  "carencia_recebem_score": 25
+ }
+}

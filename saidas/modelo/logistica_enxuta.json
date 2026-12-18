@@ -1,0 +1,47 @@
+{
+ "modelo": "regressão logística, versão enxuta (10 variáveis)",
+ "treinado_em": "foto de 31/05/2026 (saída até 30/07/2026), sem quem desligou a renovação",
+ "variaveis": [
+  "mensal",
+  "anual_na_janela",
+  "tempo_casa_d",
+  "android",
+  "ar_livre_share",
+  "obj_evento_com_data",
+  "dias_desde_treino",
+  "carencia_60d",
+  "post_meta_cumprida",
+  "post_vida_mudou"
+ ],
+ "motivo_de_acao": [
+  "dias_desde_treino",
+  "carencia_60d",
+  "post_meta_cumprida",
+  "post_vida_mudou"
+ ],
+ "contexto": [
+  "mensal",
+  "anual_na_janela",
+  "tempo_casa_d",
+  "android",
+  "ar_livre_share",
+  "obj_evento_com_data"
+ ],
+ "C": 1.0,
+ "pesos_padronizados": {
+  "mensal": 2.8784,
+  "anual_na_janela": 1.1239,
+  "tempo_casa_d": -0.4534,
+  "android": 0.3084,
+  "ar_livre_share": 0.3158,
+  "obj_evento_com_data": 0.1417,
+  "dias_desde_treino": 0.437,
+  "carencia_60d": 0.5145,
+  "post_meta_cumprida": 0.2867,
+  "post_vida_mudou": 0.1802
+ },
+ "auc_treino": 0.8516,
+ "auc_validacao": 0.8336,
+ "auc_pr_validacao": 0.2698,
+ "taxa_saida_treino": 0.0854
+}

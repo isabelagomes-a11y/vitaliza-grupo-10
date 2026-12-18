@@ -1,0 +1,40 @@
+{
+ "cliente": "Cliente A (u_f34f63b3 no corte_tres_clientes.csv; o id não vai para a API nem para o Gemini)",
+ "data": "2026-12-13",
+ "modelo_genai": "gemini-3.5-flash-lite",
+ "entrada_prever": {
+  "renovacao_desligada": "não",
+  "segmento": "Chegando",
+  "plano": "mensal",
+  "anual_renova_nos_proximos_60_dias": "não",
+  "dias_de_casa": 57,
+  "sistema_do_celular": "android",
+  "percentual_treinos_ao_ar_livre": 92.0,
+  "dias_desde_o_ultimo_treino": 12,
+  "entrou_em_carencia_nos_ultimos_60_dias": "não",
+  "objetivo_declarado_com_data": "não",
+  "postou_meta_cumprida_60_dias": "não",
+  "postou_mudanca_de_vida_60_dias": "não"
+ },
+ "saida_prever": {
+  "caminho": "B",
+  "segmento": "Chegando",
+  "probabilidade_saida_60d": 0.313,
+  "faixa_de_risco": "alto",
+  "principais_motivos": [
+   "está há muitos dias sem treinar"
+  ],
+  "mensagem": "Passando para saber se está tudo bem por aí e te lembrar que qualquer treino de 15 minutinhos hoje já te ajuda a retomar o pique. Bora voltar juntos?",
+  "mensagem_origem": "genai (Gemini)",
+  "canal_sugerido": "WhatsApp"
+ },
+ "prompt_enviado_ao_gemini": "Escreva uma mensagem de retenção para um assinante da Vitaliza, um app de assinatura para quem treina.\n\n1. Persona: assinante do segmento \"Chegando\" (chegou há pouco tempo e ainda está criando o hábito).\n2. Dados de entrada: risco de cancelar alto; plano mensal; sinais recentes: está há muitos dias sem treinar.\n3. Objetivo: que a pessoa volte a usar o app e continue assinando, agindo sobre o sinal principal.\n4. Tom: próximo, positivo e respeitoso, como um treinador que incentiva; pessoal e direto, como uma conversa.\n5. Canal: WhatsApp.\n6. Comprimento: no máximo 2 frases curtas, sem assunto nem assinatura.\n7. Restrições: português do Brasil; não cite score, probabilidade, risco nem que a pessoa pode cancelar; não use\n   nem suponha dado de saúde (lesão, doença, peso); não prometa desconto, brinde ou condição que não foi dada;\n   sem tom de culpa ou cobrança pessoal; sem nome da pessoa nem placeholders.\n\nResponda só com o texto da mensagem.",
+ "tentativas": [
+  {
+   "tentativa": 1,
+   "segundos": 2.7,
+   "mensagem_origem": "genai (Gemini)"
+  }
+ ],
+ "fonte_das_variaveis": "saidas/graficos_modelo/corte_tres_clientes.csv"
+}

@@ -1,0 +1,4 @@
+id,segmento,faixa,probabilidade,canal,motivos,acao,mensal,anual_na_janela,tempo_casa_d,android,ar_livre_share,obj_evento_com_data,dias_desde_treino,carencia_60d,post_meta_cumprida,post_vida_mudou
+u_f34f63b3,Chegando,alto,0.312,WhatsApp,['muitos dias sem treinar'],convite para voltar com um treino curto de 20 minutos,1,0,57,1,0.92,0,12,0,0,0
+u_7d248ee4,Rua · constante,médio,0.155,Low-touch (app/e-mail),"['postou que cumpriu a meta', 'muitos dias sem treinar']",parabéns pela meta e proposta da próxima,1,0,1699,0,0.86,0,24,0,1,0
+u_f3ad9969,Vídeo · constante,baixo,0.001,Nenhum contato,"['postou que cumpriu a meta', 'muitos dias sem treinar']","nenhuma ação: risco baixo, só a comunicação normal do app",0,0,636,0,0.22,0,13,0,1,0
