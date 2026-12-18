@@ -88,7 +88,7 @@ cada chamada da API. Para testar sem ligar o servidor:
 | `src/build_caracterizacao.py` → `notebooks/caracterizacao.ipynb` | personas, saída, valor e campanha por segmento (`saidas/graficos_caracterizacao/`, `docs/caracterizacao.md`) |
 | `src/build_modelo.py` → `notebooks/modelo.ipynb` · `src/api.py` | modelo de churn (logística com 10 variáveis) e a API (`saidas/graficos_modelo/`, `saidas/modelo/`, `docs/modelo.md`) |
 | `src/build_corte.py` | corte do score (CS, WhatsApp, low-touch), score de 30/09 e erros por segmento, matriz de confusão e três clientes reais (`saidas/graficos_modelo/corte*`, `docs/modelo.md` seções 9.2 a 12) |
-| `src/entrega/resumo_tecnologia.py` | resumo executivo de Tecnologia da semana 10, 3 páginas: modelo, corte, erros e API com GenAI (`saidas/entrega_semana10/resumo_executivo_tecnologia.docx` e `docs/resumo_executivo_tecnologia.md`) |
+| `src/entrega/apresentacao_tecnologia.py` | apresentação executiva de Tecnologia da semana 10, 10 slides na ordem da aula de 17/12 (negócio e dados → preparação → exploração → segmentação → modelo de churn → fechamento → aplicação em lote com IA → próximos passos), com notas do apresentador (`saidas/entrega_semana10/Vitaliza_G10_Tecnologia.pptx`; texto de apoio em `docs/resumo_executivo_tecnologia.md`; o PDF sai pelo PowerPoint) |
 | `src/recontagem_treinos.py` | treinos com todas as origens (app, Garmin, Apple Watch) (`saidas/recontagem_treinos/`) |
 | `src/vitaliza/` | código: leitura, limpeza, status de cada assinatura, variáveis, segmentação e caracterização |
 | `src/montar_entrega_final.py` | monta a pasta para o Google Drive só com o que vai ser entregue |
