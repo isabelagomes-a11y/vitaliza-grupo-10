@@ -43,7 +43,7 @@ modelo de churn), mas a ordem muda:
 
 - Consolidar a história.
 - Resolver a diferença entre o total do cartão A e os subconjuntos do relatório.
-- Padronizar a identificação do grupo (G10 em todo documento; `vitaliza-grupo-11` é só o nome do repositório).
+- Padronizar a identificação do grupo (G10 em todo documento; o repositório passou a se chamar `vitaliza-grupo-10` em 18/12).
 - Conectar segmentos e métricas do modelo ao threshold, à recomendação, à mensagem do app e às
   métricas de acompanhamento.
 - Estruturar a narrativa nos seis slides do guia. **A confirmar com o Prof. Fabio ou a Profa.
@@ -165,7 +165,7 @@ qualquer taxa de saída.
 1. Reescrever o relatório e o deck na ordem: quem são os assinantes → segmentos → leitura de risco.
 2. Traduzir AUC, silhueta e estabilidade para linguagem de negócio, ou levar para a documentação técnica.
 3. Conferir o total do cartão A contra os subconjuntos do relatório (pedido do Prof. Fabio).
-4. Padronizar a identificação do grupo: G10 em todo documento; `vitaliza-grupo-11` é só o nome do repositório.
+4. Padronizar a identificação do grupo: G10 em todo documento; o repositório passou a se chamar `vitaliza-grupo-10` em 18/12.
 5. Estruturar a narrativa nos seis slides do guia. Antes, confirmar com o Prof. Fabio ou a Profa.
    Natália qual é esse guia, porque ele não está em `docs/`.
 6. Usar só o case v1.
