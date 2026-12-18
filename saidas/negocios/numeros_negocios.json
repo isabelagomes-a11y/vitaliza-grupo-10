@@ -447,17 +447,18 @@
    "A": {
     "evitadas": 14.53,
     "valor": 1295.58,
-    "custo": 777.71,
+    "custo": 774.71,
     "custo_oferta": 654.71,
-    "custo_contato": 123.0,
-    "liquido": 517.87
+    "custo_contato": 120.0,
+    "liquido": 520.87
    },
    "total": {
     "evitadas": 26.93,
     "valor": 2400.8,
-    "custo": 1904.13,
-    "liquido": 496.67,
-    "retorno": 0.26
+    "custo": 1967.25,
+    "liquido": 433.55,
+    "queda_churn_pp": 0.18,
+    "retorno": 0.22
    }
   },
   "base": {
@@ -470,17 +471,18 @@
    "A": {
     "evitadas": 29.06,
     "valor": 2591.17,
-    "custo": 1186.22,
+    "custo": 1183.22,
     "custo_oferta": 1063.22,
-    "custo_contato": 123.0,
-    "liquido": 1404.94
+    "custo_contato": 120.0,
+    "liquido": 1407.94
    },
    "total": {
     "evitadas": 53.85,
     "valor": 4801.6,
-    "custo": 2312.64,
-    "liquido": 2488.95,
-    "retorno": 1.08
+    "custo": 2375.76,
+    "liquido": 2425.84,
+    "queda_churn_pp": 0.37,
+    "retorno": 1.02
    }
   },
   "otimista": {
@@ -493,30 +495,31 @@
    "A": {
     "evitadas": 58.12,
     "valor": 5182.34,
-    "custo": 2003.25,
+    "custo": 2000.25,
     "custo_oferta": 1880.25,
-    "custo_contato": 123.0,
-    "liquido": 3179.09
+    "custo_contato": 120.0,
+    "liquido": 3182.09
    },
    "total": {
     "evitadas": 101.14,
     "valor": 9017.48,
-    "custo": 3129.67,
-    "liquido": 5887.81,
-    "retorno": 1.88
+    "custo": 3192.78,
+    "liquido": 5824.7,
+    "queda_churn_pp": 0.69,
+    "retorno": 1.82
    }
   }
  },
  "equilibrio": {
   "uplift_medio_B": 0.02,
   "uplift_whatsapp_B": 0.0215,
-  "uplift_A": 0.0208,
+  "uplift_A": 0.0206,
   "saem_contatados_B": 632.9,
   "evitadas_para_pagar_B": 12.6,
   "valor_msg_whatsapp_A": 5.91,
   "valor_msg_whatsapp_B": 1.11,
   "perda_se_uplift_zero": {
-   "A": 369.2,
+   "A": 366.2,
    "B": 1126.42
   }
  },
@@ -528,9 +531,9 @@
    "otimista": -35291.27
   },
   "liquido_total": {
-   "pessimista": -37503.33,
-   "base": -35511.05,
-   "otimista": -32112.19
+   "pessimista": -37500.45,
+   "base": -35508.16,
+   "otimista": -32109.3
   },
   "uplift_medio_equilibrio": 0.6934,
   "multiplo_do_base": 17.7
@@ -550,27 +553,62 @@
   "usd_por_mensagem": 0.000166,
   "usd_mes": 0.83,
   "reais_mes": 4.55,
-  "pct_do_custo_base": 0.002
+  "pct_do_custo_base": 0.0019,
+  "lote": {
+   "combinacoes": 94,
+   "contatadas": 4976,
+   "caracteres_prompt": 154445,
+   "caracteres_resposta": 14388,
+   "caracteres_prompt_por_pessoa": 1609.172,
+   "caracteres_resposta_por_pessoa": 103.8555,
+   "reais_mes": 0.1132,
+   "reais_mes_uma_por_pessoa": 5.0794,
+   "geracoes_max": 2,
+   "tokens_entrada_por_combinacao": 410.7579787234043,
+   "tokens_saida_por_combinacao": 38.265957446808514,
+   "reais_mes_calculado": 0.1132,
+   "reais_mes_uma_por_pessoa_calculado": 5.0794
+  }
+ },
+ "infraestrutura": {
+  "servidor_usd": 12.0,
+  "servidor_reais": 66.0,
+  "genai_lote_reais": 0.1132,
+  "total_reais": 66.11,
+  "cambio": 5.5,
+  "fonte_servidor": "AWS Lightsail, Linux, 2 GB, 2 vCPUs, 60 GB SSD: https://aws.amazon.com/lightsail/pricing/, consultada em 18/12/2026",
+  "queda_churn_pp": {
+   "pessimista": 0.18,
+   "base": 0.37,
+   "otimista": 0.69
+  },
+  "pagantes": 14753,
+  "churn_2026": 6.6,
+  "payback": {
+   "pessimista": "1º mês",
+   "base": "1º mês",
+   "otimista": "1º mês"
+  }
  },
  "sensibilidade_anual": {
   "pct_valor_A_anual": 0.7147,
   "liquido_A": {
-   "pessimista": -148.41,
-   "base": 72.39,
-   "otimista": 513.98
+   "pessimista": -145.41,
+   "base": 75.39,
+   "otimista": 516.98
   },
   "liquido_total": {
-   "pessimista": -169.62,
-   "base": 1156.4,
-   "otimista": 3222.71
+   "pessimista": -232.73,
+   "base": 1093.29,
+   "otimista": 3159.6
   },
-  "uplift_mensal_equilibrio": 0.0836,
+  "uplift_mensal_equilibrio": 0.0829,
   "valor_msg_whatsapp_A": 1.47
  },
  "durante_o_teste": {
-  "liquido_A": 983.46,
+  "liquido_A": 985.56,
   "liquido_B": 975.61,
-  "liquido_total": 1959.07
+  "liquido_total": 1895.06
  },
  "kpis": {
   "retencao_60d": {
@@ -593,22 +631,37 @@
    "B_low_touch": 0.01
   },
   "custo_por_saida_evitada": {
-   "A": 40.82,
+   "A": 40.72,
    "B": 45.44,
-   "total": 42.95,
+   "total": 44.12,
    "valor_retido": 89.16,
    "cac": 118.0
   },
-  "payback_meses": 1,
+  "payback": {
+   "pessimista": "1º mês",
+   "base": "1º mês",
+   "otimista": "1º mês",
+   "sem_anual": {
+    "pessimista": "não se paga",
+    "base": "1º mês",
+    "otimista": "1º mês"
+   }
+  },
+  "queda_churn_pp": {
+   "pessimista": 0.18,
+   "base": 0.37,
+   "otimista": 0.69
+  },
   "liquido_mes": {
-   "A": 1404.94,
+   "A": 1407.94,
    "B": 1084.01,
-   "total": 2488.95
+   "total": 2425.84
   }
  },
  "custos": {
   "mensagens_genai_mes": 4976,
-  "custo_genai": 0.0,
+  "custo_genai": 0.1132,
+  "custo_servidor": 66.0,
   "cupom_b_para_todos_whatsapp": 34114.0
  },
  "teste": {
@@ -868,10 +921,28 @@
    "ok": true
   },
   {
+   "conferencia": "lote: contatados = mensagens do plano",
+   "valor": 4976,
+   "esperado": 4976,
+   "ok": true
+  },
+  {
    "conferencia": "corte na validação: saídas evitadas (base)",
    "valor": 24.69,
    "esperado": 24.69,
    "ok": 1.0
+  },
+  {
+   "conferencia": "lote: custo por combinação refeito",
+   "valor": 0.11,
+   "esperado": 0.11,
+   "ok": true
+  },
+  {
+   "conferencia": "lote: custo uma por pessoa refeito",
+   "valor": 5.08,
+   "esperado": 5.08,
+   "ok": true
   },
   {
    "conferencia": "cliente u_f34f63b3: score refeito",

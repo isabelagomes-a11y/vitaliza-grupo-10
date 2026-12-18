@@ -19,21 +19,22 @@ Premissas de preço, custo e oferta: `docs/Vitaliza - Enunciado do case.pdf`, se
 ## 1. A decisão em uma frase
 
 **Começar pelo Caminho A (oferta na cobrança para quem desligou a renovação) e usar o modelo (Caminho B) no ponto
-cego, com o WhatsApp primeiro para quem já avisou.** No cenário base, o plano custa R$ 2.313 por mês, retém R$ 4.802
-e deixa R$ 2.489 líquidos (retorno de 1,08 sobre o custo). No pessimista, deixa R$ 497, mas só se a oferta
-também funcionar no anual. Sem efeito no anual, o base cai para R$ 1.156 e o pessimista vai para −R$ 170 (seção 4).
+cego, com o WhatsApp primeiro para quem já avisou.** No cenário base, o plano custa R$ 2.376 por mês (com o servidor
+na nuvem e a GenAI), retém R$ 4.802 e deixa R$ 2.426 líquidos (retorno de 1,02 sobre o custo). Isso tira 0,37 ponto do
+churn: de 6,6% para cerca de 6,2% ao mês. No pessimista, deixa R$ 434, mas só se a oferta também funcionar no anual.
+Sem efeito no anual, o base cai para R$ 1.093 e o pessimista vai para −R$ 233 (seção 4).
 
 **Por que essa e não outra (a nossa tese, tirada dos dados):** metade das saídas avisa antes. Na validação de 31/07,
 758 das 1.469 saídas (52%) foram de quem já tinha desligado a renovação, e 96% (anual) a 99% (mensal) dessas pessoas
-saem. 69% delas pagam pela loja e cancelam fora do app, então a oferta na tela de cancelamento não chega a elas: a
+saem. 69% delas (no Caminho A de 30/09; na base inteira, 70%) pagam pela loja e cancelam fora do app, então a oferta na tela de cancelamento não chega a elas: a
 oferta tem que ir no intervalo entre o aviso da loja e a cobrança. Com uma precisão de 97%, uma mensagem de WhatsApp
-vale R$ 5,91 no Caminho A, contra R$ 1,11 no Caminho B (precisão de 21%). Por isso o A fica com 300 das 1.500 vagas
+vale R$ 5,91 no Caminho A, contra R$ 1,11 no Caminho B (precisão de 20,8% nas 1.200 vagas do B). Por isso o A fica com 300 das 1.500 vagas
 do WhatsApp, e o B fica com as 1.200 restantes.
 
 **A objeção mais forte, respondida.** "Quem desligou a renovação já decidiu; a oferta é desconto jogado fora."
 Só 3% dessa turma ficariam de qualquer jeito. Mesmo dando a oferta a todos eles, o Caminho A se paga com um uplift
-de 2,1%. Se o uplift for zero, a perda é de R$ 369 por mês. O ponto fraco é o anual, que responde por 71% do valor do A:
-sem efeito nele, o A dá só R$ 72 por mês no cenário base. Mesmo assim ele continua primeiro: a mensagem ainda vale
+de 2,1%. Se o uplift for zero, a perda é de R$ 366 por mês. O ponto fraco é o anual, que responde por 71% do valor do A:
+sem efeito nele, o A dá só R$ 75 por mês no cenário base. Mesmo assim ele continua primeiro: a mensagem ainda vale
 R$ 1,47 no A contra R$ 1,11 no B, a perda máxima é menor e o teste responde antes. Por isso o teste lê o mensal e o
 anual separados (seção 6). A objeção do outro lado é: "o modelo é a aposta
 estratégica contra o Strava; o A é paliativo". O B sozinho dá R$ 1.084 por mês no cenário base e −R$ 21 no
@@ -110,7 +111,7 @@ Chegando, 86 de 664 (13%) têm "muitos dias sem treinar"; em Rua · constante, 2
 - **Quem é:** treina na rua de 1 a 2 vezes por mês, há quase um ano. É 13% da receita e 19% do que saiu. **53% já
   desligaram a renovação**: são 1.171 dos 2.250 do Caminho A.
 - **Gatilho:** o aviso da loja de "renovação desligada" (Caminho A). Não é um score: é uma regra.
-- **Canal:** WhatsApp + e-mail, antes da cobrança. No mês, são cerca de 300 pessoas de todos os segmentos (84 mensais
+- **Canal:** WhatsApp, antes da cobrança (o mesmo canal do lote de 30/09). No mês, são cerca de 300 pessoas de todos os segmentos (84 mensais
   e 216 anuais), tiradas das 600 com cobrança nos próximos 60 dias, já sem "Sem treino".
 - **Oferta (enunciado, seção 03):** no mensal, 30% de desconto por 3 meses (R$ 35,91); no anual, 1 mês grátis no fim
   do ciclo (R$ 25). É **o único lugar do plano com desconto**, porque é onde 97% sairiam sem ação. Dar o cupom às 1.200
@@ -130,8 +131,10 @@ dos anuais desligarem a renovação (controle: 5,1%) nas três ações, com os i
 09/12). É o caso clássico dos sleeping dogs: o contato lembra a pessoa de que paga por algo que não usa. O grupo tem
 R$ 16.376 por mês de receita.
 
-**Vídeo · constante** (4.655; 32%) fica fora do playbook agora. Tem o menor risco no modelo (6,4%), mas um terço dos
-anuais não renova (38%), e nenhuma ação de agosto mudou isso. Vai para investigação de produto, não para o CRM.
+**Vídeo · constante** (4.655; 32%) **não tem oferta própria**, mas não fica fora do plano: recebe a mesma escada do
+modelo, com a mensagem escrita para o segmento. Em 30/09 são 1.040 contatos (9 CS, 115 WhatsApp e 916 low-touch). Tem o
+menor risco no modelo (6,4%), mas um terço dos anuais não renova (38%), e nenhuma ação de agosto mudou isso: a
+renovação do anual vai também para investigação de produto.
 
 ---
 
@@ -159,15 +162,18 @@ pessoa (30% por 3 meses no mensal; 1 mês grátis no anual), sem prazo inventado
 
 | | Custo | Valor retido | Líquido | Retorno (líquido ÷ custo) |
 | --- | --- | --- | --- | --- |
-| **Plano (A + B)** | **R$ 2.313** | **R$ 4.802** | **R$ 2.489** | **1,08** |
+| **Plano (A + B)** | **R$ 2.376** | **R$ 4.802** | **R$ 2.426** | **1,02** |
 
 Por cenário (só o uplift muda; `Vitaliza_G10_ROI.xlsx`, aba ROI):
 
-| Cenário | Caminho A, líquido | Caminho B, líquido | Total, líquido | Retorno |
-| --- | --- | --- | --- | --- |
-| pessimista | R$ 518 | −R$ 21 | R$ 497 | 0,26 |
-| base | R$ 1.405 | R$ 1.084 | R$ 2.489 | 1,08 |
-| otimista | R$ 3.179 | R$ 2.709 | R$ 5.888 | 1,88 |
+| Cenário | Caminho A, líquido | Caminho B, líquido | Total, líquido (− R$ 66 de infraestrutura) | Retorno | Saídas evitadas | Queda do churn |
+| --- | --- | --- | --- | --- | --- | --- |
+| pessimista | R$ 521 | −R$ 21 | R$ 434 | 0,22 | 27 | −0,18 ponto (6,6% → 6,4%) |
+| base | R$ 1.408 | R$ 1.084 | R$ 2.426 | 1,02 | 54 | −0,37 ponto (6,6% → 6,2%) |
+| otimista | R$ 3.182 | R$ 2.709 | R$ 5.825 | 1,82 | 101 | −0,69 ponto (6,6% → 5,9%) |
+
+**Quanto o churn cai:** saídas evitadas por mês ÷ 14.753 pagantes de 30/09. Supõe o plano inteiro no ar e sem o grupo
+de controle; no teste, a queda é um pouco menor.
 
 **Como a conta é feita** (dá para refazer na planilha):
 
@@ -175,21 +181,23 @@ Por cenário (só o uplift muda; `Vitaliza_G10_ROI.xlsx`, aba ROI):
   horizonte é de 3 meses porque o modelo olha 60 dias. É a mesma conta do corte de Tecnologia (`src/build_corte.py`).
   Para o anual que renova, é uma conta conservadora: um ano de margem valeria mais.
 - **Caminho B:** saídas evitadas = Σ (contatos do canal × precisão do canal na validação × uplift do canal). As
-  precisões são 92% no CS, 21% no WhatsApp e 10% no low-touch. Usamos a precisão medida, e não a probabilidade do
+  precisões são 92% no CS, 20,8% no WhatsApp e 10% no low-touch (validação de 31/07, nas vagas que o B tem depois da
+  divisão; no corte original de 0,20, com as 1.500 vagas, a precisão é de 20,4%). Usamos a precisão medida, e não a probabilidade do
   modelo, porque o modelo superestima o risco. Custo = contatos × preço do canal, sem oferta com custo.
 - **Caminho A:** recuperadas = alvo do mês × saída sem ação (98,7% no mensal; 96,2% no anual) × uplift. O custo da
-  oferta conta quem volta **e** quem ficaria de qualquer jeito (conservador: supõe que todos aceitam), mais WhatsApp
-  e e-mail.
-- **GenAI:** R$ 0 no piloto (Gemini, plano gratuito; 4.976 mensagens por mês: 300 do Caminho A + 34 CS + 1.200
-  WhatsApp + 3.442 low-touch). **No plano pago**, o `gemini-3.5-flash-lite` custa US$ 0,30 por milhão de tokens de
-  entrada e US$ 2,50 por milhão de saída (aba Standard de https://aistudio.google.com/docs/pricing, para onde
-  ai.google.dev/gemini-api/docs/pricing redireciona; consultada em 13/12/2026). Medimos o prompt e a resposta reais do
-  Cliente A (`saidas/negocios/mensagem_cliente_a.json`): 952 e 149 caracteres, cerca de 238 e 38 tokens (4 caracteres
-  por token). Isso dá US$ 0,000166 por mensagem, US$ 0,83 por mês e **R$ 4,55 por mês** com o câmbio de R$ 5,50 (premissa
-  do grupo), ou 0,2% do custo do cenário base. O ROI não muda. Se o volume passar do limite gratuito, a API usa o texto
-  de reserva até o plano pago entrar.
-- **Infraestrutura:** no piloto, a API roda no computador do grupo, com custo de servidor zero. O custo de escalar
-  (servidor e engenheiro) já está na sensibilidade dos R$ 38 mil por mês abaixo.
+  oferta conta quem volta **e** quem ficaria de qualquer jeito (conservador: supõe que todos aceitam), mais o WhatsApp.
+- **GenAI em lote:** a lista do mês não chama o Gemini uma vez por pessoa. Os 4.976 contatados de 30/09 caem em **94
+  combinações** de segmento, faixa, canal, motivos e plano, e cada combinação recebe uma mensagem (`src/build_lote.py`,
+  `saidas/lote/resumo_lote.json`, PR #17). No plano gratuito, o custo é R$ 0. **No plano pago**, o
+  `gemini-3.5-flash-lite` custa US$ 0,30 por milhão de tokens de entrada e US$ 2,50 por milhão de saída (aba Standard de
+  https://aistudio.google.com/docs/pricing, consultada em 13/12/2026). Os 94 prompts somam 154.445 caracteres e as
+  respostas, 14.388 (cerca de 411 e 38 tokens por chamada, com 4 caracteres por token): **R$ 0,11 por mês** com o câmbio
+  de R$ 5,50 (premissa do grupo). Se fosse uma chamada por pessoa, seriam R$ 5,08 por mês. A conferência automática
+  pode gerar o texto de uma combinação duas vezes; no pior caso, R$ 0,23.
+- **Servidor na nuvem:** a API e o lote do mês rodam num servidor pequeno: AWS Lightsail, Linux, 2 GB de memória, 2 vCPUs
+  e 60 GB de SSD, por **US$ 12 por mês** (https://aws.amazon.com/lightsail/pricing/, consultada em 18/12/2026), ou
+  **R$ 66 por mês**. O tamanho é premissa do grupo: o modelo e o lote cabem com folga em 2 GB. O servidor e a GenAI
+  (R$ 66,11 por mês) entram no custo total, fora do A e do B, e estão na planilha como células de entrada.
 - **Nunca 100% de conversão.** O uplift é uma hipótese em três cenários:
 
 | Uplift (premissa) | pessimista | base | otimista |
@@ -208,32 +216,36 @@ vai para quem já desligou), mas é a única evidência que temos. Com uplift ze
 
 | Cenário | A, líquido | Plano (A + B), líquido | Plano com efeito no anual |
 | --- | --- | --- | --- |
-| pessimista | −R$ 148 | **−R$ 170** | R$ 497 |
-| base | R$ 72 | **R$ 1.156** | R$ 2.489 |
-| otimista | R$ 514 | **R$ 3.223** | R$ 5.888 |
+| pessimista | −R$ 145 | **−R$ 233** | R$ 434 |
+| base | R$ 75 | **R$ 1.093** | R$ 2.426 |
+| otimista | R$ 517 | **R$ 3.160** | R$ 5.825 |
 
 Ou seja, **o plano só se paga no pessimista se a oferta também funcionar no anual.** Sem o anual, o A precisa de um uplift
-de 8,4% no mensal para se pagar sozinho, perto dos 10% do cenário base.
+de 8,3% no mensal para se pagar sozinho, perto dos 10% do cenário base.
 
 **O ROI não desconta o grupo de controle.** Os números acima são do plano com todos contatados. Durante o teste, 30% do A
-e 10% do B não recebem nada, e o líquido base cai de R$ 2.489 para cerca de R$ 1.959 por mês (A R$ 983; B R$ 976).
+e 10% do B não recebem nada, e o líquido base cai de R$ 2.426 para cerca de R$ 1.895 por mês (A R$ 986; B R$ 976; menos a infraestrutura).
 
 **Ponto de equilíbrio (o uplift mínimo que paga a operação):**
 
 - **Caminho B:** um uplift médio de **2,0%**: 12,6 saídas evitadas por mês pagam os R$ 1.126 de contatos, entre as 633
   pessoas contatadas que iam sair. Só no WhatsApp, 2,2%.
 - **Caminho A:** um uplift de **2,1%**.
-- **Se o uplift for zero:** a perda é de R$ 369 por mês no A e R$ 1.126 no B, ou seja, R$ 1,5 mil por mês. É o pior
+- **Se o uplift for zero:** a perda é de R$ 366 por mês no A e R$ 1.126 no B, ou seja, R$ 1,5 mil por mês (mais os R$ 66
+  de infraestrutura). É o pior
   caso do plano.
 - **Sensibilidade: custo fixo do B.** O guia do professor cita R$ 18 mil por mês de infraestrutura mais 1 engenheiro
-  (cerca de R$ 240 mil por ano), ou seja, R$ 38 mil por mês para o Caminho B. No nosso case esse custo não existe (o
-  modelo, a API e o Gemini custam R$ 0; célula "Custo fixo do Caminho B" zerada na planilha). Se existisse, o B daria
+  (cerca de R$ 240 mil por ano), ou seja, R$ 38 mil por mês para o Caminho B. No nosso case esse custo não existe: o
+  modelo e a API já estão prontos, e a infraestrutura é o servidor de R$ 66 por mês acima (célula "Custo fixo do
+  Caminho B" zerada na planilha). Se existisse, o B daria
   −R$ 36.916 por mês no cenário base (−R$ 35.291 no otimista) e precisaria de um uplift médio de cerca de 69% para
   empatar, mais de dez vezes o cenário base. É mais um motivo para começar pelo A, que é barato, e decidir sobre o B
   pelo teste com grupo de controle.
-- **Payback:** não há investimento inicial novo (o modelo, a API e a GenAI já existem e custam R$ 0). No cenário base,
-  o plano se paga no primeiro mês (também sem efeito no anual); no pessimista sem efeito no anual, não se paga. O custo é 6% do teto do CRM: o orçamento não é o que limita, e sim a capacidade do
-  WhatsApp e a precisão.
+- **Payback:** o plano não tem investimento inicial (o modelo, a API e o lote já foram feitos pelo grupo); o servidor e
+  a GenAI entram todo mês no custo. Por isso o payback é o primeiro mês em que o líquido fica positivo: **1º mês** nos
+  três cenários (pessimista R$ 434, base R$ 2.426, otimista R$ 5.825). Sem efeito no anual, o base e o otimista também
+  se pagam no 1º mês, e **o pessimista não se paga** (−R$ 233 por mês). O custo é 6% do teto do CRM: o orçamento não é
+  o que limita, e sim a capacidade do WhatsApp e a precisão.
 
 ---
 
@@ -246,9 +258,10 @@ sorteado: 30% no Caminho A e 10% no Caminho B. O ROI não desconta o controle (s
 | --- | --- | --- | --- | --- | --- |
 | Retenção em 60 dias, por caminho e segmento | Parte dos tratados que continua assinante 60 dias depois do contato | 1 − saídas em 60 dias ÷ tratados | `eventos_assinatura` (assinatura ativa), lista do mês com caminho e segmento | A: 3,1% sem ação → 12,8% com a oferta. B (contatados): 86,5% → 87,0%. Linha de base da saída em 60 dias por segmento: Rua · constante 7,5%, Vídeo · constante 8,8%, Chegando 11,3%, Rua · quase parou 15,9% | mensal |
 | Uplift contra o controle | Quanto o contato reduz a saída, comparado com quem não recebeu nada | (saída do controle − saída do tratado) ÷ saída do controle | Grupos tratado e controle do mês, mesmo segmento e plano | A: 10%. B: 6% no WhatsApp, 1% no low-touch, 20% no CS. Equilíbrio: 2,1% (A) e 2,0% (B) | mensal; primeira leitura do A na semana 10 (mensal e anual separados, só como indicação), do B no mês 6 |
-| Custo por saída evitada | Quanto custa cada assinante que fica por causa da ação | custo do mês ÷ saídas evitadas | Planilha do ROI (custo) e uplift medido (evitadas) | cerca de R$ 43 no total (A R$ 40,82; B R$ 45,44), contra R$ 89,16 de valor retido e R$ 118 de CAC | mensal |
-| Payback | Em quantos meses o valor retido cobre o custo | meses até o líquido acumulado ≥ investimento inicial | Planilha do ROI | 1º mês: não há investimento inicial (o modelo, a API e a GenAI já existem) | trimestral |
-| Líquido por mês | O que sobra depois de pagar contatos, ofertas e GenAI | valor retido − custo | Planilha do ROI, com o uplift medido no lugar da premissa | R$ 2.489 (A R$ 1.405; B R$ 1.084); R$ 1.156 sem efeito no anual; cerca de R$ 1.959 durante o teste | mensal |
+| Custo por saída evitada | Quanto custa cada assinante que fica por causa da ação | custo do mês ÷ saídas evitadas | Planilha do ROI (custo) e uplift medido (evitadas) | cerca de R$ 44 no total (A R$ 40,72; B R$ 45,44; com a infraestrutura), contra R$ 89,16 de valor retido e R$ 118 de CAC | mensal |
+| Payback | Em quantos meses o valor retido cobre o custo | primeiro mês com líquido acumulado positivo (não há investimento inicial; servidor e GenAI entram no custo do mês) | Planilha do ROI | 1º mês nos três cenários; sem efeito no anual, o pessimista não se paga | trimestral |
+| Queda do churn | Quanto o plano tira do churn mensal da base | saídas evitadas ÷ pagantes × 100 | Planilha do ROI e `eventos_assinatura` | −0,37 ponto por mês (6,6% → 6,2%); −0,18 no pessimista e −0,69 no otimista | mensal |
+| Líquido por mês | O que sobra depois de pagar contatos, ofertas, servidor e GenAI | valor retido − custo | Planilha do ROI, com o uplift medido no lugar da premissa | R$ 2.426 (A R$ 1.408; B R$ 1.084; infraestrutura −R$ 66); R$ 1.093 sem efeito no anual; cerca de R$ 1.895 durante o teste | mensal |
 
 ## 5. LGPD
 
@@ -316,7 +329,7 @@ custo mais baixo possível (R$ 1.126 por mês) e sem desconto.
 **Marcos das 10 semanas:**
 
 - **Semana 4:** o Caminho A entra no ar. O aviso de renovação desligada que chega da loja dispara o WhatsApp e o
-  e-mail, com 30% de controle, sorteado dentro do mensal e dentro do anual.
+  com 30% de controle, sorteado dentro do mensal e dentro do anual.
 - **Semana 6:** o Caminho B entra no ar. A lista mensal sai pelo score, com o CS a partir de 0,70 em teste e 10% de
   controle.
 - **Semana 10:** primeira leitura do A, com pelo menos 119 por grupo: manter ou trocar a oferta. Mensal e anual saem
@@ -325,27 +338,16 @@ custo mais baixo possível (R$ 1.126 por mês) e sem desconto.
 
 ---
 
-## 7. Alinhamento com Tecnologia (o que conferir no app)
+## 7. Alinhamento com Tecnologia
 
-O que já está alinhado: os mesmos segmentos (o K-Means de 30/09), o mesmo corte (0,20 e 0,10; `FAIXAS` sugeridas em
-`corte_texto_para_docs.md`), o mesmo briefing de 7 campos, a mesma regra "Sem treino não recebe mensagem" e a mesma
-minimização de dados.
-
-**Lacunas com Tecnologia: resolvidas na API em 13/12** (conferido em `src/api.py` e `src/vitaliza/mensagem.py`):
-
-1. ~~`canal_sugerido` escolhia só entre e-mail e notificação.~~ **Resolvido:** agora segue a faixa: alto → WhatsApp (CS a
-   partir de 0,70); médio → e-mail se o motivo for a carência, senão notificação; baixo → nenhum. O tom e o
-   comprimento mudam com o canal (WhatsApp: até 2 frases curtas).
-2. ~~A API não tratava o Caminho A.~~ **Resolvido:** com `renovacao_desligada = "sim"`, o `/prever` não usa o modelo e
-   gera a mensagem da oferta do plano (30% de desconto por 3 meses no mensal; 1 mês grátis no anual), pelo WhatsApp.
-   "Sem treino no trimestre" não recebe mensagem também no Caminho A.
-3. A capacidade do WhatsApp (300 para o A e 1.200 para o B) é da lista do mês, não de uma chamada da API. Não é
-   lacuna: é a regra do CRM, que monta a lista mensal.
-4. ~~Captura da mensagem do Gemini para o Cliente A.~~ **Resolvido:** `saidas/negocios/mensagem_cliente_a.json`. Entrou
-   no prompt: segmento Chegando, plano mensal, faixa alto, canal WhatsApp, motivo "está há muitos dias sem treinar"
-   (sem id, score, idade ou sexo). O Gemini (`gemini-3.5-flash-lite`) respondeu: "Passando para saber se está tudo bem
-   por aí e te lembrar que qualquer treino de 15 minutinhos hoje já te ajuda a retomar o pique. Bora voltar juntos?"
-   A API dá 0,313 de score, e o corte dá 0,312, porque a API arredonda o % de treinos ao ar livre.
+Negócios e Tecnologia usam os mesmos segmentos (o K-Means de 30/09), o mesmo corte (0,20 e 0,10), o mesmo briefing de 7
+campos, a mesma regra "Sem treino não recebe mensagem" e a mesma minimização de dados. A API (`src/api.py` e
+`src/vitaliza/mensagem.py`) segue o plano: o canal vem da faixa (alto → WhatsApp, e CS a partir de 0,70; médio → e-mail
+se o motivo for a carência, senão notificação; baixo → nenhum), com o tom e o comprimento do canal. Com
+`renovacao_desligada = "sim"`, ela não usa o modelo e escreve a mensagem da oferta do plano pelo WhatsApp (o Caminho A),
+também sem contatar "Sem treino". A capacidade do WhatsApp (300 para o A e 1.200 para o B) é regra da lista do mês, que o
+lote monta (`src/build_lote.py`). A mensagem real do Cliente A está em `saidas/negocios/mensagem_cliente_a.json`
+(seção 2.1); o score dele é de 31,2% no corte e de 31,3% na API, que arredonda o % de treinos ao ar livre.
 
 ---
 
@@ -376,13 +378,9 @@ Números de detalhe:
 Em 03/12 a proposta era de dois níveis: a partir de 0,70, "já decidiu" (oferta na cobrança); de 0,10 a 0,70,
 "convencível" (ação barata); abaixo de 0,10, sem ação. A AUC no grupo de quem tinha desligado a renovação era de 0,992.
 
-Ainda falta:
-
-- O ensaio: cada integrante explica qualquer número do deck (a planilha tem a fonte de cada premissa).
-
 ---
 
-## Anexo A · Diário de decisões (de `decisoes.md`, mais as decisões de Negócios de 13/12)
+## Anexo A · Diário de decisões (de `decisoes.md`, com as decisões de Negócios de 13/12 a 18/12)
 
 | Data | Decisão | Alternativas descartadas | Evidência que decidiu | Quem |
 | --- | --- | --- | --- | --- |
@@ -395,7 +393,8 @@ Ainda falta:
 | 13/12 | O WhatsApp atende o Caminho A primeiro (300 por mês); o B fica com 1.200 | Todo o WhatsApp para o B (corte original) | Uma mensagem vale R$ 5,91 no A contra R$ 1,11 no B | Isabela (este documento) |
 | 13/12 | Desconto só no Caminho A; no B, só ofertas sem custo | Cupom para todos os contatados | No B, 79% ficariam de qualquer jeito; o cupom custaria R$ 34 mil por mês | Isabela (este documento) |
 | 15/12 · **mudada na revisão** | Controle de 30% no Caminho A, com leitura na semana 10 | Manter 20% e ler na semana 13 | Da semana 4 à 10, 20% dão cerca de 83 pessoas, e o teste pede 119; 30% dão cerca de 124 | Roberto, na revisão do PR #15; confirmada pela Isabela |
-| 15/12 · **mudada na revisão** | O ROI mostra o caso em que a oferta não funciona no anual, e o teste lê mensal e anual separados | Dizer que o plano se paga no pior cenário | 71% do valor do A vem do anual: sem ele, R$ 1.156 no base e −R$ 170 no pessimista | Roberto, na revisão do PR #15 |
+| 15/12 · **mudada na revisão** | O ROI mostra o caso em que a oferta não funciona no anual, e o teste lê mensal e anual separados | Dizer que o plano se paga no pior cenário | 71% do valor do A vem do anual: sem ele, R$ 1.156 no base e −R$ 170 no pessimista (antes da infraestrutura; hoje, R$ 1.093 e −R$ 233) | Roberto, na revisão do PR #15 |
+| 18/12 · **mudada na revisão final** | Servidor na nuvem (R$ 66 por mês) e GenAI em lote (R$ 0,11) no ROI; Caminho A só pelo WhatsApp | "API no computador, R$ 0"; uma chamada do Gemini por pessoa (R$ 5,08); WhatsApp + e-mail no A | O lote do PR #17 usa uma chamada por combinação e só o WhatsApp no A; o servidor tem preço oficial (AWS Lightsail, US$ 12) | Isabela |
 
 ---
 
@@ -408,7 +407,7 @@ Cada integrante registra o próprio uso.
 | Isabela | Claude Code (agente no repositório) | Preparação da base, segmentação, modelo, corte, API, resumo de Tecnologia e o deck, sempre com o plano aprovado antes | "Usar os números do case v2 (27.901 assinantes, R$ 39,90, LTV de R$ 287) para escalar o impacto" | **Descartado:** não existe case v2 para o grupo; a base é a de 14.753 e o valor retido é o do corte (R$ 89,16) |
 | Isabela | Claude Code | Escolha das variáveis do modelo | "Idade e sexo ficam fora porque a LGPD proíbe" | **Corrigido pela Isabela:** a LGPD não proíbe. Testamos as duas (AUC sozinhas de 0,48 a 0,51) e elas ficam fora por necessidade e não discriminação (art. 6º, III e IX) |
 | Isabela | Claude Code | Revisão das variáveis do modelo | "`post_lesao` e `obj_saude` são dado de saúde (art. 11)" | **Mantido:** saíram em 12/12 |
-| Isabela | Claude Code | Desenho do plano de Negócios | "O WhatsApp atende o Caminho A primeiro, porque a precisão é de 97% contra 21%" | **Mantido**, com o número no slide 4 |
+| Isabela | Claude Code | Desenho do plano de Negócios | "O WhatsApp atende o Caminho A primeiro, porque a precisão é de 97% contra 21%" | **Mantido** (a precisão do B é de 20,8% nas vagas que sobram), com o número no slide 4 |
 | Isabela | Claude Code | Desenho do plano de Negócios | "Tirar 'Sem treino' também do Caminho A" | **Mantido:** a mesma regra de sleeping dogs em todo o plano |
 | Isabela | Claude Code | Slide 4 (frase de 24/11) | Sem registro da frase no chat, a IA recusou criar uma como se tivesse sido postada e propôs dizer que não houve registro e qual seria a frase | **Mantido:** o slide diz que não registramos; o corte de antes vem do registro real de 03/12 |
 | Isabela | Gemini (Google), dentro do produto | Escrever a mensagem de retenção na API `/prever` | O texto da mensagem, pelo briefing de 7 campos | Plano gratuito, com dados mínimos; texto de reserva quando falha. Trocamos o `gemini-3.8-flash` pelo `gemini-3.5-flash-lite`, que respondia em ~1 s em vez de 15 a 30 s (`decisoes.md`, 13/12) |
