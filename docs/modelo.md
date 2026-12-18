@@ -21,6 +21,8 @@ modelo acerta e erra em cada segmento.
 - **Corte, erros, score de 30/09 e clientes (seções 9.2 a 12):** `src/build_corte.py` (~4 min), que usa o modelo
   salvo sem treinar de novo. Tabelas em `saidas/graficos_modelo/corte_*.csv`, números em `corte.json`, gráfico em
   `corte.png/svg`.
+- **Aplicação em lote (seção 15):** `src/build_lote.py`, a lista do mês de 30/09 com uma mensagem do Gemini por
+  combinação (`saidas/lote/`).
 
 ## 1. A pergunta e o alvo
 
@@ -514,7 +516,76 @@ não um número fixo. No risco baixo os motivos aparecem, mas não geram contato
   motivos de ação, plano e canal. Sem chave, com erro ou limite estourado, vem um texto pronto pelo motivo principal.
   Em 13/12 houve uma chamada real, para o Cliente A da seção 12 (`saidas/negocios/mensagem_cliente_a.json`, com
   entrada, prompt e resposta); as outras mensagens geradas ainda não foram revisadas por uma pessoa. "Sem treino no
-  trimestre" não recebe mensagem.
+  trimestre" não recebe mensagem. Em 18/12, as 94 mensagens do lote de 30/09 foram geradas e revisadas (seção 15).
+
+## 15. Aplicação em lote
+
+A API gera uma mensagem por vez. Para a lista do mês, `src/build_lote.py` aplica o modelo à base de 30/09 inteira e
+gera as mensagens por GenAI **uma vez por combinação, não uma vez por pessoa**.
+
+**Como roda.** (1) Pontua os 14.753 pagantes de 30/09 com o modelo salvo e junta os segmentos de 30/09, refeitos com
+o código e a semente de `src/build_corte.py`. (2) Aplica a capacidade do mês do plano de Negócios
+(`docs/negocios.md`, seção 2) e confere por `assert` os totais de `numeros_negocios.json`. (3) Agrupa quem tem a
+mesma combinação (Caminho B: segmento, faixa, canal, motivos de ação e plano; Caminho A: segmento e plano) e chama
+`gerar_mensagem` uma vez por combinação. O texto vale para todos da combinação. (4) Guarda cada texto do Gemini num
+cache (`cache_mensagens.json`, pela chave do prompt), para não chamar de novo. Entre as chamadas há uma pausa de
+4,5 s (premissa conservadora para o plano gratuito). No 429 (limite do plano) ou no 503 (Google ocupado), espera
+30 s e tenta de novo, até 3 vezes. Se a chamada falhar, entra o texto de reserva, e a origem fica registrada. Sem a
+chave, o script roda inteiro: usa o cache e, onde não houver texto no cache, usa o texto de reserva
+(`--so-reserva` ignora o cache).
+
+**A lista do mês (30/09).** No Caminho A, dos 2.250 que desligaram a renovação, 701 têm cobrança em 60 dias, e 600
+ficam depois de tirar "Sem treino". No mês entram 300: os 84 mensais e os 216 anuais de cobrança mais próxima. Os
+outros 1.696 vão para a lista do mês da cobrança deles, e os 254 de "Sem treino" não são contatados. No Caminho B,
+a escada do corte, com 1.200 vagas no WhatsApp, dá **34 CS, 1.200 WhatsApp, 3.442 low-touch, 483 não contatar e
+7.344 sem contato**. Os totais batem com `numeros_negocios.json`. O canal do low-touch é e-mail quando o motivo é a
+carência e notificação no app nos outros casos. Em 30/09, os 3.442 ficaram todos com notificação, porque os 19
+contatados com carência estão no CS ou no WhatsApp.
+
+**Números** (`saidas/lote/resumo_lote.json`, rodada de 18/12):
+
+| | Uma chamada por combinação (o lote) | Uma chamada por pessoa |
+| --- | --- | --- |
+| Pessoas contatadas | 4.976 | 4.976 |
+| Chamadas ao Gemini | **94** (42 WhatsApp, 15 CS, 37 notificação) | 4.976 |
+| Tempo das mensagens | 620 s (~10 min, com a pausa e 3 novas tentativas) | ~6 h com a mesma pausa |
+| Custo no plano gratuito | R$ 0 | R$ 0, se o limite diário permitir |
+| Custo no plano pago (US$ 0,30 e US$ 2,50 por milhão de tokens; câmbio R$ 5,50) | **R$ 0,10** por mês | R$ 4,49 por mês |
+
+As 94 mensagens vieram do Gemini, nenhuma da reserva. São 98,1% menos chamadas. O número de chamadas depende das
+combinações, não do tamanho da base: com 10 vezes mais assinantes, as combinações quase não aumentam (o teto teórico
+é de 824: 4 segmentos × 6 pares de faixa e canal × 17 listas de motivos × 2 planos, mais 8 do Caminho A). Os tokens foram estimados como em `numeros_negocios.json` (`genai_pago`): ~4 caracteres por token,
+contados nos prompts e nas respostas reais. Numa nova rodada sem mudança no prompt, as 94 vêm do cache:
+0 chamadas e ~1 min no total (conferido sem a chave: textos iguais aos da rodada real).
+
+**Revisão das mensagens.** Na primeira rodada, nenhuma mensagem citou risco, cancelamento ou score, e nenhuma
+mensagem do Caminho B prometeu desconto. As do Caminho A citaram só a oferta do plano (30% por 3 meses no mensal; 1
+mês grátis no anual). Ainda assim, a revisão encontrou cinco problemas:
+- link inventado ("clique aqui", "o link no seu e-mail");
+- novidade e data inventadas ("novos percursos que preparamos", "essa semana");
+- gênero suposto ("bora voltar a treinar juntas");
+- "sentimos sua falta" para quem não tinha nenhum sinal de que parou de treinar;
+- quebra de linha no WhatsApp.
+
+Por isso, o prompt ganhou restrições (`RESTRICOES_LOTE` em `src/vitaliza/mensagem.py`, nos dois prompts, o que vale
+também para a API): não inventar link, conteúdo, funcionalidade, percurso nem data; não supor gênero; um parágrafo só;
+sem sinal de inatividade, não dizer que a pessoa sumiu ou faz falta. O 503 também passou a ter nova tentativa. A
+segunda rodada (a que está em `saidas/lote/`) não tem esses problemas. Ainda sobram deslizes menores em 5 das 94: um
+recurso inventado ("escolha um áudio"), "o que preparamos"/"preparei", "Bateste" (português de Portugal) e "ativo".
+Com uma mensagem por combinação, **revisar a lista inteira é revisar 94 textos, não 4.976**. Uma pessoa de CRM
+revisa os textos antes do envio e corrige essas 5 combinações à mão.
+
+**Saídas** (`saidas/lote/`): `lote_30set.csv` (uma linha por pessoa: `user_id`, segmento, plano, caminho, score, que
+fica vazio no A, faixa, contato, canal, motivos, ação, combinação, origem e texto); `mensagens_por_combinacao.csv`
+(combinação, pessoas, texto, origem e tamanho do prompt e da resposta); `resumo_lote.json`; `cache_mensagens.json`.
+
+**Limites.** (1) Uma mensagem por combinação é menos pessoal que uma por pessoa: só muda com segmento, faixa, canal,
+motivos e plano. É o mesmo nível de informação que a API já manda ao Gemini, então não se perde nada do que o prompt
+usava. (2) A lista é de 30/09. Em produção, o lote roda uma vez por mês, com a foto nova, e só as combinações novas
+chamam o Gemini. (3) A pausa de 4,5 s é uma premissa, não o limite oficial, que o Google pode mudar. Com mais
+combinações, o 429 tem nova tentativa e, no pior caso, entra a reserva com a origem registrada. (4) No plano
+gratuito, o Google pode usar o conteúdo enviado: só vão segmento, faixa, motivos, plano e canal, sem dado pessoal
+nem score. (5) A mensagem não substitui a revisão humana antes do envio.
 
 ## Como refazer
 
@@ -536,6 +607,12 @@ $env:VITALIZA_KERNEL = "vitaliza"; .venv\Scripts\python src\build_modelo.py
 ```powershell
 .venv\Scripts\python src\testar_api.py
 ```
+
+```powershell
+.venv\Scripts\python src\build_lote.py
+```
+
+O último (~1 min com o cache; ~12 min sem cache e com a chave) faz o lote de 30/09 com as mensagens (seção 15).
 
 O primeiro gera e executa `notebooks/modelo.ipynb` (~8 min): fotos, Caminho A, repetidas, versão enxuta,
 idade, sexo e saúde, comparação dos modelos (`comparacao_modelos.csv`), modelo salvo e contagem de 30/09

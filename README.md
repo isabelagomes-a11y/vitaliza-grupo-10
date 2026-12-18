@@ -88,6 +88,7 @@ cada chamada da API. Para testar sem ligar o servidor:
 | `src/build_caracterizacao.py` → `notebooks/caracterizacao.ipynb` | personas, saída, valor e campanha por segmento (`saidas/graficos_caracterizacao/`, `docs/caracterizacao.md`) |
 | `src/build_modelo.py` → `notebooks/modelo.ipynb` · `src/api.py` | modelo de churn (logística com 10 variáveis) e a API (`saidas/graficos_modelo/`, `saidas/modelo/`, `docs/modelo.md`) |
 | `src/build_corte.py` | corte do score (CS, WhatsApp, low-touch), score de 30/09 e erros por segmento, matriz de confusão e três clientes reais (`saidas/graficos_modelo/corte*`, `docs/modelo.md` seções 9.2 a 12) |
+| `src/build_lote.py` | aplicação em lote: a lista do mês de 30/09 (Caminho A e B, com a capacidade do plano de Negócios) e uma mensagem do Gemini por combinação, não por pessoa, com cache e texto de reserva sem a chave (`saidas/lote/`, `docs/modelo.md` seção 15). Rodar: `.venv\Scripts\python src\build_lote.py` |
 | `src/entrega/resumo_tecnologia.py` | resumo executivo de Tecnologia da semana 10, 3 páginas: modelo, corte, erros e API com GenAI (`saidas/entrega_semana10/resumo_executivo_tecnologia.docx` e `docs/resumo_executivo_tecnologia.md`) |
 | `src/recontagem_treinos.py` | treinos com todas as origens (app, Garmin, Apple Watch) (`saidas/recontagem_treinos/`) |
 | `src/vitaliza/` | código: leitura, limpeza, status de cada assinatura, variáveis, segmentação e caracterização |

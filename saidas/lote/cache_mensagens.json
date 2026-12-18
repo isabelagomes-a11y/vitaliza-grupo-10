@@ -1,0 +1,566 @@
+{
+ "7d997edf2e7ce391": {
+  "texto": "Vi que você pausou a renovação automática, mas quero garantir que seus próximos quilômetros continuem com a gente oferecendo 1 mês grátis no fim do plano direto no app.",
+  "combinacao": "C001",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "4cbb6cf9914567fd": {
+  "texto": "Vi que você desligou a renovação automática, mas quero garantir que seu plano mensal continue com 30% de desconto por 3 meses direto no app. Passa lá para reativar e seguir firme nos seus treinos ao ar livre.",
+  "combinacao": "C002",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "fbb6114e8d7d35cf": {
+  "texto": "Oi! Vi que sua renovação automática foi desativada, mas você ainda pode garantir mais 1 mês grátis no fim do seu plano anual direto no app. Para continuar treinando sem pausa com nossos vídeos, é só religar a renovação por lá antes da próxima cobrança.",
+  "combinacao": "C003",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "d30ea24dee9b3c18": {
+  "texto": "Vi que você pausou sua renovação automática, mas seus treinos em vídeo não precisam parar por aqui. Que tal religar a renovação agora para garantir 30% de desconto nos próximos três meses direto no app?",
+  "combinacao": "C004",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "227f809e3e8bef14": {
+  "texto": "Notei que você desativou a renovação do seu plano mensal e queria te contar que liberei 30% de desconto por 3 meses para você continuar firme por lá, é só dar uma olhada no app para religar.",
+  "combinacao": "C005",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "fe835535a7722821": {
+  "texto": "Vi que você tirou a renovação automática do seu plano anual, mas queria lembrar que você ainda tem tempo para voltar a treinar ao ar livre no seu ritmo. Que tal religar a renovação direto no app para garantir seu mês grátis lá no final do plano?",
+  "combinacao": "C006",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "e92a993286d9b82e": {
+  "texto": "Sentimos falta dos seus treinos ao ar livre por aqui e queremos te ver ativo de novo. Que tal dar uma olhada no app para religar sua renovação com 30% de desconto nos próximos 3 meses?",
+  "combinacao": "C007",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "96a0f646e444f5f6": {
+  "texto": "Parabéns por bater sua meta nos treinos ao ar livre e, para definir o próximo objetivo, abra o app da Vitaliza e confira nossas ferramentas de planejamento.",
+  "combinacao": "C008",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "f9f584a131193b27": {
+  "texto": "Parabéns por bater aquela meta incrível, e agora que tal abrir o Vitaliza para traçar o seu próximo grande objetivo ao ar livre?",
+  "combinacao": "C009",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "0d1ad9e12464833e": {
+  "texto": "Vi que sua rotina mudou e o tempo apertou, mas lembra que dá para encaixar um treino rápido direto por aqui no seu ritmo. Abre o app e escolhe uma opção curta para manter o movimento hoje mesmo.",
+  "combinacao": "C010",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "d5932a61ec06419b": {
+  "texto": "Vi que sua rotina mudou e o tempo está curto, mas dá para encaixar um treino rápido direto aqui no app quando der. Conta com a Vitaliza para manter o ritmo ao ar livre no seu tempo!",
+  "combinacao": "C011",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "91f3a51f22c81d6d": {
+  "texto": "Abrir a Vitaliza antes do próximo treino é o melhor jeito de ajustar o ritmo e seguir evoluindo. Dá uma olhada lá para ver o que preparamos para o seu próximo percurso ao ar livre.",
+  "combinacao": "C012",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "af0e3faea5c7f766": {
+  "texto": "Parabéns por bater sua meta recente e, para manter esse ritmo, abre o Vitaliza e define qual vai ser o seu próximo grande objetivo de treino.",
+  "combinacao": "C013",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "3a84daae498eb79f": {
+  "texto": "Parabéns por bater sua última meta e, para definir o próximo objetivo no app, que tal dar uma olhada nos planos de treino ao ar livre?",
+  "combinacao": "C014",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "b4645ec73e6e63f7": {
+  "texto": "Que tal colocar o tênis e fazer um treino leve hoje para reencontrar o ritmo? Abra o app da Vitaliza e escolha um áudio para te acompanhar no percurso ao ar livre.",
+  "combinacao": "C015",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "76a13e9e4ad9e528": {
+  "texto": "Vi que sua rotina mudou e o tempo ficou curto, mas dá para manter o ritmo ao ar livre com treinos rápidos direto aqui no app. Vamos ajustar o plano hoje?",
+  "combinacao": "C016",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "63ed6a1026df267b": {
+  "texto": "Vi que sua rotina mudou e o tempo apertou, mas dá para encaixar uma corridinha rápida ou um pedal leve abrindo o app agora para ver o que cabe no seu dia.",
+  "combinacao": "C017",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "1302883a33d8919a": {
+  "texto": "Vi que sua rotina mudou e o tempo apertou, mas lembra que dá para encaixar nossos vídeos rápidos de casa a qualquer momento. Abre o app e escolhe um treino curto hoje para manter o ritmo sem estresse.",
+  "combinacao": "C018",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "400eeac314d8f67e": {
+  "texto": "Vi que sua rotina mudou e o tempo está curto, mas dá para manter o ritmo encaixando um vídeo rápido direto no app. Abre o Vitaliza aí e escolhe um treino curto para hoje!",
+  "combinacao": "C019",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "2a2b2a63b5590f35": {
+  "texto": "Sentimos sua falta nos treinos em casa, abre o app e escolhe um vídeo rápido para retomar o ritmo hoje mesmo.",
+  "combinacao": "C020",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "15d4030733e308d6": {
+  "texto": "Parabéns por bater sua meta e celebrar essa conquista com tanta dedicação! Que tal abrir o app agora para escolher o próximo treino e manter o ritmo?",
+  "combinacao": "C021",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "9eaa2c5856114337": {
+  "texto": "Parabéns por bater sua meta nos vídeos e abrir espaço para o próximo desafio lá no app. Qual vai ser o nosso próximo treino?",
+  "combinacao": "C022",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "cb746eca33892a69": {
+  "texto": "Parabéns por bater sua meta nos vídeos e, para o seu próximo objetivo, abra o app e escolha o treino de hoje para mantermos o ritmo juntos.",
+  "combinacao": "C023",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "02945213a9abedfe": {
+  "texto": "Vi que sua rotina mudou e o tempo apertou, mas dá para manter o ritmo encaixando um treino em vídeo de poucos minutos direto no app da Vitaliza.",
+  "combinacao": "C024",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "1e51a0252ce8b0bb": {
+  "texto": "Vi que sua rotina mudou e o tempo apertou, mas dá para encaixar nossos vídeos de treino rápidos direto no app. Abre a Vitaliza e escolhe um treino curto hoje para manter o ritmo em casa!",
+  "combinacao": "C025",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "b16fb7e9c6f982c6": {
+  "texto": "Sentimos falta de ver você em ação por aqui e queremos te ver de volta ao tapetinho hoje mesmo. Abre o app e escolhe aquela aula que você curte para retomar o ritmo no seu tempo.",
+  "combinacao": "C026",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "7d75fd8f9300573e": {
+  "texto": "Abra o app da Vitaliza e escolha um treino em vídeo para manter o ritmo forte hoje.",
+  "combinacao": "C027",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "06a9fe4a70e9a138": {
+  "texto": "Passando para lembrar que cada pequeno treino conta para construir o seu ritmo no seu tempo. Abre o app hoje e escolhe um movimento leve para manter o embalo!",
+  "combinacao": "C028",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "5cdb161b26474280": {
+  "texto": "Ei, a rotina corrida pode pesar, mas que tal abrir o Vitaliza agora para dar o primeiro passo no seu treino? Vamos juntos retomar o ritmo no seu tempo!",
+  "combinacao": "C029",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "0e09f9b4a1cc0f7a": {
+  "texto": "Bateste a meta com tudo e agora é hora de escolher o próximo desafio para manter o embalo lá no app. Abre o Vitaliza e bora pra cima da próxima conquista!",
+  "combinacao": "C030",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "73a2579f8405d669": {
+  "texto": "Bater aquela meta foi demais, mas e se o próximo passo for abrir o app agora para descobrir qual é o seu próximo desafio?",
+  "combinacao": "C031",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "10b4f651d5251978": {
+  "texto": "Vi sua rotina mudando por aí e quero te lembrar que na Vitaliza você faz treinos rápidos que cabem perfeitamente no seu dia a dia. Abre o app e escolhe algo de poucos minutos para manter o ritmo sem estresse!",
+  "combinacao": "C032",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "13b652a2131f450f": {
+  "texto": "Vi que sua rotina mudou e o tempo apertou, mas lembra que com só alguns minutos no app dá para manter o ritmo dos treinos? Abre a Vitaliza e escolhe um treino rápido para hoje!",
+  "combinacao": "C033",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "206bb88abffe413a": {
+  "texto": "Sentir o vento no rosto e correr na rua faz bem demais, então abre o app da Vitaliza para conferir um treino rápido e voltar a se movimentar no seu ritmo.",
+  "combinacao": "C034",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "9f9e11dd7d9c30d6": {
+  "texto": "Parabéns por ter batido sua meta recente e, agora que o desafio foi concluído, abre o app para traçarmos juntos o seu próximo objetivo de treino ao ar livre.",
+  "combinacao": "C035",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "660000d3524bfb60": {
+  "texto": "Vi que você bateu sua meta e mandou muito bem, então que tal abrir o Vitaliza agora para escolher seu próximo desafio?",
+  "combinacao": "C036",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "614a3fa7b553304f": {
+  "texto": "Vi sua mudança de rotina e lembrei que até um treino curto na praça faz diferença, então abre o app para conferir uma série rápida hoje.",
+  "combinacao": "C037",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "c9aa74ba657e772d": {
+  "texto": "Bora calçar o tênis e dar uma volta leve hoje? Abre o app da Vitaliza para escolher um treino rápido e voltar no seu ritmo.",
+  "combinacao": "C038",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "2a726a332ab86861": {
+  "texto": "Abrir o app da Vitaliza e escolher uma rotina rápida ao ar livre pode trazer de volta aquela boa energia de treinar na rua. Que tal dar uma olhada nas opções de hoje por lá?",
+  "combinacao": "C039",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "d68445023863e4c1": {
+  "texto": "Parabéns por bater sua última meta na rua, agora abre o app para ver o próximo desafio que preparei para você.",
+  "combinacao": "C040",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "6f97fb94f1dcc800": {
+  "texto": "Vi que você bateu sua meta e mandou muito bem, então bora abrir o app da Vitaliza pra traçar o próximo objetivo e continuar evoluindo.",
+  "combinacao": "C041",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "75154e1c129f8a0d": {
+  "texto": "Vi que sua rotina mudou e o tempo apertou, mas lembra que até um treino curto na praça já faz toda a diferença para o seu dia? Dá uma olhada no app para encontrar um treino rápido que caiba no seu momento atual.",
+  "combinacao": "C042",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "abd74582304fd4be": {
+  "texto": "Oi! Notamos que houve um pequeno imprevisto com o pagamento da sua assinatura da Vitaliza e sua conta entrou em período de carência, mas é super simples resolver isso direto no app para você não perder o ritmo dos seus treinos ao ar livre. Quando puder, dá uma olhada por lá para regularizar o seu plano e continuar firme na sua rotina de movimento!",
+  "combinacao": "C043",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "716338d777a971a9": {
+  "texto": "Eu vi que a sua rotina mudou e o tempo ficou mais curto, mas saiba que qualquer tempinho já vale para manter o pique na corrida ou no pedal. Que tal dar uma olhada no app Vitaliza para encontrar um treino rápido que caiba no seu dia hoje? Estamos juntos para te ajudar a manter o movimento no seu ritmo!",
+  "combinacao": "C044",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "584b5db83452572a": {
+  "texto": "Vi que sua rotina mudou e o tempo ficou mais curto, mas quero te lembrar que dá para encaixar aquela pedalada ou corrida rápida de um jeito bem leve direto pelo app da Vitaliza. Abre o aplicativo por aí quando der um tempinho para a gente ajustar seus treinos ao ar livre de acordo com o seu novo ritmo e manter o pique em dia.",
+  "combinacao": "C045",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "0920d12db94cdf7c": {
+  "texto": "Parabéns por bater sua meta recente, mesmo com essa correria na rotina! Que tal abrir o app da Vitaliza para traçar seu próximo objetivo de treino ao ar livre? Estou por aqui para te apoiar a seguir firme no seu ritmo.",
+  "combinacao": "C046",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "a897e97ae6acebaa": {
+  "texto": "Passando para saber como estão os seus treinos ao ar livre e te lembrar que o app continua cheio de recursos para acompanhar o seu ritmo. Notei que houve um pequeno detalhe com o pagamento da sua assinatura que precisa de atenção lá no aplicativo. Dá uma olhada quando puder para regularizar e seguir firme com a gente na Vitaliza!",
+  "combinacao": "C047",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "bc9849c2b80ca592": {
+  "texto": "Vi que sua rotina mudou e o tempo ficou mais curto, mas lembre-se de que nossos vídeos cabem em qualquer momento do seu dia para manter o ritmo em casa. Dá uma olhada no app para encontrar aquela prática rápida que se encaixa perfeitamente na sua agenda hoje. Conte comigo para ajustar o passo e seguir em frente!",
+  "combinacao": "C048",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "a57eb720795e99df": {
+  "texto": "Oi, tudo bem? Passando para avisar que deu uma divergência na sua forma de pagamento deste mês, mas é super simples de resolver direto no app para você continuar treinando em casa com os seus vídeos favoritos. Dá uma olhadinha lá para atualizar seus dados e seguir firme na sua rotina!",
+  "combinacao": "C049",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "98b5c09bf7f703d2": {
+  "texto": "Oi, vi que sua última renovação por aqui deu uma travadinha e a conta entrou em carência, mas é super simples resolver isso direto no app para você não perder o ritmo dos seus treinos em casa. Dá uma passadinha na sua área de assinaturas para atualizar o pagamento e continuar firme na sua rotina com a gente!",
+  "combinacao": "C050",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "e002f6dffe83ffe7": {
+  "texto": "Parabéns por ter batido sua meta recente nos treinos em casa, agora que tal abrir o Vitaliza para definir o seu próximo passo e garantir que sua assinatura continue ativa sem interrupções?",
+  "combinacao": "C051",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "36478ed7064a3c40": {
+  "texto": "Oi, tudo bem? Notamos que houve um pequeno imprevisto com o pagamento da sua renovação e, para você não perder o ritmo dos treinos que começou a encaixar na rotina, é só abrir o app e atualizar seus dados de forma rápida e segura. Estamos aqui para te apoiar nessa jornada e queremos muito ver você evoluir cada vez mais por aqui!",
+  "combinacao": "C052",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "03e36b07422e2a75": {
+  "texto": "Vi que sua rotina deu uma guinada e o tempo ficou curto, mas lembre que até um treino de dez minutos dentro da Vitaliza já faz toda a diferença para manter o seu ritmo. Dá uma olhada lá no app para ver o que cabe no seu dia agora e bora seguir firme nessa jornada!",
+  "combinacao": "C053",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "e0be273272c64a25": {
+  "texto": "Eu vi que a sua rotina deu uma guinada e o tempo ficou mais curto, mas quero te lembrar que qualquer tempinho de movimento dentro do app já faz diferença para manter o ritmo. Que tal abrir o Vitaliza hoje para dar o primeiro passo no seu treino, do seu jeito e no seu ritmo? Estou por aqui para te apoiar nessa retomada.",
+  "combinacao": "C054",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "bea047063aef27cf": {
+  "texto": "Ei, vi que houve um pequeno imprevisto com o pagamento da sua assinatura e queria te ajudar a resolver isso rapidinho pelo app para você não perder o ritmo dos seus treinos ao ar livre. Quando puder, dá uma olhada por lá para atualizar seus dados e continuar com a gente nessa rotina de movimento. Se precisar de qualquer apoio, é só me chamar por aqui!",
+  "combinacao": "C055",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "20e69208c805ef8c": {
+  "texto": "Eu vi que a sua rotina deu uma guinada e o tempo ficou curto, mas dar aquela corridinha rápida na rua já faz toda a diferença para recarregar as energias. Abre o app da Vitaliza para encontrar um treino curto que caiba perfeitamente no seu dia a dia e bora retomar o ritmo no seu tempo!",
+  "combinacao": "C056",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "7409ffc5ff704ba4": {
+  "texto": "Notamos que houve um pequeno imprevisto com o pagamento da sua assinatura e queremos garantir que você continue tendo acesso aos treinos ao ar livre na Vitaliza. Para regularizar a situação e não perder o ritmo dos seus exercícios, basta abrir o app e atualizar seus dados de forma rápida. Estamos aqui para o que precisar nessa jornada!",
+  "combinacao": "C057",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "7392eb033fdace73": {
+  "texto": "Meta batida é inspiração pura! Abra o Vitaliza para traçar seu próximo grande objetivo ao ar livre.",
+  "combinacao": "C058",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "ce96f457cd7bf20a": {
+  "texto": "Que tal abrir a Vitaliza e ver o que preparamos hoje para o seu próximo treino?",
+  "combinacao": "C059",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "d819576dea291208": {
+  "texto": "Meta batida é inspiração pura! Abra o app da Vitaliza e bora definir seu próximo grande objetivo de treino.",
+  "combinacao": "C060",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "90d2f885f180f0d3": {
+  "texto": "Sentiu falta do vento no rosto? Calce o tênis e venha dar uma volta hoje com a Vitaliza!",
+  "combinacao": "C061",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "2212addbdc2e4130": {
+  "texto": "Abra o Vitaliza e sinta a energia do seu próximo treino ao ar livre!",
+  "combinacao": "C062",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "08efbd1a29d7a54b": {
+  "texto": "Sentindo falta do vento no rosto? Calce o tênis e venha dar sua primeira passada de hoje no app!",
+  "combinacao": "C063",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "ae16ab78ee71e85a": {
+  "texto": "Meta batida com sucesso! Que tal abrir o app e escolher o próximo desafio para manter o ritmo ao ar livre?",
+  "combinacao": "C064",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "2075035ca06dffdc": {
+  "texto": "Bora calçar o tênis e curtir o próximo treino ao ar livre direto por aqui?",
+  "combinacao": "C065",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "6f64d82fb5ae55ad": {
+  "texto": "O asfalto e a brisa chamam: que tal calçar o tênis e dar um Rolê ao ar livre hoje?",
+  "combinacao": "C066",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "f9e1f4ccceae5eee": {
+  "texto": "Meta batida e comemorada? Bora abrir o Vitaliza e traçar o próximo destino para o seu pedal ou corrida!",
+  "combinacao": "C067",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "a32fc4b6747114d0": {
+  "texto": "Bater a meta é incrível, mas qual será o seu próximo destino no asfalto? Abra o app e trace novos planos!",
+  "combinacao": "C068",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "5041c99f808d57cd": {
+  "texto": "Meta batida é ótimo, mas que tal escolher um novo desafio para o seu próximo treino no app?",
+  "combinacao": "C069",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "bb1defbeaeafdfc0": {
+  "texto": "Meta batida com sucesso! Que tal abrir o app agora e escolher seu próximo grande objetivo de treino?",
+  "combinacao": "C070",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "123a03219ce3b5cd": {
+  "texto": "Que tal abrir o app e soltar o corpo com um treino rápido hoje?",
+  "combinacao": "C071",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "4d9f8d631d1b6d7d": {
+  "texto": "Meta batida com sucesso! Abra o app da Vitaliza e escolha seu próximo grande desafio de treino.",
+  "combinacao": "C072",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "f9cb9855694acc92": {
+  "texto": "Bora dar play no seu treino de hoje e manter o foco em movimento no app!",
+  "combinacao": "C073",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "a1cc8ea7931990f3": {
+  "texto": "Que tal dar play em um vídeo rápido hoje e sentir a energia de treinar em casa?",
+  "combinacao": "C074",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "e3e004afa93717dc": {
+  "texto": "Abra o Vitaliza e escolha seu próximo treino em vídeo para manter o ritmo forte hoje!",
+  "combinacao": "C075",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "78c884d35b28e2e0": {
+  "texto": "Que tal rolar o feed e escolher um vídeo rápido hoje para movimentar o corpo em casa?",
+  "combinacao": "C076",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "55b2c3a846e80336": {
+  "texto": "Batemos a meta, e agora? Abra o app da Vitaliza e descubra o próximo treino para manter o ritmo!",
+  "combinacao": "C077",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "e0725a2cd3ee34c7": {
+  "texto": "Bateu a meta? Parabéns! Abra o app agora para escolher seu próximo desafio e continuar evoluindo.",
+  "combinacao": "C078",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "aaa0f32142ef18a3": {
+  "texto": "Abra o Vitaliza para conferir seu próximo treino e manter o ritmo hoje!",
+  "combinacao": "C079",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "ed9c7b18d9c5d675": {
+  "texto": "Que tal dar o primeiro passo hoje e fazer um treino leve no app para retomar o ritmo?",
+  "combinacao": "C080",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "e6756038a71de304": {
+  "texto": "Meta batida é inspiração! Abra o app da Vitaliza e escolha seu próximo desafio.",
+  "combinacao": "C081",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "9ec2a3683069ed43": {
+  "texto": "Cada treino no seu ritmo é uma vitória, venha conferir o app hoje!",
+  "combinacao": "C082",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "5a609edad30b2e1b": {
+  "texto": "Que tal abrir o app hoje e fazer um treino rápido no seu ritmo para retomar o embalo?",
+  "combinacao": "C083",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "c64bf1a1098565c4": {
+  "texto": "Meta batida com sucesso! Que tal abrir o app agora e descobrir o próximo grande desafio para o seu treino?",
+  "combinacao": "C084",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "0fd59f330214c076": {
+  "texto": "Que tal calçar o tênis e sentir a energia de um bom treino ao ar livre hoje?",
+  "combinacao": "C085",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "b264b08cf4134cfd": {
+  "texto": "Sentiu falta daquela corrida ao ar livre? O app está te esperando para o próximo treino.",
+  "combinacao": "C086",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "4807e26c6ea7db9e": {
+  "texto": "Meta batida! Que tal abrir o app e definir seu próximo desafio ao ar livre?",
+  "combinacao": "C087",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "07886206034e3b22": {
+  "texto": "Meta batida! Já pensou qual vai ser o próximo desafio para comemorar no app?",
+  "combinacao": "C088",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "d5405a957a35ef62": {
+  "texto": "Que tal calçar o tênis e sentir a energia de um bom treino ao ar livre hoje?",
+  "combinacao": "C089",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "5c2f705d010d85a1": {
+  "texto": "Que tal calçar o tênis hoje e dar uma voltada rápida ao ar livre com o app?",
+  "combinacao": "C090",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "39e6d78fb5dd1019": {
+  "texto": "Que tal calçar o tênis e sentir a energia de um bom treino ao ar livre hoje?",
+  "combinacao": "C091",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "cac1896e1e197b1c": {
+  "texto": "Que tal calçar o tênis e sentir a energia de um bom treino ao ar livre hoje?",
+  "combinacao": "C092",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "ab5aa972b02d2ec7": {
+  "texto": "Meta batida! Já pensou qual vai ser o próximo desafio para encarar na rua? Abre o app e bora treinar!",
+  "combinacao": "C093",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ },
+ "5cc51c2f35ac020b": {
+  "texto": "Meta batida é o combustível perfeito para traçar o próximo objetivo e voltar a movimentar a Vitaliza!",
+  "combinacao": "C094",
+  "modelo": "gemini-3.5-flash-lite",
+  "data": "2026-12-18"
+ }
+}

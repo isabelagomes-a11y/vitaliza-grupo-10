@@ -10,6 +10,7 @@ com limite do plano gratuito estourado, com tempo esgotado ou com resposta bloqu
 pronto (`mensagem_origem` = "padrão (sem GenAI)"). A API nunca quebra por causa da GenAI.
 """
 import sys
+import time
 
 from google import genai
 from google.genai import errors, types
@@ -74,6 +75,14 @@ ESTILO_CANAL = {
 }
 
 
+# Restrições acrescentadas em 18/12, na revisão das 94 mensagens do lote de 30/09 (src/build_lote.py; docs/modelo.md,
+# "Aplicação em lote"): o Gemini inventava link ("clique aqui"), novidade no app e data ("essa semana"), supunha gênero
+# ("treinar juntas"), dizia "sentimos sua falta" sem sinal de inatividade e quebrava a mensagem em parágrafos.
+RESTRICOES_LOTE = """não invente link, botão, "clique aqui", conteúdo novo,
+   funcionalidade, percurso nem data ("essa semana", "ontem"): mande a pessoa para o app; não suponha o gênero da
+   pessoa (nada de "juntas", "animada" ou "animado"); um parágrafo só, sem quebra de linha."""
+
+
 def mensagem_padrao(motivos):
     return PADRAO[motivos[0] if motivos else None]
 
@@ -91,7 +100,8 @@ def montar_prompt(segmento, faixa, motivos, plano, canal):
 6. Comprimento: {comprimento}.
 7. Restrições: português do Brasil; não cite score, probabilidade, risco nem que a pessoa pode cancelar; não use
    nem suponha dado de saúde (lesão, doença, peso); não prometa desconto, brinde ou condição que não foi dada;
-   sem tom de culpa ou cobrança pessoal; sem nome da pessoa nem placeholders.
+   sem tom de culpa ou cobrança pessoal; sem nome da pessoa nem placeholders; se não houver sinal de que a pessoa
+   parou de treinar, não diga que ela sumiu, parou ou faz falta; {RESTRICOES_LOTE}
 
 Responda só com o texto da mensagem."""
 
@@ -119,7 +129,7 @@ def montar_prompt_caminho_a(segmento, plano):
 6. Comprimento: {comprimento}.
 7. Restrições: português do Brasil; cite só esta oferta ({OFERTA[plano]}), sem mudar o valor, sem prazo de validade
    inventado e sem outro desconto, brinde ou condição; não cite score, probabilidade nem risco; não use nem suponha dado
-   de saúde; sem tom de culpa nem de cobrança; sem nome da pessoa nem placeholders.
+   de saúde; sem tom de culpa nem de cobrança; sem nome da pessoa nem placeholders; {RESTRICOES_LOTE}
 
 Responda só com o texto da mensagem."""
 
@@ -130,32 +140,51 @@ def _cliente():
         timeout=TEMPO_LIMITE_MS, retry_options=types.HttpRetryOptions(attempts=1)))
 
 
-def _chamar_gemini(prompt):
-    """Texto do Gemini ou None (sem chave, erro, limite do plano, tempo esgotado, bloqueio). Nunca levanta exceção."""
-    try:
-        cliente = _cliente()  # guardar o cliente: criado e descartado na mesma linha, ele fecha antes de enviar
-        resp = cliente.models.generate_content(model=MODELO_GENAI, contents=prompt)
-        bloqueada = resp.prompt_feedback is not None and resp.prompt_feedback.block_reason is not None
-        fim = resp.candidates[0].finish_reason if resp.candidates else None
-        texto = (resp.text or "").strip() if not bloqueada else ""
-        if bloqueada or fim not in (None, types.FinishReason.STOP) or not texto:
-            print(f"[mensagem] reserva usada: resposta bloqueada ou incompleta ({fim})", file=sys.stderr)
+ULTIMO_ERRO = None  # motivo da última reserva (o lote registra a origem de cada combinação)
+
+
+def _chamar_gemini(prompt, tentativas=1, espera_429=0.0):
+    """Texto do Gemini ou None (sem chave, erro, limite do plano, tempo esgotado, bloqueio). Nunca levanta exceção.
+
+    A API usa uma tentativa só. O lote (src/build_lote.py) pede mais: no 429 (limite do plano gratuito) ou no 503
+    (Google ocupado), espera `espera_429` segundos e tenta de novo, até `tentativas` vezes."""
+    global ULTIMO_ERRO
+    ULTIMO_ERRO = None
+    for t in range(1, tentativas + 1):
+        try:
+            cliente = _cliente()  # guardar o cliente: criado e descartado na mesma linha, ele fecha antes de enviar
+            resp = cliente.models.generate_content(model=MODELO_GENAI, contents=prompt)
+            bloqueada = resp.prompt_feedback is not None and resp.prompt_feedback.block_reason is not None
+            fim = resp.candidates[0].finish_reason if resp.candidates else None
+            texto = (resp.text or "").strip() if not bloqueada else ""
+            if bloqueada or fim not in (None, types.FinishReason.STOP) or not texto:
+                ULTIMO_ERRO = f"resposta bloqueada ou incompleta ({fim})"
+                print(f"[mensagem] reserva usada: {ULTIMO_ERRO}", file=sys.stderr)
+                return None
+            return texto
+        except Exception as e:  # noqa: BLE001 - chave inválida, limite do plano (429), Google fora do ar (503),
+            # sem GEMINI_API_KEY, sem rede ou tempo esgotado: a API não pode quebrar; o motivo aparece no terminal
+            ULTIMO_ERRO = f"{type(e).__name__}: {str(e)[:150]}"
+            if getattr(e, "code", None) in (429, 503) and t < tentativas:  # limite do plano gratuito; Google ocupado
+                print(f"[mensagem] {e.code}: nova tentativa em {espera_429:.0f} s", file=sys.stderr)
+                time.sleep(espera_429)
+                continue
+            print(f"[mensagem] reserva usada: {ULTIMO_ERRO}", file=sys.stderr)
             return None
-        return texto
-    except Exception as e:  # noqa: BLE001 - chave inválida, limite do plano (429), Google fora do ar (503),
-        # sem GEMINI_API_KEY, sem rede ou tempo esgotado: a API não pode quebrar; o motivo aparece no terminal
-        print(f"[mensagem] reserva usada: {type(e).__name__}: {str(e)[:150]}", file=sys.stderr)
-        return None
+    return None
 
 
-def gerar_mensagem(segmento, faixa, motivos, plano, prob=None):
-    """Caminho B. Devolve (mensagem, origem, canal). Nunca levanta exceção."""
-    canal = canal_sugerido(faixa, motivos, prob)
-    texto = _chamar_gemini(montar_prompt(segmento, faixa, motivos, plano, canal))
+def gerar_mensagem(segmento, faixa, motivos, plano, prob=None, canal=None, **chamada):
+    """Caminho B. Devolve (mensagem, origem, canal). Nunca levanta exceção.
+
+    `canal`: o lote passa o canal da lista do mês (quem tem risco alto e ficou sem vaga no WhatsApp recebe low-touch);
+    sem ele, o canal sai da faixa. `chamada`: tentativas e espera_429 (ver _chamar_gemini)."""
+    canal = canal or canal_sugerido(faixa, motivos, prob)
+    texto = _chamar_gemini(montar_prompt(segmento, faixa, motivos, plano, canal), **chamada)
     return (texto, ORIGEM_GENAI, canal) if texto else (mensagem_padrao(motivos), ORIGEM_PADRAO, canal)
 
 
-def gerar_mensagem_caminho_a(segmento, plano):
+def gerar_mensagem_caminho_a(segmento, plano, **chamada):
     """Caminho A (renovação desligada): oferta do plano, pelo WhatsApp. Devolve (mensagem, origem, canal)."""
-    texto = _chamar_gemini(montar_prompt_caminho_a(segmento, plano))
+    texto = _chamar_gemini(montar_prompt_caminho_a(segmento, plano), **chamada)
     return (texto, ORIGEM_GENAI, WHATSAPP) if texto else (PADRAO_CAMINHO_A[plano], ORIGEM_PADRAO, WHATSAPP)
