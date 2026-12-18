@@ -10,8 +10,10 @@ O que faz, sem treinar nada de novo:
   3. Agrupa quem tem a mesma combinação (Caminho B: segmento, faixa, canal, motivos e plano; Caminho A: segmento e
      plano) e chama gerar_mensagem UMA vez por combinação. O texto vale para todos da combinação. Isso é o que escala:
      o número de chamadas depende das combinações, não do número de assinantes.
-  4. Grava um cache por combinação (saidas/lote/cache_mensagens.json, pela chave do prompt): numa nova rodada, a
-     combinação que já tem texto do Gemini não é chamada de novo.
+  4. Confere cada texto (`conferir`: risco, link, recurso inventado, gênero, "tu", desconto fora do Caminho A...).
+     Reprovado, gera de novo; depois de TENTATIVAS_CONFERENCIA, fica o texto de reserva, com a origem registrada.
+  5. Grava os textos aprovados num cache por combinação (saidas/lote/cache_mensagens.json): numa nova rodada, a
+     combinação que já tem texto aprovado não é chamada de novo.
 
 Plano gratuito do Gemini: pausa de PAUSA_S entre as chamadas e nova tentativa no 429. Se a chamada falhar, entra o
 texto de reserva (src/vitaliza/mensagem.py) e a origem fica registrada. Sem GEMINI_API_KEY o script roda inteiro: usa
@@ -28,6 +30,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import time
 import warnings
@@ -68,6 +71,44 @@ VAGAS_B = CAPACIDADE["whatsapp"] - VAGAS_A                                     #
 # Google (o limite muda; ver https://aistudio.google.com/docs/rate-limits). No 429 ou 503, espera 30 s e tenta de novo.
 PAUSA_S, TENTATIVAS, ESPERA_429_S = 4.5, 3, 30.0
 ORIGEM_CACHE = "genai (Gemini, cache)"
+ORIGEM_REPROVADA = "padrão (Gemini reprovado na conferência)"
+TENTATIVAS_CONFERENCIA = 2   # gerações do Gemini por combinação antes de ficar com o texto de reserva
+
+# Conferência automática de cada texto antes de entrar na lista (revisão de 18/12; docs/modelo.md, seção 15).
+# O que o prompt proíbe e o Gemini às vezes faz. O texto reprovado não entra no cache nem na lista.
+PROIBIDO = {
+    "cita risco, score ou cancelamento": r"\brisco|\bscore\b|probabilidade|cancel",
+    "link ou botão inventado": r"https?://|\blink\b|clique|\bbot[aã]o\b",
+    "recurso que o app pode não ter": r"[aá]udio|playlist|podcast|ao vivo|ranking|ferramenta",
+    "diz que a Vitaliza preparou algo": r"prepar[aeo]",
+    "conteúdo novo inventado": r"novidade|nov[oa]s (opç|conteúd|treinos|vídeos|recursos|percursos|metas)",
+    "data inventada": r"essa semana|esta semana|\bontem\b",
+    "supõe o gênero": r"\bjuntas\b|\bativos?\b|ver ativa|animad[oa]",
+    "português de Portugal ou 'tu'": r"\btu\b|\bteu\b|\btua\b|\bvós\b|\b(bateste|fizeste|conseguiste|treinaste|chegaste|correste|mandaste)\b",
+    "quebra de linha": r"\n",
+}
+PROIBIDO_B = {"promete desconto ou brinde": r"desconto|%|gr[aá]tis|brinde|cupom|oferta|promo"}
+NOMES_PROPRIOS = {"Vitaliza", "WhatsApp"}
+INATIVIDADE = r"sentimos (sua )?falta|sinto (sua )?falta|senti (sua )?falta|faz falta|\bsumiu|\bparou\b"
+
+
+def conferir(texto, caminho, motivos):
+    """Lista de problemas do texto (vazia = aprovado)."""
+    regras = dict(PROIBIDO, **(PROIBIDO_B if caminho == "B" else {}))
+    falhas = [nome for nome, pad in regras.items() if re.search(pad, texto, re.I)]
+    # maiúscula no meio da frase ("dar um Rolê"): só nomes próprios do app passam
+    if any(w not in NOMES_PROPRIOS for w in re.findall(r"(?<=[a-zà-ú,] )[A-ZÀ-Ú]\w*", texto)):
+        falhas.append("maiúscula no meio da frase")
+    if caminho == "B" and "dias_desde_treino" not in motivos and re.search(INATIVIDADE, texto, re.I):
+        falhas.append("fala de inatividade sem o sinal")
+    return falhas
+
+
+def chave_combinacao(r):
+    """Chave do cache: a combinação e o modelo do Gemini (não o prompt). Um texto aprovado fica no cache até ser
+    reprovado na conferência; para gerar de novo, apague a entrada."""
+    txt = "|".join([M.MODELO_GENAI, r.caminho, r.segmento, r.faixa, r.canal, r.motivos_txt, r.plano])
+    return hashlib.sha1(txt.encode("utf-8")).hexdigest()[:16]
 
 ACAO = {  # a mesma ação de src/build_corte.py, pelo motivo principal
     "carencia_60d": "lembrar de atualizar o pagamento, com o link direto",
@@ -206,7 +247,7 @@ def main(so_reserva=False):
     tem_chave = bool(os.environ.get("GEMINI_API_KEY")) and not so_reserva
     print(f"cache: {len(cache)} textos · chave do Gemini: {'sim' if tem_chave else 'não (texto de reserva)'}")
     chamadas, t_msg, ultima = 0, time.time(), 0.0
-    textos, origens, prompts, erros = [], [], [], []
+    textos, origens, prompts, erros, conf = [], [], [], [], []
     for r in comb.itertuples():
         motivos_r = r.motivos_txt.split("|") if r.motivos_txt else []
         if r.caminho == "A":
@@ -215,32 +256,51 @@ def main(so_reserva=False):
         else:
             prompt = M.montar_prompt(r.segmento, r.faixa, motivos_r, r.plano, r.canal)
             reserva = M.mensagem_padrao(motivos_r)
-        k = hashlib.sha1((M.MODELO_GENAI + "\n" + prompt).encode("utf-8")).hexdigest()[:16]
-        erro = None
+        k = chave_combinacao(r)
+        texto, origem, erro, falhas = None, None, None, []
         if k in cache:
-            texto, origem = cache[k]["texto"], ORIGEM_CACHE
-        elif not tem_chave:
-            texto, origem = reserva, M.ORIGEM_PADRAO
-        else:
-            espera = PAUSA_S - (time.time() - ultima)
-            if espera > 0:
-                time.sleep(espera)
-            ultima = time.time(); chamadas += 1
-            chamada = dict(tentativas=TENTATIVAS, espera_429=ESPERA_429_S)
-            if r.caminho == "A":
-                texto, origem, _ = M.gerar_mensagem_caminho_a(r.segmento, r.plano, **chamada)
-            else:
-                texto, origem, _ = M.gerar_mensagem(r.segmento, r.faixa, motivos_r, r.plano, canal=r.canal, **chamada)
-            erro = M.ULTIMO_ERRO if origem == M.ORIGEM_PADRAO else None
-            if origem == M.ORIGEM_GENAI:
-                cache[k] = dict(texto=texto, combinacao=r.combinacao, modelo=M.MODELO_GENAI,
-                                data=time.strftime("%Y-%m-%d"))
-                CACHE_ARQ.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
-            print(f"  {r.combinacao} ({r.pessoas:>4} pessoas, {r.canal}): {origem}")
+            falhas = conferir(cache[k]["texto"], r.caminho, motivos_r)
+            if not falhas:
+                texto, origem = cache[k]["texto"], ORIGEM_CACHE
+            else:  # texto do cache reprovado (por exemplo, depois de uma restrição nova): sai do cache
+                print(f"  {r.combinacao}: texto do cache reprovado na conferência ({'; '.join(falhas)})")
+                del cache[k]
+        if texto is None and tem_chave:
+            for _ in range(TENTATIVAS_CONFERENCIA):
+                espera = PAUSA_S - (time.time() - ultima)
+                if espera > 0:
+                    time.sleep(espera)
+                ultima = time.time(); chamadas += 1
+                chamada = dict(tentativas=TENTATIVAS, espera_429=ESPERA_429_S)
+                if r.caminho == "A":
+                    t, o, _ = M.gerar_mensagem_caminho_a(r.segmento, r.plano, **chamada)
+                else:
+                    t, o, _ = M.gerar_mensagem(r.segmento, r.faixa, motivos_r, r.plano, canal=r.canal, **chamada)
+                if o != M.ORIGEM_GENAI:
+                    erro = M.ULTIMO_ERRO
+                    break
+                falhas = conferir(t, r.caminho, motivos_r)
+                print(f"  {r.combinacao} ({r.pessoas:>4} pessoas, {r.canal}): Gemini, "
+                      f"{'aprovado' if not falhas else 'reprovado: ' + '; '.join(falhas)}")
+                if not falhas:
+                    texto, origem = t, M.ORIGEM_GENAI
+                    cache[k] = dict(texto=t, combinacao=r.combinacao, modelo=M.MODELO_GENAI,
+                                    prompt_sha1=hashlib.sha1(prompt.encode("utf-8")).hexdigest()[:16],
+                                    data=time.strftime("%Y-%m-%d"))
+                    CACHE_ARQ.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+                    break
+            if texto is None and falhas:
+                erro = "reprovado na conferência: " + "; ".join(falhas)
+                origem = ORIGEM_REPROVADA
+        if texto is None:
+            texto, origem = reserva, origem or M.ORIGEM_PADRAO
+        assert not conferir(texto, r.caminho, motivos_r), (r.combinacao, texto)
         textos.append(texto); origens.append(origem); prompts.append(prompt); erros.append(erro)
+    if not so_reserva:
+        CACHE_ARQ.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
     t_msg = time.time() - t_msg
     comb["mensagem"], comb["origem"], comb["erro"] = textos, origens, erros
-    comb["chave_prompt"] = [hashlib.sha1((M.MODELO_GENAI + "\n" + p).encode("utf-8")).hexdigest()[:16] for p in prompts]
+    comb["conferencia"] = "aprovada"
     comb["caracteres_prompt"] = [len(p) for p in prompts]
     comb["caracteres_resposta"] = comb.mensagem.str.len()
 
@@ -261,7 +321,7 @@ def main(so_reserva=False):
         ["user_id", "segmento", "plano", "caminho", "score", "faixa", "contato", "canal", "motivos", "acao",
          "combinacao", "origem_mensagem", "mensagem"]]
     lote.to_csv(OUT / "lote_30set.csv", index=False, encoding="utf-8")
-    comb.drop(columns=["chave_prompt"]).rename(columns={"motivos_txt": "motivos"}).to_csv(
+    comb.rename(columns={"motivos_txt": "motivos"}).to_csv(
         OUT / "mensagens_por_combinacao.csv", index=False, encoding="utf-8")
     print("gravados: saidas/lote/lote_30set.csv e mensagens_por_combinacao.csv")
 
@@ -287,7 +347,11 @@ def main(so_reserva=False):
         reducao_chamadas=round(1 - len(comb) / int(contatados.sum()), 4),
         mensagens_gemini=n_gemini, mensagens_gemini_desta_rodada=int(comb.origem.eq(M.ORIGEM_GENAI).sum()),
         mensagens_gemini_do_cache=int(comb.origem.eq(ORIGEM_CACHE).sum()),
-        mensagens_reserva=int(comb.origem.eq(M.ORIGEM_PADRAO).sum()),
+        mensagens_reserva=int(comb.origem.isin([M.ORIGEM_PADRAO, ORIGEM_REPROVADA]).sum()),
+        mensagens_reserva_por_conferencia=int(comb.origem.eq(ORIGEM_REPROVADA).sum()),
+        conferencia_automatica=dict(regras=list(PROIBIDO) + list(PROIBIDO_B) + ["fala de inatividade sem o sinal", "maiúscula no meio da frase"],
+                                    textos_aprovados=int(comb.conferencia.eq("aprovada").sum()),
+                                    geracoes_por_combinacao=TENTATIVAS_CONFERENCIA),
         pessoas_com_texto_gemini=int(comb.loc[comb.origem.isin([M.ORIGEM_GENAI, ORIGEM_CACHE]), "pessoas"].sum()),
         tempo_mensagens_s=round(t_msg, 1), tempo_total_s=round(time.time() - T0, 1),
         pausa_entre_chamadas_s=PAUSA_S,

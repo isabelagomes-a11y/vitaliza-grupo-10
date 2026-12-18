@@ -77,10 +77,14 @@ ESTILO_CANAL = {
 
 # Restrições acrescentadas em 18/12, na revisão das 94 mensagens do lote de 30/09 (src/build_lote.py; docs/modelo.md,
 # "Aplicação em lote"): o Gemini inventava link ("clique aqui"), novidade no app e data ("essa semana"), supunha gênero
-# ("treinar juntas"), dizia "sentimos sua falta" sem sinal de inatividade e quebrava a mensagem em parágrafos.
+# ("treinar juntas"), dizia "sentimos sua falta" sem sinal de inatividade e quebrava a mensagem em parágrafos. Na
+# segunda revisão (18/12) entraram: recurso que o app pode não ter ("áudio"), "preparamos" e "tu"/"bateste".
 RESTRICOES_LOTE = """não invente link, botão, "clique aqui", conteúdo novo,
    funcionalidade, percurso nem data ("essa semana", "ontem"): mande a pessoa para o app; não suponha o gênero da
-   pessoa (nada de "juntas", "animada" ou "animado"); um parágrafo só, sem quebra de linha."""
+   pessoa (nada de "juntas", "ativo", "animada" ou "animado"); um parágrafo só, sem quebra de linha; não cite
+   recurso que o app pode não ter (áudio, playlist, aula ao vivo, ranking): fale só de treino, vídeo, meta e desafio no
+   app; não diga que a Vitaliza ou alguém "preparou" algo; só português do Brasil, falando com a pessoa por "você"
+   (nada de "tu", "teu" nem formas como "bateste")."""
 
 
 def mensagem_padrao(motivos):
