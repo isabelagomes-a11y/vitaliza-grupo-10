@@ -81,6 +81,7 @@ cada chamada da API. Para testar sem ligar o servidor:
 |---|---|
 | `saidas/entrega_final/` | **entrega final** (G10: Igor Moreira, Isabela Gomes, Lucas Murta, Roberto Fernandes Fortes Neto): relatório de segmentação (Word) e apresentação de 6 slides (PowerPoint); os PDFs saem pelo Word e pelo PowerPoint |
 | `src/entrega/` | gera os dois documentos: `dados.py` junta e confere os números (`numeros_entrega.json`) → `relatorio.py`, `apresentacao.py` |
+| `src/entrega/dados_negocios.py` → `planilha_roi.py` → `apresentacao_negocios.py` | plano de Negócios da semana 10: playbook, ROI com fórmulas e board deck (`saidas/negocios/`, `docs/negocios.md`) |
 | `src/build_base_30set.py` | base descritiva de 30/09/2026 (`saidas/base_30set/`, `docs/preparacao.md`) |
 | `src/build_eda.py` → `notebooks/eda.ipynb` | exploração da base, sem saída nem valor (`saidas/graficos_eda/`, `docs/exploracao.md`) |
 | `src/build_segmentacao.py` → `notebooks/segmentacao.ipynb` | K-Means com k = 4 e o grupo sem treino (`saidas/graficos_segmentacao/`, `docs/segmentacao.md`) |
