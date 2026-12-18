@@ -98,6 +98,7 @@ n3 = lambda v: br(v, 3)                     # noqa: E731
 
 # ------------------------------------------------------------------ números
 ENUN = ler_json(S / "entrega_final" / "numeros_entrega.json")["enunciado"]
+NEG = ler_json(S / "negocios" / "numeros_negocios.json")   # divisão do WhatsApp do plano de Negócios (300 A, 1.200 B)
 enun = {r["item"]: float(r["reconstruido"]) for r in ENUN}
 REC = ler_json(S / "recontagem_treinos" / "recontagem_treinos.json")
 EDA = ler_json(S / "graficos_eda" / "numeros_eda.json")
@@ -261,12 +262,16 @@ def main():
     sup_rua = float(erros_csv["Rua · constante"]["previsto_sobre_real"])
     sem_motivo = FIXOS["alto_sem_motivo"] / lim020["no_30set"]
     rep = FIXOS["repetidos"] / val["caminho_b"]
+    nb = NEG["caminho_b"]["contatos"]   # capacidade do mês na divisão de Negócios
+    assert NEG["caminho_b"]["corte_original"] == plano["contatos"]
+    assert nb["whatsapp"] + NEG["caminho_a"]["vagas_whatsapp_mes"] == plano["contatos"]["whatsapp"]
+    assert abs(NEG["caminho_b"]["precisao_alto"] - pa) < 1e-3 and abs(NEG["caminho_b"]["auc"] - auc_val) < 1e-4
 
     # ------------------------------------------------------------------ 1 · do negócio aos segmentos
     s = novo_slide(
         "Do negócio aos segmentos",
-        f"O churn subiu de {br(c25)}% para {br(c26)}% ao mês; com o relógio contado, os {inteiro(SEG['assinantes'])} pagantes "
-        "formam quatro jeitos de treinar, mais quem não treina",
+        f"O churn subiu de {br(c25)}% para {br(c26)}% ao mês: para saber quem sai em 60 dias, partimos de como os "
+        f"{inteiro(SEG['assinantes'])} pagantes treinam",
         "enunciado do case e numeros_entrega.json (série conferida); decisoes.md (07/11 e 08/12); docs/preparacao.md, "
         "exploracao.md e segmentacao.md; recontagem_treinos.json, numeros_eda.json e segmentacao.json",
         f"Somos o {GRUPO}: {integrantes}. A Vitaliza perde mais assinantes em 2026: o churn médio foi de {br(c25)}% ao mês "
@@ -318,8 +323,8 @@ def main():
     yfim = tabela(s, 0.75, 3.6, [3.6, 2.0, 2.0, 2.0, 2.4], linhas, tam=13, cab_tam=12.5, alt=0.47)
     for i, sg in enumerate(ORDEM):
         faixa(s, 0.6, 3.6 + 0.47 * (i + 1) + 0.07, 0.08, 0.33, COR[sg])
-    texto(s, 0.75, yfim + 0.1, 12.0, 0.4, "Medianas de cada segmento. \"Sem treino no trimestre\" é definido antes do K-Means "
-          "(nenhum treino de julho a setembro). Saída, valor e plano não formam os grupos.", tam=12, cor=TINTA_2)
+    texto(s, 0.75, yfim + 0.1, 12.0, 0.4, "Quatro jeitos de treinar, mais quem não treina (medianas). \"Sem treino no trimestre\" é definido antes do "
+          "K-Means; saída, valor e plano não formam os grupos.", tam=12, cor=TINTA_2)
 
     # ------------------------------------------------------------------ 2 · o modelo de churn
     LINHAS_VAR = [
@@ -339,7 +344,7 @@ def main():
     s = novo_slide(
         "O modelo de churn",
         f"Treinada em 31/05 e medida em 31/07, a regressão logística com 10 variáveis empata com os modelos complexos "
-        f"(AUC {n3(auc_val)}) e é a única que explica cada cliente",
+        f"(AUC {n3(auc_val)}) e é a mais simples de explicar",
         "docs/modelo.md (seções 1 a 3, 6 a 8); decisoes.md (12, 13 e 15/12); comparacao_modelos.csv; "
         "logistica_enxuta.json (pesos padronizados); variaveis_modelo.csv",
         "O modelo responde: qual a chance de o assinante sair nos 60 dias seguintes à foto? Treinamos no passado e medimos no "
@@ -350,8 +355,9 @@ def main():
         f"({inteiro(corte['fotos']['score_caminho_a'])} em 30/09). Com essa variável a AUC iria a {FIXOS['auc_com_renovacao']}, "
         "mas o modelo só leria uma decisão já tomada.\n\n"
         "Comparamos os 5 modelos vistos em aula com as mesmas 10 variáveis e fixamos a regra antes de medir: diferença de "
-        "AUC menor que 0,01 é empate, e no empate fica o mais explicável. Logística, rede neural e XGBoost empatam; só a "
-        f"logística dá um peso por informação. Sobreajuste (AUC do treino menos a da validação): {dist}. Uma árvore sem "
+        "AUC menor que 0,01 é empate, e no empate fica o mais explicável. Logística, rede neural e XGBoost empatam. A "
+        "árvore podada e o XGBoost com SHAP também explicam o risco, mas a logística é a mais simples de explicar: um peso "
+        f"por informação, que vira o motivo da mensagem. Sobreajuste (AUC do treino menos a da validação): {dist}. Uma árvore sem "
         f"limite tira {n3(float(sem_lim['auc_treino']))} no treino e {n3(float(sem_lim['auc_validacao']))} na validação. Com "
         f"as {FIXOS['candidatas']} candidatas, o melhor modelo (XGBoost) tira {n3(float(comp_xgb['auc_validacao']))}: empate, "
         "então ficamos com 10.\n\n"
@@ -391,18 +397,23 @@ def main():
         "Fechamento",
         f"Score de 0,20 ou mais vai para o WhatsApp e acha {pc(ra)} de quem sai; como o modelo superestima o risco, o corte "
         "usa a precisão medida",
-        "corte.json, corte_matriz_confusao_metricas.csv e corte_erros_por_segmento.csv (validação de 31/07, sem \"Sem treino\"); "
-        "docs/modelo.md, seções 2, 7, 9.2, 10 e 14; decisoes.md (13 e 15/12); revisão do PR #14",
-        "O modelo dá uma probabilidade; a Vitaliza precisa de uma regra. Score de 0,20 ou mais vai para o WhatsApp (até "
-        f"{inteiro(plano['contatos']['whatsapp'])} por mês; atendimento humano só a partir de 0,70, como teste com grupo de "
-        "controle); de 0,10 a 0,20, notificação ou e-mail; abaixo de 0,10, nenhum contato. Quem não treinou no trimestre "
+        "corte.json e corte_matriz_confusao_metricas.csv (validação de 31/07, sem \"Sem treino\"); "
+        "divisão do WhatsApp: numeros_negocios.json; docs/modelo.md (seções 9.2, 10 e 14); decisoes.md (13 e 15/12)",
+        "O modelo dá uma probabilidade; a Vitaliza precisa de uma regra. Score de 0,20 ou mais vai para o WhatsApp "
+        f"(atendimento humano só a partir de 0,70, como teste com grupo de controle); de 0,10 a 0,20, notificação ou e-mail; abaixo de 0,10, nenhum contato. Quem não treinou no trimestre "
         "nunca é contatado. Precisão e recall puxam para lados opostos: em 0,20, de cada 5 contatados 1 ia sair "
         f"({pc(pa, 1)}) e achamos {pc(ra)} de quem sai; em 0,10, achamos {pc(rm)}, mas só {pc(pm, 1)} dos contatados iam sair. "
         "O equilíbrio vem do custo de cada canal. A acurácia engana: dizer que ninguém sai acerta "
         f"{pc(float(ninguem['acuracia']), 1)} sem achar ninguém. A precisão média do modelo (AUC-PR {n3(mt['auc_pr'])}) é "
-        f"{br(mt['ganho_auc_pr'])} vezes a do acaso. Em 30/09: {inteiro(plano['contatos']['cs'])} no atendimento humano, "
-        f"{inteiro(plano['contatos']['whatsapp'])} no WhatsApp, {inteiro(plano['contatos']['low_touch'])} por notificação ou "
-        f"e-mail; custo de R$ {inteiro(plano['custo_total'])} por mês.\n\n"
+        f"{br(mt['ganho_auc_pr'])} vezes a do acaso.\n\n"
+        f"Capacidade do mês, pela divisão do plano de Negócios: das {inteiro(plano['contatos']['whatsapp'])} vagas de WhatsApp, "
+        f"{inteiro(NEG['caminho_a']['vagas_whatsapp_mes'])} vão para o Caminho A e {inteiro(nb['whatsapp'])} para o modelo. Em "
+        f"30/09: {inteiro(nb['cs'])} no atendimento humano, {inteiro(nb['whatsapp'])} no WhatsApp e {inteiro(nb['low_touch'])} por "
+        f"notificação ou e-mail; custo do Caminho B de R$ {inteiro(NEG['roi']['base']['B']['custo'])} por mês. O corte antes da "
+        f"divisão com o Caminho A dava {inteiro(plano['contatos']['whatsapp'])} no WhatsApp, {inteiro(plano['contatos']['low_touch'])} "
+        f"por notificação e R$ {inteiro(plano['custo_total'])}. A precisão de {pc(pa, 1)} é a da validação com o corte de 0,20 "
+        f"e a capacidade inteira; com as {inteiro(nb['whatsapp'])} vagas de Negócios, que ficam com o topo do score, ela é "
+        f"{pc(NEG['caminho_b']['precisao_validacao']['whatsapp'], 1)}.\n\n"
         f"Onde o modelo erra: ordena pior em \"Chegando\" (AUC {n3(ch['auc'])}, contra {n3(tot['auc'])} no total), porque "
         f"quem acabou de chegar tem pouco histórico. E superestima o risco: prevê {br(sup_tot, 2)} vez as saídas reais "
         f"({br(sup_rua, 1)} em Rua · constante; {FIXOS['super_controle']} no controle da campanha de agosto e "
@@ -414,8 +425,7 @@ def main():
         "em outra data, então a validação mede um período novo, e não pessoas novas; o modelo superestima o risco "
         f"({br(sup_tot, 2)} vez), por isso o corte usa a precisão medida, e não a probabilidade; e "
         f"{inteiro(FIXOS['alto_sem_motivo'])} dos {inteiro(lim020['no_30set'])} com score de 0,20 ou mais em 30/09 "
-        f"({pc(sem_motivo)}) não têm motivo de ação, então a mensagem dessas pessoas é escrita pelo segmento. Dentro do "
-        f"mensal a AUC é {FIXOS['auc_mensal']}, e no anual {FIXOS['auc_anual']}.")
+        f"({pc(sem_motivo)}) não têm motivo de ação, então a mensagem dessas pessoas é escrita pelo segmento.")
     linhas = [["Na validação de 31/07", "Contatados", "Iam sair", "Precisão", "Recall", "Acurácia"]]
     nomes = {0: "Score ≥ 0,20 · WhatsApp", 1: "Score ≥ 0,10 · + notificação", 2: "Ninguém contatado"}
     for i, r in enumerate(matriz):
@@ -429,9 +439,13 @@ def main():
         [("A acurácia engana: ", {"negrito": True}),
          (f"não contatar ninguém acerta {pc(float(ninguem['acuracia']), 1)}, sem achar ninguém.", {})],
         [("Onde erra: ", {"negrito": True}),
-         (f"ordena pior em \"Chegando\" (AUC {n3(ch['auc'])}) e prevê {br(sup_tot, 2)} vez as saídas reais.", {})]],
+         (f"ordena pior em \"Chegando\" (AUC {n3(ch['auc'])}) e prevê {br(sup_tot, 2)} vez as saídas reais.", {})],
+        [("Em 30/09, com a divisão de Negócios: ", {"negrito": True}),
+         (f"{inteiro(nb['cs'])} no CS · {inteiro(nb['whatsapp'])} no WhatsApp (+{inteiro(NEG['caminho_a']['vagas_whatsapp_mes'])} "
+          f"do Caminho A) · {inteiro(nb['low_touch'])} por notificação; custo do Caminho B de "
+          f"R$\u00a0{inteiro(NEG['roi']['base']['B']['custo'])} por mês.", {})]],
         tam=13, espaco=8)
-    caixa(s, 8.85, 1.65, 3.9, 3.85)
+    caixa(s, 8.85, 1.65, 3.9, 3.3)
     texto(s, 9.05, 1.75, 3.55, 3.7, [
         [("Limites conhecidos", {"negrito": True, "tam": 14})],
         [("Validação na escolha: ", {"negrito": True}),
@@ -440,8 +454,7 @@ def main():
         [("Superestima o risco ", {"negrito": True}),
          (f"({br(sup_tot, 2)} vez): por isso o corte usa a precisão medida, e não a probabilidade.", {})],
         [("Risco sem motivo: ", {"negrito": True}),
-         (f"{pc(sem_motivo)} do risco alto não tem motivo de ação; a mensagem sai pelo segmento.", {})],
-        [("AUC por plano: ", {"negrito": True}), (f"mensal {FIXOS['auc_mensal']}, anual {FIXOS['auc_anual']}.", {})]],
+         (f"{pc(sem_motivo)} do risco alto não tem motivo de ação; a mensagem sai pelo segmento.", {})]],
         tam=12.5, espaco=7)
 
     # ------------------------------------------------------------------ 4 · aplicação em lote com IA
@@ -452,6 +465,8 @@ def main():
     assert L["mensagens_gemini"] == L["combinacoes"] == L["conferencia_automatica"]["textos_aprovados"]
     assert L["mensagens_reserva"] == 0 and sum(L["combinacoes_por_canal"].values()) == L["combinacoes"]
     assert sm["nao_contatar"] == plano["nao_contatar"] and sm["sem_contato"] == plano["sem_contato"]
+    assert (ct["cs"], ct["whatsapp"], ct["low_touch"]) == (nb["cs"], nb["whatsapp"], nb["low_touch"])
+    assert ct["caminho_a_whatsapp"] == NEG["caminho_a"]["vagas_whatsapp_mes"]
     if EXEMPLO_CSV.exists():   # o texto do exemplo é o do CSV do lote, quando ele está na branch
         ex = next(r for r in ler_csv(EXEMPLO_CSV) if r["combinacao"] == EXEMPLO["combinacao"])
         assert ex["mensagem"] == EXEMPLO["mensagem"] and int(ex["pessoas"]) == EXEMPLO["pessoas"]
@@ -514,7 +529,9 @@ def main():
         [("Uma mensagem real do lote", {"negrito": True, "tam": 14})],
         [(f"{EXEMPLO['descricao']} · {EXEMPLO['pessoas']} pessoas", {"cor": TINTA_2})],
         [(f"\"{EXEMPLO['mensagem']}\"", {"tam": 15})],
-        [(f"Origem: Gemini; aprovada na conferência automática. Sem nome, idade nem score no prompt.", {"cor": TINTA_2})]],
+        [("No prompt: ", {"negrito": True}), ("segmento, faixa de risco (vem do score), motivos de ação, plano e canal; "
+                                                  "nunca nome, idade, sexo nem o score.", {})],
+        [("Origem: Gemini; aprovada na conferência automática.", {"cor": TINTA_2})]],
         tam=12.5, espaco=8)
 
     prs.save(SAIDA)
