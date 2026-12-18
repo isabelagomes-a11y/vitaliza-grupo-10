@@ -43,7 +43,7 @@ modelo de churn), mas a ordem muda:
 
 - Consolidar a história.
 - Resolver a diferença entre o total do cartão A e os subconjuntos do relatório.
-- Padronizar a identificação do grupo (G10 no AdaLove; o repositório e o registro usam grupo 11).
+- Padronizar a identificação do grupo (G10 em todo documento; `vitaliza-grupo-11` é só o nome do repositório).
 - Conectar segmentos e métricas do modelo ao threshold, à recomendação, à mensagem do app e às
   métricas de acompanhamento.
 - Estruturar a narrativa nos seis slides do guia. **A confirmar com o Prof. Fabio ou a Profa.
@@ -63,7 +63,7 @@ aprovação ficam registrados na descrição do PR.
 | B. Exploração (concluída, PR #7) | Retrato da base com as oito variáveis; distribuição de cada candidata do K-Means (binário do plano, zeros do ar livre, motivo do log); documento de exploração | 3.2, 2.2, 1.3 | A | | |
 | C. Segmentação (concluída, PR #8) | K-Means sem a saída; tratamento do plano e de quem não treinou; k pelas lentes; notebook sem avisos; documento de segmentação | 3.3, 2.3, 1.3 | A, B | | |
 | D. Caracterização e leitura (concluída, PR #9) | Persona de cada grupo descrita pelas pessoas, com implicações para produto, conteúdo e comunicação; depois, saída, valor e campanha de agosto como leitura de cada grupo; renovação como gatilho | 3.4, 3.5 | C | | |
-| E. Executivo | Relatório e apresentação reescritos (assinantes → segmentos → leitura de risco), métricas traduzidas, total do cartão A conferido, G10/G11 padronizado, seis slides | 1.2, 2.1, 2.2, Negócios | D | | |
+| E. Executivo | Relatório e apresentação reescritos (assinantes → segmentos → leitura de risco), métricas traduzidas, total do cartão A conferido, identificação G10 padronizada, seis slides | 1.2, 2.1, 2.2, Negócios | D | | |
 | F1. Modelo de churn | Modelo refeito com a contagem nova, interpretação, análise de erros, threshold, score na base de 30/09 | Semana 10, Tecnologia | A, C | | |
 | F2. App preditivo-generativo | App em Marimo com o score e a mensagem de retenção gerada pela GenAI a partir do segmento, do score e das variáveis | Semana 10, Tecnologia | F1, D | | |
 | F3. Plano de intervenção e ROI | Segmentos-alvo, oferta e comunicação por segmento, ROI com premissas rastreáveis, desenho do teste e KPIs | Semana 10, Negócios | D, F1, F2 | | |
@@ -165,7 +165,7 @@ qualquer taxa de saída.
 1. Reescrever o relatório e o deck na ordem: quem são os assinantes → segmentos → leitura de risco.
 2. Traduzir AUC, silhueta e estabilidade para linguagem de negócio, ou levar para a documentação técnica.
 3. Conferir o total do cartão A contra os subconjuntos do relatório (pedido do Prof. Fabio).
-4. Padronizar a identificação do grupo: G10 no AdaLove, grupo 11 no repositório.
+4. Padronizar a identificação do grupo: G10 em todo documento; `vitaliza-grupo-11` é só o nome do repositório.
 5. Estruturar a narrativa nos seis slides do guia. Antes, confirmar com o Prof. Fabio ou a Profa.
    Natália qual é esse guia, porque ele não está em `docs/`.
 6. Usar só o case v1.
