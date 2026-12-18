@@ -1,5 +1,10 @@
 # Entrega da semana 5 · Grupo 10 · versão final
 
+> **Arquivo da entrega da semana 5, como foi avaliada.** Os PDFs desta pasta não mudam. Os scripts citados
+> abaixo (`src/entrega/graficos.py`, `minideck.py` e `src/montar_entrega_semana5.py`) foram substituídos em
+> 09/12, na revisão para a entrega final (commit `1eba396`), e continuam no histórico do Git. A versão revisada
+> da semana 5 sai de `src/entrega/relatorio.py` e `apresentacao.py`; a entrega final está descrita no README.
+
 Igor Moreira · Isabela Gomes · Lucas Murta · Roberto Fernandes Fortes Neto
 
 | O guia pede | Arquivo |

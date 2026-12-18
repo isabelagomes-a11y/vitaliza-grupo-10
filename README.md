@@ -1,9 +1,21 @@
 # Vitaliza · G10
 
-Projeto do MBA Inteli (módulo 2) sobre o case Vitaliza, um app de assinatura para quem treina.
-Nesta etapa (entrega parcial, revisada para a final) o grupo prepara a base, descreve quem são os assinantes e os
-segmenta com o K-Means, sem usar a informação de quem saiu. Saída e valor entram depois, como leitura dos segmentos;
-o modelo de churn e o plano de ação são da semana 10.
+Projeto do MBA Inteli (módulo 2) sobre o case Vitaliza, um app de assinatura para quem treina. Esta é a
+**entrega final** (semana 10). Ela conta uma história só, do negócio à aplicação do modelo:
+
+| Etapa | Pergunta | Onde está |
+|---|---|---|
+| 1. Negócio e dados | Por que o churn importa e o que os dados permitem responder? | `docs/` (enunciado e dicionário), `saidas/completude_*`, `src/conferencia_enunciado.py` |
+| 2. Preparação dos dados | Que limpezas mudaram os números? | `decisoes.md`, `src/vitaliza/`, `src/build_base_30set.py`, `src/recontagem_treinos.py` |
+| 3. Análise exploratória | Como os assinantes treinam e pagam? | `notebooks/eda.ipynb`, `src/build_eda.py` |
+| 4. Segmentação | Quais são os jeitos de treinar? (K-Means, sem a saída) | `notebooks/segmentacao.ipynb`, `docs/caracterizacao.md` |
+| 5. Modelo de churn | Quem sai nos próximos 60 dias, e por quê? | `docs/modelo.md`, `notebooks/modelo.ipynb` |
+| 6. Fechamento | Que corte usar, onde o modelo erra e quanto o plano devolve? | `docs/modelo.md` (seções 10 a 14), `docs/negocios.md`, `saidas/negocios/Vitaliza_G10_ROI.xlsx` |
+| 7. Aplicação com IA | Score, canal e mensagem da GenAI para a base de 30/09, em lote, e a API | `src/build_lote.py`, `saidas/lote/`, `src/api.py` |
+
+**Para ler primeiro:** `saidas/entrega_semana10/Vitaliza_G10_Tecnologia.pptx` (4 slides, com notas e texto de
+apoio em `docs/resumo_executivo_tecnologia.md`) e `saidas/negocios/Vitaliza_G10_Board_Deck.pptx` (6 slides).
+A entrega da semana 5, como foi avaliada, fica em `saidas/entrega_semana5/`.
 
 As regras de trabalho do grupo (e do agente) estão em [AGENTS.md](AGENTS.md).
 
@@ -34,9 +46,15 @@ repositório; nos notebooks mudam só os ids das células e os horários de exec
    (macOS: `.venv/bin/python`; sem `pywinpty`, que é só do Windows).
 2. Colocar os arquivos do data room em `dados/brutos/` (não vão para o Git) ou indicar a pasta na variável
    `VITALIZA_DADOS`.
-3. Na raiz do projeto, nesta ordem: `src/build_base_30set.py` → `src/build_eda.py` → `src/build_segmentacao.py` →
-   `src/build_caracterizacao.py` → `src/entrega/dados.py` → `src/entrega/relatorio.py` e
-   `src/entrega/apresentacao.py`. O `entrega/dados.py` para se algum total não bater com a soma das partes.
+3. Na raiz do projeto, nesta ordem:
+   - base, exploração, segmentação e caracterização: `src/build_base_30set.py` → `src/build_eda.py` →
+     `src/build_segmentacao.py` → `src/build_caracterizacao.py`;
+   - modelo, corte e lote: `src/build_modelo.py` → `src/build_corte.py` → `src/build_lote.py` (sem a chave do
+     Gemini, o lote usa as mensagens já aprovadas e guardadas em `saidas/lote/`);
+   - documentos: `src/entrega/dados.py` → `src/entrega/relatorio.py` e `src/entrega/apresentacao.py` (semana 5);
+     `src/entrega/dados_negocios.py` → `src/entrega/planilha_roi.py` → `src/entrega/apresentacao_negocios.py`
+     e `src/entrega/apresentacao_tecnologia.py` (semana 10).
+   Os scripts de números param se algum total não bater com a soma das partes.
 4. Os PDFs saem pelo Word e pelo PowerPoint (Salvar como PDF).
 
 ## Como rodar a API (modelo de churn)
@@ -76,7 +94,7 @@ muda o tom e o tamanho da mensagem. O limite de 1.500 WhatsApp e 300 CS por mês
 cada chamada da API. Para testar sem ligar o servidor:
 `.venv\Scripts\python src\testar_api.py`. Detalhes do modelo em `docs/modelo.md`.
 
-## Entrega final (revisão da semana 5)
+## Arquivos de cada etapa
 
 | Onde | O quê |
 |---|---|
