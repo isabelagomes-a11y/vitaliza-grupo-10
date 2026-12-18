@@ -5,8 +5,6 @@ Igor Moreira · Isabela Gomes · Lucas Murta · Roberto Fernandes Fortes Neto
 
 > Gerado por `src/entrega/apresentacao_tecnologia.py`, junto com `saidas/entrega_semana10/Vitaliza_G10_Tecnologia.pptx`. Cada seção é um slide: o título é a mensagem, e o texto é a nota do apresentador (a mesma que está no PowerPoint). Detalhes e números: `docs/modelo.md`, `decisoes.md` e os documentos de preparação, exploração, segmentação e caracterização em `docs/`.
 
-> **Pendente:** o slide 4 (aplicação em lote) espera `saidas/lote/resumo_lote.json`; até lá, ele mostra a marca PENDENTE e nenhum número do lote.
-
 ## 1. Do negócio aos segmentos
 
 **O churn subiu de 5,6% para 6,6% ao mês; com o relógio contado, os 14.753 pagantes formam quatro jeitos de treinar, mais quem não treina**
@@ -49,8 +47,12 @@ Limites conhecidos, cada um com o seu controle: a validação de 31/07 entrou na
 
 ## 4. Aplicação do modelo com IA em lote
 
-**O modelo e a GenAI rodam em lote sobre a base de 30/09: score, canal e mensagem para cada assinante**
+**Em lote, 94 mensagens do Gemini cobrem as 4.976 pessoas contatadas em 30/09, a R$ 0,11 por mês no plano pago**
 
-A última etapa aplica o modelo a toda a base de uma vez. Para cada assinante, o modelo dá o score; o corte escolhe o canal; e a GenAI escreve a mensagem a partir do segmento e dos motivos de ação daquela pessoa. Para o Google só vão segmento, faixa, motivos, plano e canal; nunca nome, idade, sexo nem o score. Sem chave ou com erro, sai um texto de reserva pelo motivo principal. Quem é de "Sem treino no trimestre" ou tem risco baixo não recebe mensagem. PENDENTE: o número de combinações, de chamadas e o custo entram quando saidas/lote/resumo_lote.json for gerado.
+A última etapa aplica o modelo a toda a base de 30/09 de uma vez: 14.753 pessoas. Cada uma recebe o score e, pelo corte, um canal. Com a capacidade do plano de Negócios, são 4.976 contatadas: 300 do Caminho A por WhatsApp, 34 no atendimento humano, 1.200 no WhatsApp e 3.442 por notificação. Não recebem mensagem 483 de "Sem treino no trimestre", 7.344 com risco baixo e 1.950 do Caminho A sem cobrança neste mês ou que não devem ser contatados.
 
-*Fonte: saidas/lote/resumo_lote.json, ainda não gerado (PR da aplicação em lote); fluxo: src/api.py, src/vitaliza/model.py e src/vitaliza/mensagem.py; decisoes.md (13/12)*
+A GenAI não escreve uma mensagem por pessoa, mas uma por combinação de caminho, segmento, faixa, canal, motivos de ação e plano: são 94 combinações, e as 4.976 pessoas recebem o texto da sua. Isso reduz as chamadas ao Gemini em 98,1% (94 contra 4.976). No plano gratuito o custo é R$ 0; no pago, R$ 0,11 por mês, contra R$ 5,08 se fosse uma chamada por pessoa. As 94 mensagens vieram do Gemini (gemini-3.5-flash-lite) e passaram por uma conferência automática com 12 regras (por exemplo: não citar risco ou cancelamento, não prometer desconto fora do Caminho A, não inventar datas); nenhuma precisou do texto de reserva. Nesta rodada, as mensagens vieram do cache das gerações anteriores. Para o Google só vão segmento, faixa, motivos, plano e canal; nunca nome, idade, sexo nem o score.
+
+Exemplo real (C013): Rua · constante · risco alto · WhatsApp · postou que cumpriu a meta · mensal, 200 pessoas. Mensagem: "Parabéns por bater sua meta recente e, para manter esse ritmo, abre o Vitaliza e define qual vai ser o seu próximo grande objetivo de treino."
+
+*Fonte: saidas/lote/resumo_lote.json e mensagens_por_combinacao.csv (src/build_lote.py, PR #17); preço do Gemini: aistudio.google.com/docs/pricing, consultado em 13/12/2026, câmbio de R$ 5,50; decisoes.md (13/12)*

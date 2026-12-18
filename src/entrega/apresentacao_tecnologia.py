@@ -16,7 +16,8 @@ Os números vêm dos arquivos, sem recalcular nada:
   saidas/graficos_segmentacao/segmentacao.json
 - saidas/graficos_modelo/comparacao_modelos.csv, variaveis_modelo.csv, corte.json, corte_matriz_confusao_metricas.csv,
   corte_erros_por_segmento.csv; saidas/modelo/logistica_enxuta.json
-- saidas/lote/resumo_lote.json (aplicação em lote): enquanto não existir, o slide 4 sai com a marca PENDENTE
+- saidas/lote/resumo_lote.json (aplicação em lote, src/build_lote.py); o exemplo de mensagem do slide 4 é a combinação
+  C013 de saidas/lote/mensagens_por_combinacao.csv (conferido contra o CSV quando ele está na pasta)
 Os que só existem no texto de decisoes.md ou de docs/*.md ficam em FIXOS, com a origem ao lado.
 """
 import csv
@@ -44,6 +45,7 @@ PASTA = S / "entrega_semana10"
 SAIDA = PASTA / "Vitaliza_G10_Tecnologia.pptx"
 GRAF_MODELOS = PASTA / "auc_modelos.png"
 LOTE = S / "lote" / "resumo_lote.json"
+EXEMPLO_CSV = S / "lote" / "mensagens_por_combinacao.csv"
 NOTAS_MD = RAIZ / "docs" / "resumo_executivo_tecnologia.md"
 
 # números que estão só no texto das fontes (não há CSV/JSON com eles)
@@ -68,9 +70,14 @@ FIXOS = {
     "super_controle": "1,17", "super_contatados": "1,63",  # decisoes.md 15/12; docs/modelo.md, seção 14
 }
 
+EXEMPLO = {  # saidas/lote/mensagens_por_combinacao.csv, combinação C013 (PR #17)
+    "combinacao": "C013", "pessoas": 200,
+    "descricao": "Rua · constante · risco alto · WhatsApp · postou que cumpriu a meta · mensal",
+    "mensagem": "Parabéns por bater sua meta recente e, para manter esse ritmo, abre o Vitaliza e define qual vai ser o seu próximo grande objetivo de treino.",
+}
+
 TINTA, TINTA_2, BRANCO, CARTAO = (RGBColor(0x19, 0x19, 0x19), RGBColor(0x66, 0x66, 0x66),
                                   RGBColor(0xFF, 0xFF, 0xFF), RGBColor(0xF4, 0xF4, 0xF2))
-PENDENTE = RGBColor(0xC0, 0x39, 0x2B)
 AZUL, LARANJA = RGBColor(0x25, 0x7D, 0xE0), RGBColor(0xF4, 0x72, 0x30)
 ORDEM = ["Rua · constante", "Vídeo · constante", "Chegando", "Rua · quase parou", "Sem treino no trimestre"]
 COR = dict(zip(ORDEM, [AZUL, LARANJA, RGBColor(0x00, 0xB8, 0x94), RGBColor(0xEE, 0x7F, 0xAC), RGBColor(0xB5, 0xB5, 0xB5)]))
@@ -438,82 +445,92 @@ def main():
         tam=12.5, espaco=7)
 
     # ------------------------------------------------------------------ 4 · aplicação em lote com IA
-    lote = ler_json(LOTE) if LOTE.exists() else None
-    titulo_padrao = "O modelo e a GenAI rodam em lote sobre a base de 30/09: score, canal e mensagem para cada assinante"
+    L = ler_json(LOTE)
+    ct, sm, cu = L["contatos"], L["sem_mensagem"], L["custo"]
+    assert sum(ct.values()) == L["contatadas"] == L["chamadas_se_uma_por_pessoa"] == L["pessoas_com_texto_gemini"]
+    assert L["contatadas"] + sum(sm.values()) == L["pessoas"] == SEG["assinantes"]
+    assert L["mensagens_gemini"] == L["combinacoes"] == L["conferencia_automatica"]["textos_aprovados"]
+    assert L["mensagens_reserva"] == 0 and sum(L["combinacoes_por_canal"].values()) == L["combinacoes"]
+    assert sm["nao_contatar"] == plano["nao_contatar"] and sm["sem_contato"] == plano["sem_contato"]
+    if EXEMPLO_CSV.exists():   # o texto do exemplo é o do CSV do lote, quando ele está na branch
+        ex = next(r for r in ler_csv(EXEMPLO_CSV) if r["combinacao"] == EXEMPLO["combinacao"])
+        assert ex["mensagem"] == EXEMPLO["mensagem"] and int(ex["pessoas"]) == EXEMPLO["pessoas"]
+    reducao = 1 - L["combinacoes"] / L["chamadas_se_uma_por_pessoa"]
+    assert abs(reducao - L["reducao_chamadas"]) < 1e-4
+    rs = lambda v: "R$\u00a0" + br(v, 2)   # noqa: E731
     s = novo_slide(
         "Aplicação do modelo com IA em lote",
-        (lote or {}).get("titulo_slide") or titulo_padrao,
-        "saidas/lote/resumo_lote.json" if lote else
-        "saidas/lote/resumo_lote.json, ainda não gerado (PR da aplicação em lote); fluxo: src/api.py, "
-        "src/vitaliza/model.py e src/vitaliza/mensagem.py; decisoes.md (13/12)",
-        "A última etapa aplica o modelo a toda a base de uma vez. Para cada assinante, o modelo dá o score; o corte escolhe "
-        "o canal; e a GenAI escreve a mensagem a partir do segmento e dos motivos de ação daquela pessoa. Para o Google só "
-        "vão segmento, faixa, motivos, plano e canal; nunca nome, idade, sexo nem o score. Sem chave ou com erro, sai um "
-        "texto de reserva pelo motivo principal. Quem é de \"Sem treino no trimestre\" ou tem risco baixo não recebe "
-        "mensagem. "
-        + ("Os números do lote (combinações, chamadas e custo) estão no quadro." if lote else
-           "PENDENTE: o número de combinações, de chamadas e o custo entram quando saidas/lote/resumo_lote.json for gerado."))
-    passos = [("Base de 30/09", f"{inteiro(SEG['assinantes'])} pagantes e o segmento de cada um"),
-              ("Modelo", "score de saída em 60 dias"),
-              ("Corte", "WhatsApp ≥ 0,20; notificação de 0,10 a 0,20"),
-              ("GenAI (Gemini)", "mensagem pelo segmento e pelos motivos"),
-              ("Para o CRM", "quem recebe, por qual canal e com qual texto")]
+        f"Em lote, {L['combinacoes']} mensagens do Gemini cobrem as {inteiro(L['contatadas'])} pessoas contatadas em 30/09, "
+        f"a {rs(cu['plano_pago_por_combinacao']['reais'])} por mês no plano pago",
+        "saidas/lote/resumo_lote.json e mensagens_por_combinacao.csv (src/build_lote.py, PR #17); preço do Gemini: "
+        "aistudio.google.com/docs/pricing, consultado em 13/12/2026, câmbio de R$ 5,50; decisoes.md (13/12)",
+        f"A última etapa aplica o modelo a toda a base de 30/09 de uma vez: {inteiro(L['pessoas'])} pessoas. Cada uma recebe o "
+        "score e, pelo corte, um canal. Com a capacidade do plano de Negócios, são "
+        f"{inteiro(L['contatadas'])} contatadas: {inteiro(ct['caminho_a_whatsapp'])} do Caminho A por WhatsApp, "
+        f"{inteiro(ct['cs'])} no atendimento humano, {inteiro(ct['whatsapp'])} no WhatsApp e {inteiro(ct['low_touch'])} por "
+        f"notificação. Não recebem mensagem {inteiro(sm['nao_contatar'])} de \"Sem treino no trimestre\", {inteiro(sm['sem_contato'])} "
+        f"com risco baixo e {inteiro(sm['caminho_a_proximo_mes'] + sm['caminho_a_nao_contatar'])} do Caminho A sem cobrança neste "
+        "mês ou que não devem ser contatados.\n\n"
+        "A GenAI não escreve uma mensagem por pessoa, mas uma por combinação de caminho, segmento, faixa, canal, motivos de "
+        f"ação e plano: são {L['combinacoes']} combinações, e as {inteiro(L['contatadas'])} pessoas recebem o texto da sua. Isso "
+        f"reduz as chamadas ao Gemini em {pc(reducao, 1)} ({L['combinacoes']} contra {inteiro(L['chamadas_se_uma_por_pessoa'])}). "
+        f"No plano gratuito o custo é R$ 0; no pago, {rs(cu['plano_pago_por_combinacao']['reais'])} por mês, contra "
+        f"{rs(cu['plano_pago_uma_por_pessoa']['reais'])} se fosse uma chamada por pessoa. As {L['mensagens_gemini']} mensagens "
+        f"vieram do Gemini ({L['modelo_genai']}) e passaram por uma conferência automática com "
+        f"{len(L['conferencia_automatica']['regras'])} regras (por exemplo: não citar risco ou cancelamento, não prometer "
+        "desconto fora do Caminho A, não inventar datas); nenhuma precisou do texto de reserva. Nesta rodada, as mensagens "
+        "vieram do cache das gerações anteriores. Para o Google só vão segmento, faixa, motivos, plano e canal; nunca nome, "
+        "idade, sexo nem o score.\n\n"
+        f"Exemplo real ({EXEMPLO['combinacao']}): {EXEMPLO['descricao']}, {EXEMPLO['pessoas']} pessoas. Mensagem: "
+        f"\"{EXEMPLO['mensagem']}\"")
+    passos = [("Base de 30/09", f"{inteiro(L['pessoas'])} pagantes, cada um com o seu segmento"),
+              ("Score", "regressão logística; o Caminho A vai direto para a oferta"),
+              ("Canal", f"{inteiro(L['contatadas'])} contatadas; {inteiro(sum(sm.values()))} sem mensagem"),
+              ("Combinação", f"{L['combinacoes']} grupos de segmento, faixa, canal, motivos e plano"),
+              ("Mensagem", f"{L['mensagens_gemini']} textos do Gemini, conferidos por {len(L['conferencia_automatica']['regras'])} regras")]
     for i, (t, d) in enumerate(passos):
         x = 0.6 + i * 2.5
-        caixa(s, x, 1.7, 2.15, 1.45)
-        texto(s, x + 0.12, 1.78, 1.95, 1.35, [[(t, {"negrito": True, "tam": 14})], [(d, {"cor": TINTA_2})]], tam=12.5, espaco=3)
+        caixa(s, x, 1.65, 2.15, 1.5)
+        texto(s, x + 0.12, 1.73, 1.95, 1.4, [[(t, {"negrito": True, "tam": 14})], [(d, {"cor": TINTA_2})]], tam=12.5, espaco=3)
         if i < len(passos) - 1:
-            seta(s, x + 2.18, 2.3, 0.28, 0.25)
-    if lote is None:
-        f = caixa(s, 0.6, 3.45, 12.15, 3.4, BRANCO)
-        f.line.color.rgb = PENDENTE; f.line.width = Pt(2.5); f.line.dash_style = MSO_LINE.DASH
-        texto(s, 0.6, 3.8, 12.15, 0.7, "PENDENTE", tam=40, negrito=True, cor=PENDENTE, alinhar=PP_ALIGN.CENTER)
-        texto(s, 1.2, 4.7, 10.95, 1.9, [
-            "O número de combinações enviadas à GenAI, o de chamadas e o custo entram aqui quando "
-            "saidas/lote/resumo_lote.json for gerado pelo PR da aplicação em lote.",
-            [("Nenhum número deste quadro foi estimado: o slide é refeito a partir do arquivo.", {"cor": TINTA_2})]],
-            tam=15, alinhar=PP_ALIGN.CENTER, espaco=10)
-    else:
-        render_lote(s, lote)
+            seta(s, x + 2.18, 2.27, 0.28, 0.25)
+    # escala e custo
+    caixa(s, 0.6, 3.4, 5.9, 3.45)
+    texto(s, 0.85, 3.5, 5.45, 3.3, [
+        [("A escala", {"negrito": True, "tam": 14})],
+        [(f"{L['combinacoes']}", {"tam": 40, "negrito": True, "cor": LARANJA}),
+         ("  textos do Gemini, um por combinação", {"tam": 14, "negrito": True})],
+        [(f"contra {inteiro(L['chamadas_se_uma_por_pessoa'])} chamadas se fosse uma por pessoa: {pc(reducao, 0)} a menos.", {})],
+        [("Contatadas: ", {"negrito": True}),
+         (f"{inteiro(ct['caminho_a_whatsapp'])} Caminho A · {inteiro(ct['cs'])} CS · {inteiro(ct['whatsapp'])} WhatsApp · "
+          f"{inteiro(ct['low_touch'])} notificação.", {})],
+        [("Custo por mês: ", {"negrito": True}),
+         (f"R$ 0 no plano gratuito; {rs(cu['plano_pago_por_combinacao']['reais'])} no pago "
+          f"({rs(cu['plano_pago_uma_por_pessoa']['reais'])} se fosse uma por pessoa).", {})]],
+        tam=13, espaco=8)
+    # exemplo real
+    caixa(s, 6.75, 3.4, 6.0, 3.45)
+    texto(s, 7.0, 3.5, 5.5, 3.3, [
+        [("Uma mensagem real do lote", {"negrito": True, "tam": 14})],
+        [(f"{EXEMPLO['descricao']} · {EXEMPLO['pessoas']} pessoas", {"cor": TINTA_2})],
+        [(f"\"{EXEMPLO['mensagem']}\"", {"tam": 15})],
+        [(f"Origem: Gemini; aprovada na conferência automática. Sem nome, idade nem score no prompt.", {"cor": TINTA_2})]],
+        tam=12.5, espaco=8)
 
     prs.save(SAIDA)
-    gerar_notas(lote is None)
+    gerar_notas()
     print("gravado:", SAIDA.relative_to(RAIZ))
     print("gravado:", NOTAS_MD.relative_to(RAIZ))
-    print("slide de lote:", "PENDENTE (sem saidas/lote/resumo_lote.json)" if lote is None else "com resumo_lote.json")
 
 
 
-def render_lote(s, lote):
-    """Quadro do lote a partir de resumo_lote.json: os números de primeiro nível viram cartões; listas de registros, tabela."""
-    rot = lote.get("rotulos", {})
-    nums = [(k, v) for k, v in lote.items() if isinstance(v, (int, float)) and not isinstance(v, bool)][:8]
-    for i, (k, v) in enumerate(nums):
-        x, y = 0.6 + (i % 4) * 3.07, 3.4 + (i // 4) * 1.15
-        caixa(s, x, y, 2.92, 1.0)
-        valor = inteiro(v) if float(v).is_integer() else br(v, 2)
-        texto(s, x + 0.15, y + 0.08, 2.65, 0.9, [[(valor, {"tam": 22, "negrito": True})],
-                                                  [(rot.get(k, k.replace("_", " ")), {"tam": 12, "cor": TINTA_2})]], espaco=0)
-    listas = [(k, v) for k, v in lote.items() if isinstance(v, list) and v and isinstance(v[0], dict)]
-    if listas:
-        k, regs = listas[0]
-        cols = list(regs[0].keys())[:6]
-        y0 = 3.4 + 1.15 * ((len(nums) + 3) // 4)
-        linhas = [cols] + [[(inteiro(r[c]) if isinstance(r[c], (int, float)) and float(r[c]).is_integer() else
-                             br(r[c], 2) if isinstance(r[c], float) else str(r[c])) for c in cols] for r in regs[:6]]
-        tabela(s, 0.6, y0, [12.15 / len(cols)] * len(cols), linhas, tam=12, cab_tam=12, alt=min(0.4, (6.85 - y0) / len(linhas)))
-
-
-def gerar_notas(pendente):
+def gerar_notas():
     out = ["# Apresentação executiva de Tecnologia · texto de apoio", "",
            f"Semana 10 · {GRUPO} · {DATA}  ", " · ".join(INTEGRANTES), "",
            "> Gerado por `src/entrega/apresentacao_tecnologia.py`, junto com "
            "`saidas/entrega_semana10/Vitaliza_G10_Tecnologia.pptx`. Cada seção é um slide: o título é a mensagem, e o texto "
            "é a nota do apresentador (a mesma que está no PowerPoint). Detalhes e números: `docs/modelo.md`, `decisoes.md` "
            "e os documentos de preparação, exploração, segmentação e caracterização em `docs/`.", ""]
-    if pendente:
-        out += ["> **Pendente:** o slide 4 (aplicação em lote) espera `saidas/lote/resumo_lote.json`; até lá, ele mostra a "
-                "marca PENDENTE e nenhum número do lote.", ""]
     for n, etapa, titulo, notas, fonte in NOTAS:
         out += [f"## {n}. {etapa}", "", f"**{titulo}**", "", notas, "", f"*Fonte: {fonte}*", ""]
     NOTAS_MD.write_text("\n".join(out), encoding="utf-8")
