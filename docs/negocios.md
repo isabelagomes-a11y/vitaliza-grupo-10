@@ -378,7 +378,6 @@ Em 03/12 a proposta era de dois níveis: a partir de 0,70, "já decidiu" (oferta
 
 Ainda falta:
 
-- **[A PREENCHER]** O Anexo B: só falta a linha do Igor (Isabela, Lucas e Roberto já preencheram).
 - O ensaio: cada integrante explica qualquer número do deck (a planilha tem a fonte de cada premissa).
 
 ---
@@ -402,7 +401,7 @@ Ainda falta:
 
 ## Anexo B · Registro de uso de IA
 
-Cada integrante registra o próprio uso. Isabela, Lucas e Roberto já preencheram; falta o Igor.
+Cada integrante registra o próprio uso.
 
 | Quem | Ferramenta | Para quê | O que a IA propôs (trecho) | O que o grupo fez e por quê |
 | --- | --- | --- | --- | --- |
@@ -413,7 +412,11 @@ Cada integrante registra o próprio uso. Isabela, Lucas e Roberto já preenchera
 | Isabela | Claude Code | Desenho do plano de Negócios | "Tirar 'Sem treino' também do Caminho A" | **Mantido:** a mesma regra de sleeping dogs em todo o plano |
 | Isabela | Claude Code | Slide 4 (frase de 24/11) | Sem registro da frase no chat, a IA recusou criar uma como se tivesse sido postada e propôs dizer que não houve registro e qual seria a frase | **Mantido:** o slide diz que não registramos; o corte de antes vem do registro real de 03/12 |
 | Isabela | Gemini (Google), dentro do produto | Escrever a mensagem de retenção na API `/prever` | O texto da mensagem, pelo briefing de 7 campos | Plano gratuito, com dados mínimos; texto de reserva quando falha. Trocamos o `gemini-3.8-flash` pelo `gemini-3.5-flash-lite`, que respondia em ~1 s em vez de 15 a 30 s (`decisoes.md`, 13/12) |
-| Igor | [A PREENCHER] | | | |
+| Igor | Claude Code (agente no repositório) | Revisar os PRs #6 a #10: ler o código e conferir os números da descrição contra o `decisoes.md` e os `.json` | "A descrição do #6 fala em 9.390 cópias, 1.244.973 treinos e 47.719 sobrepostos, mas o json diz 9.391, 1.244.971 e 48.096" | **Mantido:** levei para a revisão do #6 e a Isabela corrigiu a descrição (commit a559956) |
+| Igor | Claude Code | Revisão do PR #8 (segmentação) | "Chegando tem 2.664, mas 1.744 na rua + 919 em vídeo dá 2.663; deve ser alguém exatamente nos 50% ou sem o percentual" | **Mantida a conta, descartada a explicação:** a diferença existia, mas a causa era outra: 1 pessoa em vídeo com 6 meses ou mais, que a conta do doc não pegava. O texto passou a 920 em vídeo (commit 98c8592) |
+| Igor | Claude Code | Revisão do PR #7 (exploração) | "Contar as entradas por trimestre de todos os assinantes: se o total também saltar em 2024T3, é crescimento; se só os ativos saltarem, é efeito da reconstrução" | **Mantido:** a Isabela fez a conferência (commit 5be9b00). O salto aparece no total (de cerca de 350 para 2.489 por trimestre), e o tempo de casa ficou como estava |
+| Igor | Claude Code | Decisões que os PRs deixaram para o revisor | "Deixar os treinos sobrepostos só marcados: a média vai de 5,99 para 5,76, a mediana não muda e 71 de 22.030 usuários cairiam abaixo de 2 por mês" | **Mantido, decisão minha como revisor**, registrada no `decisoes.md`. Também confirmei k = 4, o plano fora do K-Means e o "não contatar" só para "Sem treino no trimestre" (#8 e #9) |
+| Igor | Claude Code | Limite da revisão | A IA avisou que não tinha rodado os scripts (meu computador não tinha Python nem os dados) e escreveu os comentários sem dizer que rodou | **Mantido:** a minha revisão foi de leitura e conferência de números. Quem rodou e reproduziu os números foi o Roberto (comentários de 12/12) |
 | Lucas | NotebookLM | Resumir os PDFs das aulas e as transcrições, para montar o checklist da entrega final | "O desfecho real (quem saiu depois de 30/09) foi liberado em 10/12 para validar o modelo" | **Descartado:** conferi com o grupo e no data room, que termina em 30/09; o arquivo não existe. A validação ficou fora do tempo: treino até 31/05 e teste na foto de 31/07 |
 | Lucas | Claude (chat) | Ler a correção da semana 5 e o repositório para organizar a minha frente (F1) | "O guia de Negócios cita '14.753 assinantes' como erro que custa nota; confirmar com o professor antes de usar essa base no deck" | **Mantido o alerta; decisão do grupo:** seguir com a base de 14.753 do data room (não existe case v2 para o grupo), citando a fonte de cada número no deck |
 | Lucas | Claude (chat) | Revisar o PR #13 (modelo de churn) | "Escolher pela AUC de validação e checar a diferença entre treino e validação, que indica overfit" | **Mantido, com o critério definido por mim:** vence a maior AUC-ROC na validação e quem mostrar overfit é descartado. Conferi na tabela: logística 0,834 na validação, 0,018 abaixo do treino; árvore sem limite cai de 1,000 para 0,590. Aprovei o PR |
