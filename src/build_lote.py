@@ -87,6 +87,10 @@ PROIBIDO = {
     "português de Portugal ou 'tu'": r"\btu\b|\bteu\b|\btua\b|\bvós\b|\b(bateste|fizeste|conseguiste|treinaste|chegaste|correste|mandaste)\b",
     "quebra de linha": r"\n",
 }
+# Caminho A (revisão de 18/12): "pausou" está errado (a renovação foi desligada; o plano segue até a cobrança) e
+# "vi que" / "notei que" soa como vigilância
+PROIBIDO_A = {"Caminho A: 'pausou' ou 'vi/notei que'":
+              r"\bpaus(ou|ad[oa]|ar)\b|\b(vi|vimos|notei|notamos|percebi|percebemos|reparei|reparamos)\b"}
 PROIBIDO_B = {"promete desconto ou brinde": r"desconto|%|gr[aá]tis|brinde|cupom|oferta|promo"}
 NOMES_PROPRIOS = {"Vitaliza", "WhatsApp"}
 INATIVIDADE = r"sentimos (sua )?falta|sinto (sua )?falta|senti (sua )?falta|faz falta|\bsumiu|\bparou\b"
@@ -94,7 +98,7 @@ INATIVIDADE = r"sentimos (sua )?falta|sinto (sua )?falta|senti (sua )?falta|faz 
 
 def conferir(texto, caminho, motivos):
     """Lista de problemas do texto (vazia = aprovado)."""
-    regras = dict(PROIBIDO, **(PROIBIDO_B if caminho == "B" else {}))
+    regras = dict(PROIBIDO, **(PROIBIDO_B if caminho == "B" else PROIBIDO_A))
     falhas = [nome for nome, pad in regras.items() if re.search(pad, texto, re.I)]
     # maiúscula no meio da frase ("dar um Rolê"): só nomes próprios do app passam
     if any(w not in NOMES_PROPRIOS for w in re.findall(r"(?<=[a-zà-ú,] )[A-ZÀ-Ú]\w*", texto)):
@@ -276,12 +280,12 @@ def main(so_reserva=False):
                     t, o, _ = M.gerar_mensagem_caminho_a(r.segmento, r.plano, **chamada)
                 else:
                     t, o, _ = M.gerar_mensagem(r.segmento, r.faixa, motivos_r, r.plano, canal=r.canal, **chamada)
-                if o != M.ORIGEM_GENAI:
-                    erro = M.ULTIMO_ERRO
+                if o != M.ORIGEM_GENAI:  # falha da API (não da conferência): reserva com o erro da API
+                    erro, falhas = M.ULTIMO_ERRO, []
                     break
                 falhas = conferir(t, r.caminho, motivos_r)
                 print(f"  {r.combinacao} ({r.pessoas:>4} pessoas, {r.canal}): Gemini, "
-                      f"{'aprovado' if not falhas else 'reprovado: ' + '; '.join(falhas)}")
+                      f"{'aprovado' if not falhas else 'reprovado: ' + '; '.join(falhas) + ' | ' + t}")
                 if not falhas:
                     texto, origem = t, M.ORIGEM_GENAI
                     cache[k] = dict(texto=t, combinacao=r.combinacao, modelo=M.MODELO_GENAI,
@@ -349,7 +353,7 @@ def main(so_reserva=False):
         mensagens_gemini_do_cache=int(comb.origem.eq(ORIGEM_CACHE).sum()),
         mensagens_reserva=int(comb.origem.isin([M.ORIGEM_PADRAO, ORIGEM_REPROVADA]).sum()),
         mensagens_reserva_por_conferencia=int(comb.origem.eq(ORIGEM_REPROVADA).sum()),
-        conferencia_automatica=dict(regras=list(PROIBIDO) + list(PROIBIDO_B) + ["fala de inatividade sem o sinal", "maiúscula no meio da frase"],
+        conferencia_automatica=dict(regras=list(PROIBIDO) + list(PROIBIDO_B) + list(PROIBIDO_A) + ["fala de inatividade sem o sinal", "maiúscula no meio da frase"],
                                     textos_aprovados=int(comb.conferencia.eq("aprovada").sum()),
                                     geracoes_por_combinacao=TENTATIVAS_CONFERENCIA),
         pessoas_com_texto_gemini=int(comb.loc[comb.origem.isin([M.ORIGEM_GENAI, ORIGEM_CACHE]), "pessoas"].sum()),

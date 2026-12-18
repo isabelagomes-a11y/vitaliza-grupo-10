@@ -114,9 +114,9 @@ Responda só com o texto da mensagem."""
 # Sem score. É o único lugar do plano com desconto. Canal: WhatsApp.
 OFERTA = {"mensal": "30% de desconto por 3 meses", "anual": "1 mês grátis no fim do plano"}
 PADRAO_CAMINHO_A = {
-    "mensal": "Vimos que sua renovação está desligada. Se quiser continuar treinando com a gente, liberamos 30% de "
+    "mensal": "Sua renovação automática está desligada. Se quiser continuar treinando com a gente, liberamos 30% de "
               "desconto por 3 meses: é só religar a renovação no app.",
-    "anual": "Vimos que sua renovação está desligada. Se quiser continuar treinando com a gente, liberamos 1 mês "
+    "anual": "Sua renovação automática está desligada. Se quiser continuar treinando com a gente, liberamos 1 mês "
              "grátis no fim do seu plano: é só religar a renovação no app.",
 }
 
@@ -133,7 +133,9 @@ def montar_prompt_caminho_a(segmento, plano):
 6. Comprimento: {comprimento}.
 7. Restrições: português do Brasil; cite só esta oferta ({OFERTA[plano]}), sem mudar o valor, sem prazo de validade
    inventado e sem outro desconto, brinde ou condição; não cite score, probabilidade nem risco; não use nem suponha dado
-   de saúde; sem tom de culpa nem de cobrança; sem nome da pessoa nem placeholders; {RESTRICOES_LOTE}
+   de saúde; sem tom de culpa nem de cobrança; sem nome da pessoa nem placeholders; não diga que a pessoa "pausou"
+   a renovação (ela desligou a renovação automática; o plano segue ativo até a cobrança) e não diga que alguém "viu",
+   "notou" ou "percebeu" isso: comece a mensagem com "Sua renovação automática está desligada"; {RESTRICOES_LOTE}
 
 Responda só com o texto da mensagem."""
 

@@ -45,6 +45,8 @@ casos = [
     ("POST /prever risco médio (mensal, 800 dias de casa, iOS, 15 dias sem treinar)",
      lambda: c.post("/prever", json={**ex, "dias_de_casa": 800, "dias_desde_o_ultimo_treino": 15,
                                      "postou_meta_cumprida_60_dias": "não", "sistema_do_celular": "ios"}, auth=ok), 200),
+    ("POST /prever sem segmento (obrigatório: sem ele não daria para saber quem não contatar)",
+     lambda: c.post("/prever", json={k: v for k, v in ex.items() if k != "segmento"}, auth=ok), 422),
 ]
 resp = {}
 for nome, f, esperado in casos:
@@ -68,6 +70,7 @@ assert v[7]["mensagem"] is None and "sem contato" in v[7]["observacao"]  # baixo
 assert v[8]["faixa_de_risco"] == "médio" and 0.10 <= v[8]["probabilidade_saida_60d"] < 0.20
 assert c.get("/saude").json()["faixas_de_risco"].startswith("baixo < 0,10 ≤ médio < 0,20 ≤ alto")
 assert v[8]["canal_sugerido"] == "notificação no app"  # médio sem carência
+assert "segmento" in str(v[9])  # 422: o segmento é obrigatório
 
 # canal pela faixa (docs/negocios.md, seção 7)
 from vitaliza.mensagem import canal_sugerido  # noqa: E402

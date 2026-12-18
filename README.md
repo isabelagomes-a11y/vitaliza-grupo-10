@@ -58,7 +58,8 @@ score, com a mensagem da oferta do plano (mensal: 30% de desconto por 3 meses; a
    do `.env`, clique em **Authorize** e depois em **Close**. O navegador não pede a senha sozinho.
 7. **Testar:** em `POST /prever`, clique em **Try it out** (o exemplo já vem preenchido) e em **Execute**.
    A resposta **200** traz a probabilidade, a faixa de risco e os motivos. **401** quer dizer usuário ou senha
-   errados (ou passo 6 pulado). Para ver o Caminho A, troque `"renovacao_desligada"` para `"sim"` e execute de novo.
+   errados (ou passo 6 pulado). O campo `segmento` é obrigatório (o exemplo já vem com ele): sem ele, a resposta é
+   **422**, porque a API não saberia que "Sem treino no trimestre" não pode ser contatado. Para ver o Caminho A, troque `"renovacao_desligada"` para `"sim"` e execute de novo.
 
 **Mensagem por GenAI (Gemini, Google):** o `/prever` também devolve uma mensagem de retenção e o canal
 sugerido. Sem chave, a mensagem vem do modelo de texto pronto (`"mensagem_origem": "padrão (sem GenAI)"`); para

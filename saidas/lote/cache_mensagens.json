@@ -1,46 +1,4 @@
 {
- "08ef0689474ad3f3": {
-  "texto": "Vi que você pausou a renovação automática, mas quero garantir que seus próximos quilômetros continuem com a gente oferecendo 1 mês grátis no fim do plano direto no app.",
-  "combinacao": "C001",
-  "modelo": "gemini-3.5-flash-lite",
-  "data": "2026-12-18",
-  "prompt_sha1": null
- },
- "10e040a4bcbcbdba": {
-  "texto": "Vi que você desligou a renovação automática, mas quero garantir que seu plano mensal continue com 30% de desconto por 3 meses direto no app. Passa lá para reativar e seguir firme nos seus treinos ao ar livre.",
-  "combinacao": "C002",
-  "modelo": "gemini-3.5-flash-lite",
-  "data": "2026-12-18",
-  "prompt_sha1": null
- },
- "86675285a3fc01b3": {
-  "texto": "Oi! Vi que sua renovação automática foi desativada, mas você ainda pode garantir mais 1 mês grátis no fim do seu plano anual direto no app. Para continuar treinando sem pausa com nossos vídeos, é só religar a renovação por lá antes da próxima cobrança.",
-  "combinacao": "C003",
-  "modelo": "gemini-3.5-flash-lite",
-  "data": "2026-12-18",
-  "prompt_sha1": null
- },
- "ce526d5e2e6ef0f6": {
-  "texto": "Vi que você pausou sua renovação automática, mas seus treinos em vídeo não precisam parar por aqui. Que tal religar a renovação agora para garantir 30% de desconto nos próximos três meses direto no app?",
-  "combinacao": "C004",
-  "modelo": "gemini-3.5-flash-lite",
-  "data": "2026-12-18",
-  "prompt_sha1": null
- },
- "55ac92794475f6ca": {
-  "texto": "Notei que você desativou a renovação do seu plano mensal e queria te contar que liberei 30% de desconto por 3 meses para você continuar firme por lá, é só dar uma olhada no app para religar.",
-  "combinacao": "C005",
-  "modelo": "gemini-3.5-flash-lite",
-  "data": "2026-12-18",
-  "prompt_sha1": null
- },
- "3834cb7dd67caebd": {
-  "texto": "Vi que você tirou a renovação automática do seu plano anual, mas queria lembrar que você ainda tem tempo para voltar a treinar ao ar livre no seu ritmo. Que tal religar a renovação direto no app para garantir seu mês grátis lá no final do plano?",
-  "combinacao": "C006",
-  "modelo": "gemini-3.5-flash-lite",
-  "data": "2026-12-18",
-  "prompt_sha1": null
- },
  "d85349076efd11a7": {
   "texto": "Parabéns por bater aquela meta incrível, e agora que tal abrir o Vitaliza para traçar o seu próximo grande objetivo ao ar livre?",
   "combinacao": "C009",
@@ -580,13 +538,6 @@
   "data": "2026-12-18",
   "prompt_sha1": null
  },
- "a4fc268b6ce944ab": {
-  "texto": "Sentimos sua falta nas ruas, mas você pode voltar no seu ritmo aproveitando 30% de desconto por três meses no seu plano mensal ao religar a renovação automática direto no app.",
-  "combinacao": "C007",
-  "modelo": "gemini-3.5-flash-lite",
-  "prompt_sha1": "0eb7c7de2a6bb166",
-  "data": "2026-12-18"
- },
  "5fa11af0490ef9db": {
   "texto": "Abra o app para conferir sua meta e manter o ritmo dos seus treinos ao ar livre. Continue firme nos próximos desafios direto por aqui!",
   "combinacao": "C012",
@@ -655,6 +606,55 @@
   "combinacao": "C008",
   "modelo": "gemini-3.5-flash-lite",
   "prompt_sha1": "320b41901ad6c787",
+  "data": "2026-12-18"
+ },
+ "08ef0689474ad3f3": {
+  "texto": "Sua renovação automática está desligada, mas você pode religar agora no app para garantir um mês grátis no fim do plano e continuar firme nos seus treinos, vídeos, metas e desafios.",
+  "combinacao": "C001",
+  "modelo": "gemini-3.5-flash-lite",
+  "prompt_sha1": "df6b0162d7ba31bb",
+  "data": "2026-12-18"
+ },
+ "ce526d5e2e6ef0f6": {
+  "texto": "Sua renovação automática está desligada, mas você pode continuar seus treinos em vídeo no app aproveitando 30% de desconto por 3 meses para manter sua meta ativa. Volte ao app e religue a renovação para garantir sua oferta antes da próxima cobrança.",
+  "combinacao": "C004",
+  "modelo": "gemini-3.5-flash-lite",
+  "prompt_sha1": "7bdb2dbbc43e185b",
+  "data": "2026-12-18"
+ },
+ "3834cb7dd67caebd": {
+  "texto": "Como sua renovação automática está desligada, você pode religar agora no app para garantir um mês grátis no fim do seu plano anual e continuar com seus treinos, vídeos, metas e desafios.",
+  "combinacao": "C006",
+  "modelo": "gemini-3.5-flash-lite",
+  "prompt_sha1": "8e1e92911fd4ea18",
+  "data": "2026-12-18"
+ },
+ "10e040a4bcbcbdba": {
+  "texto": "Sua renovação automática está desligada, mas você pode continuar firme nos treinos, vídeos, metas e desafios do app aproveitando trinta por cento de desconto por três meses ao religar a renovação agora.",
+  "combinacao": "C002",
+  "modelo": "gemini-3.5-flash-lite",
+  "prompt_sha1": "b0714569888d7e4c",
+  "data": "2026-12-18"
+ },
+ "86675285a3fc01b3": {
+  "texto": "Sua renovação automática está desligada, mas você pode religar agora no app e garantir um mês grátis no fim do plano para continuar firme nos seus treinos e vídeos favoritos.",
+  "combinacao": "C003",
+  "modelo": "gemini-3.5-flash-lite",
+  "prompt_sha1": "c1f46306a6f7ed5f",
+  "data": "2026-12-18"
+ },
+ "55ac92794475f6ca": {
+  "texto": "Sua renovação automática está desligada, mas você pode continuar seus treinos no app aproveitando 30% de desconto por 3 meses para manter sua meta e seus desafios. Para garantir essa condição no seu plano mensal antes da próxima cobrança, basta acessar o app e religar a renovação automática.",
+  "combinacao": "C005",
+  "modelo": "gemini-3.5-flash-lite",
+  "prompt_sha1": "e85ea4faebf84bf3",
+  "data": "2026-12-18"
+ },
+ "a4fc268b6ce944ab": {
+  "texto": "Sua renovação automática está desligada, mas você pode continuar firme nos treinos, vídeos, metas e desafios no app aproveitando 30% de desconto por 3 meses para religar a renovação antes da próxima cobrança.",
+  "combinacao": "C007",
+  "modelo": "gemini-3.5-flash-lite",
+  "prompt_sha1": "594c290db8951971",
   "data": "2026-12-18"
  }
 }
