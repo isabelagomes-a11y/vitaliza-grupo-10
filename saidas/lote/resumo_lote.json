@@ -1,0 +1,73 @@
+{
+ "data_corte": "2026-09-30",
+ "modelo_genai": "gemini-3.5-flash-lite",
+ "pessoas": 14753,
+ "contatadas": 4976,
+ "contatos": {
+  "caminho_a_whatsapp": 300,
+  "cs": 34,
+  "whatsapp": 1200,
+  "low_touch": 3442
+ },
+ "sem_mensagem": {
+  "nao_contatar": 483,
+  "sem_contato": 7344,
+  "caminho_a_proximo_mes": 1696,
+  "caminho_a_nao_contatar": 254
+ },
+ "combinacoes": 94,
+ "combinacoes_por_canal": {
+  "WhatsApp": 42,
+  "atendimento humano (CS)": 15,
+  "notificação no app": 37
+ },
+ "chamadas_reais": 0,
+ "chamadas_se_uma_por_pessoa": 4976,
+ "reducao_chamadas": 0.9811,
+ "mensagens_gemini": 94,
+ "mensagens_gemini_desta_rodada": 0,
+ "mensagens_gemini_do_cache": 94,
+ "mensagens_reserva": 0,
+ "mensagens_reserva_por_conferencia": 0,
+ "conferencia_automatica": {
+  "regras": [
+   "cita risco, score ou cancelamento",
+   "link ou botão inventado",
+   "recurso que o app pode não ter",
+   "diz que a Vitaliza preparou algo",
+   "conteúdo novo inventado",
+   "data inventada",
+   "supõe o gênero",
+   "português de Portugal ou 'tu'",
+   "quebra de linha",
+   "promete desconto ou brinde",
+   "Caminho A: 'pausou' ou 'vi/notei que'",
+   "fala de inatividade sem o sinal",
+   "maiúscula no meio da frase"
+  ],
+  "textos_aprovados": 94,
+  "geracoes_por_combinacao": 2
+ },
+ "pessoas_com_texto_gemini": 4976,
+ "tempo_mensagens_s": 0.0,
+ "tempo_total_s": 62.9,
+ "pausa_entre_chamadas_s": 4.5,
+ "custo": {
+  "plano_gratuito_reais": 0.0,
+  "plano_pago_por_combinacao": {
+   "usd": 0.0207,
+   "reais": 0.1141
+  },
+  "plano_pago_uma_por_pessoa": {
+   "usd": 0.9234,
+   "reais": 5.0786
+  },
+  "preco": {
+   "entrada": 0.3,
+   "saida": 2.5
+  },
+  "fonte_preco": "https://aistudio.google.com/docs/pricing (Standard), consultada em 13/12/2026",
+  "cambio": 5.5,
+  "caracteres_por_token": 4
+ }
+}
